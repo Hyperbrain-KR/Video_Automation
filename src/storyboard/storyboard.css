@@ -180,7 +180,8 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
 .sb-link-accent { background: none; border: none; color: var(--sb-accent); font-size: 13px; text-decoration: underline; text-underline-offset: 2px; }
 
 /* 시나리오 카드 (맨 왼쪽) */
-.sb-scenario { flex: 0 0 640px; display: flex; flex-direction: column; background: var(--sb-panel); border: 1px solid var(--sb-line); border-radius: 12px; box-shadow: var(--sb-shadow); overflow: hidden; }
+.sb-left { flex: 0 0 640px; display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.sb-scenario { display: flex; flex-direction: column; background: var(--sb-panel); border: 1px solid var(--sb-line); border-radius: 12px; box-shadow: var(--sb-shadow); overflow: hidden; }
 .sb-scn-body { display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: 14px; padding: 4px 14px 0; }
 .sb-scn-main, .sb-scn-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .sb-scn-side { background: var(--sb-panel-2); border-radius: 10px; padding: 10px 8px; }
@@ -191,6 +192,8 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
 .sb-scn-label { font-size: 12px; font-weight: 700; color: var(--sb-text); padding: 0 6px 2px; }
 .sb-scn-list { padding: 2px 6px 0 22px; font-size: 13px; line-height: 1.55; display: flex; flex-direction: column; gap: 2px; }
 .sb-scn-empty { font-size: 13px; color: var(--sb-text-3); padding: 2px 6px; }
+.sb-script-body { padding: 4px 8px 0; }
+.sb-script-input { min-height: 320px; font-size: 14px; line-height: 1.7; }
 
 .sb-add-frame { flex: 0 0 140px; align-self: stretch; min-height: 200px; border-radius: 12px; border: 1.5px dashed var(--sb-line-strong); background: transparent; color: var(--sb-text-2); font-size: 13px; font-weight: 600; }
 .sb-add-frame:hover { border-color: var(--sb-accent); color: var(--sb-accent); }
@@ -200,7 +203,8 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
   .sb-title { order: 3; flex-basis: 100%; }
   .sb-board { padding: 16px; gap: 14px; }
   .sb-frame { flex-basis: min(290px, calc(100vw - 48px)); }
-  .sb-scenario { flex-basis: calc(100vw - 48px); }
+  .sb-left { flex-basis: calc(100vw - 48px); gap: 14px; }
+  .sb-script-input { min-height: 200px; }
   .sb-scn-body { grid-template-columns: 1fr; }
   .sb-list { padding: 20px 16px 48px; }
 }

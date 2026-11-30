@@ -22,6 +22,8 @@ export const SCENARIO_FIELDS = [
   { key: 'activities', label: '주요 행동과 과제', list: true },
 ]
 export const SCENARIO_COMMENT_ID = 'scenario'
+// 스크립트 본문은 scenario.script 에 저장, 댓글은 이 id 로 구분
+export const SCRIPT_COMMENT_ID = 'script'
 export const FIELDS = [
   { key: 'direction', label: '연출 입력' },
   // 'prompt' 는 예전 '프롬프트 초안' 칸 — 이미 적은 내용이 이미지 프롬프트로 그대로 보이도록 키 유지
