@@ -24,7 +24,9 @@ export const SCENARIO_FIELDS = [
 export const SCENARIO_COMMENT_ID = 'scenario'
 export const FIELDS = [
   { key: 'direction', label: '연출 입력' },
-  { key: 'prompt', label: '프롬프트 초안' },
+  // 'prompt' 는 예전 '프롬프트 초안' 칸 — 이미 적은 내용이 이미지 프롬프트로 그대로 보이도록 키 유지
+  { key: 'prompt', label: '이미지 프롬프트' },
+  { key: 'videoPrompt', label: '영상 프롬프트' },
   { key: 'audio', label: '오디오' },
   { key: 'narration', label: '나레이션' },
 ]
@@ -32,7 +34,7 @@ export const FIELDS = [
 const newId = () => crypto.randomUUID()
 
 export function newFrame(stageLabel = '', stageColor = 'gray') {
-  return { id: newId(), image: null, stageLabel, stageColor, direction: '', prompt: '', audio: '', narration: '' }
+  return { id: newId(), image: null, stageLabel, stageColor, ...Object.fromEntries(FIELDS.map(f => [f.key, ''])) }
 }
 
 const defaultFrames = () => [

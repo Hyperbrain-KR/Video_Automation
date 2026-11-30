@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { SCENARIO_COMMENT_ID, addComment, deleteComment, getBoard, listComments, newFrame, removeImage, saveBoard, signedUrls, uploadFrameImage } from './api'
+import { FIELDS, SCENARIO_COMMENT_ID, addComment, deleteComment, getBoard, listComments, newFrame, removeImage, saveBoard, signedUrls, uploadFrameImage } from './api'
 import { openBoard } from './nav'
 import FrameCard from './FrameCard'
 import ScenarioCard from './ScenarioCard'
@@ -119,7 +119,7 @@ export default function BoardView({ boardId, user }) {
   })
 
   const removeFrame = frame => {
-    const hasContent = frame.image || ['direction', 'prompt', 'audio', 'narration'].some(k => frame[k]?.trim())
+    const hasContent = frame.image || FIELDS.some(f => frame[f.key]?.trim())
     if (hasContent && !window.confirm('이 프레임을 삭제할까요? 내용과 이미지가 지워집니다.')) return
     setFrames(fs => fs.filter(f => f.id !== frame.id))
     removeImage(frame.image)
