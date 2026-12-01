@@ -467,6 +467,17 @@ function ProjectSelector({ projects, activeProject, saveState, savedAt, totalCre
   // 폴더 데이터 → localStorage 동기화
   useEffect(() => { saveFolderData(folderData) }, [folderData])
 
+  // 처음 열 때·프로젝트를 바꿀 때: 지금 보는 프로젝트가 든 폴더(와 그 상위 폴더)만 펼치고 나머지는 접는다
+  const activeId = activeProject?.id
+  const [collapsedFor, setCollapsedFor] = useState(undefined)
+  if (collapsedFor !== activeId) {
+    setCollapsedFor(activeId)
+    const { folders: fs, assignments: as } = folderData
+    const keepOpen = new Set()
+    for (let cur = fs.find(f => f.id === as[activeId]); cur && !keepOpen.has(cur.id); cur = fs.find(f => f.id === cur.parentId)) keepOpen.add(cur.id)
+    setCollapsedFolders(Object.fromEntries(fs.filter(f => !keepOpen.has(f.id)).map(f => [f.id, true])))
+  }
+
   // Click outside → close
   useEffect(() => {
     if (!open && !editingTrigger) return
