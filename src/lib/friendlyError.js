@@ -5,6 +5,11 @@ export function friendlyError(msg) {
   if (/out of credit|insufficient.?credit|not enough credit|credit.?balance|low.?credit|no.?credit|크레딧 부족|credit required/i.test(msg)) return 'Higgsfield 크레딧이 부족합니다. Higgsfield 계정에서 크레딧을 충전해주세요.'
   if (/HTTP 520/.test(msg)) return 'Higgsfield 서버가 일시적으로 응답하지 않습니다. 잠시 후 다시 시도해주세요.'
   if (/HTTP 5\d\d/.test(msg)) return 'Higgsfield 서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요.'
+  // Higgsfield 가 요청 내용을 거절한 경우(4xx) — 과부하가 아니므로 실제 이유를 보여준다
+  const limit = msg.match(/(\w+?)_element_ids: List should have at most (\d+) items?.*?not (\d+)/i)
+  if (limit) return `이 모델은 엘리먼트(@이름)를 최대 ${limit[2]}개까지 넣을 수 있습니다. 지금 ${limit[3]}개입니다. 줄이거나 다른 모델로 다시 생성해주세요.`
+  const rejected = msg.match(/request failed \((4\d\d)\):\s*([^\n]+)/i)
+  if (rejected) return `Higgsfield가 요청을 거절했습니다 (${rejected[1]}): ${rejected[2].trim()}`
   if (/status 5\d\d|Service Unavailable|Error starting generation/i.test(msg)) return 'Higgsfield 서버가 일시적으로 과부하 상태입니다. 잠시 후 다시 시도해주세요.'
   if (/타임아웃|timeout/i.test(msg)) return '요청 시간이 초과됐습니다. 다시 시도해주세요.'
   if (/something went wrong/i.test(msg)) return 'Higgsfield에서 오류를 반환했습니다. 설정을 바꿔 다시 시도해주세요.'

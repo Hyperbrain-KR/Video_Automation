@@ -485,6 +485,7 @@ app.get('/api/higgsfield/models', async (req, res) => {
 // ── Higgsfield: 이미지 생성 ────────────────────────────────
 
 const SEEDANCE_MAX_REFERENCES = 9
+const KLING_MAX_ELEMENTS = 3
 const { loadAllElements, resolveElementMentions, createElement } = createElementResolver((tool, args) => callHiggsfieldMCP(tool, args, 20_000))
 
 app.post('/api/higgsfield/image', async (req, res) => {
@@ -603,6 +604,13 @@ app.post('/api/higgsfield/video', async (req, res) => {
     else if (firstFrameJobId) medias.push({ value: firstFrameJobId, role: 'start_image' })
     if (endFrameMediaId) medias.push({ value: endFrameMediaId, role: 'end_image' })
     else if (endFrameJobId) medias.push({ value: endFrameJobId, role: 'end_image' })
+  }
+
+  // Kling 3.0 은 엘리먼트를 최대 3개까지만 받는다 (넘으면 Higgsfield 가 422 로 거절)
+  if (videoModel === 'kling3_0' && resolvedElementCount > KLING_MAX_ELEMENTS) {
+    return res.status(400).json({
+      error: `Kling 3.0은 엘리먼트(@이름)를 최대 ${KLING_MAX_ELEMENTS}개까지 넣을 수 있습니다. 지금 ${resolvedElementCount}개입니다. ${resolvedElementCount - KLING_MAX_ELEMENTS}개를 빼거나 Seedance로 바꿔서 다시 생성해주세요.`,
+    })
   }
 
   // Seedance 는 참조(레퍼런스 이미지 + 엘리먼트)를 최대 9개까지만 받는다 — 크레딧 차감 전에 막는다
