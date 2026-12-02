@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react'
 import { FIELDS, STAGES, STAGE_PRESETS } from './api'
 import AutoText from './AutoText'
-import Comments from './Comments'
+import Comments, { CommentToggle, FeedbackBadge } from './Comments'
 
-export default function FrameCard({ index, total, frame, imageUrl, canEdit, uploading, onChange, onImage, onRemoveImage, onMove, onDelete, comments, userId, onAddComment, onDeleteComment }) {
+export default function FrameCard({ index, total, frame, imageUrl, canEdit, uploading, onChange, onImage, onRemoveImage, onMove, onDelete, thread }) {
   const fileRef = useRef(null)
   const [dragOver, setDragOver] = useState(false)
   const [showComments, setShowComments] = useState(false)
@@ -15,6 +15,7 @@ export default function FrameCard({ index, total, frame, imageUrl, canEdit, uplo
     <article className="sb-frame" aria-label={`Frame ${index + 1}`}>
       <div className="sb-frame-top">
         <span className="sb-frame-no">Frame {index + 1}</span>
+        <FeedbackBadge comments={thread.comments} ownerId={thread.ownerId} onClick={() => setShowComments(true)} />
         {canEdit && (
           <span className="sb-frame-tools">
             <button className="sb-icon" onClick={() => onMove(-1)} disabled={index === 0} title="왼쪽으로" aria-label="왼쪽으로 이동">‹</button>
@@ -65,10 +66,8 @@ export default function FrameCard({ index, total, frame, imageUrl, canEdit, uplo
         ))}
       </dl>
 
-      <button className={`sb-comment-toggle${comments.length ? ' has' : ''}`} onClick={() => setShowComments(v => !v)} aria-expanded={showComments}>
-        💬 댓글 {comments.length}
-      </button>
-      {showComments && <Comments comments={comments} userId={userId} onAdd={onAddComment} onDelete={onDeleteComment} />}
+      <CommentToggle comments={thread.comments} open={showComments} onToggle={() => setShowComments(v => !v)} />
+      {showComments && <Comments thread={thread} />}
       <datalist id="sb-stage-presets">{STAGE_PRESETS.map(p => <option key={p} value={p} />)}</datalist>
     </article>
   )

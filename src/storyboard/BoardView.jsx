@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { FIELDS, SCENARIO_COMMENT_ID, SCRIPT_COMMENT_ID, addComment, deleteComment, getBoard, listComments, newFrame, removeImage, saveBoard, signedUrls, uploadFrameImage } from './api'
+import { FIELDS, SCENARIO_COMMENT_ID, SCRIPT_COMMENT_ID, addComment, checkComment, deleteComment, editComment, getBoard, listComments, newFrame, removeImage, saveBoard, signedUrls, uploadFrameImage } from './api'
 import { openBoard } from './nav'
 import FrameCard from './FrameCard'
 import ScenarioCard from './ScenarioCard'
 import ScriptCard from './ScriptCard'
 import { registerUpdateGuard, restoreScroll } from './updates'
+import { markBoardSeen } from './seen'
 import ThemeToggle from './ThemeToggle'
 
 const SAVE_DELAY = 800
@@ -24,6 +25,18 @@ export default function BoardView({ boardId, user }) {
 
   const canEdit = board?.owner_id === user.id
 
+  // 카드마다 넘기는 댓글 묶음 (frameId: 프레임 id 또는 'scenario'·'script')
+  const replace = c => setComments(cs => cs.map(x => (x.id === c.id ? c : x)))
+  const thread = frameId => ({
+    comments: comments.filter(c => c.frame_id === frameId),
+    userId: user.id,
+    ownerId: board?.owner_id,
+    onAdd: async body => { const c = await addComment(boardId, frameId, body, user); setComments(cs => [...cs, c]) },
+    onDelete: async id => { await deleteComment(id); setComments(cs => cs.filter(c => c.id !== id)) },
+    onEdit: async (id, body) => { try { replace(await editComment(id, body)) } catch (e) { setError(`댓글을 고치지 못했습니다: ${e.message}`); throw e } },
+    onCheck: async (id, checked) => { try { replace(await checkComment(id, checked)) } catch (e) { setError(`확인 표시를 바꾸지 못했습니다: ${e.message}`) } },
+  })
+
   useEffect(() => {
     let alive = true
     Promise.all([getBoard(boardId), listComments(boardId)])
@@ -32,6 +45,7 @@ export default function BoardView({ boardId, user }) {
         if (!b) { setError('보드를 찾을 수 없습니다. 삭제됐거나 주소가 잘못됐을 수 있습니다.'); return }
         setBoard(b)
         setComments(cs)
+        markBoardSeen(boardId)
         const paths = b.frames.map(f => f.image).filter(Boolean)
         const signed = await signedUrls(paths)
         if (alive) setUrls(signed)
@@ -42,7 +56,7 @@ export default function BoardView({ boardId, user }) {
 
   // 댓글은 팀원이 동시에 달 수 있으므로 주기적으로 새로 받는다
   useEffect(() => {
-    const t = setInterval(() => { listComments(boardId).then(setComments).catch(() => {}) }, 30000)
+    const t = setInterval(() => { listComments(boardId).then(cs => { setComments(cs); markBoardSeen(boardId) }).catch(() => {}) }, 30000)
     return () => clearInterval(t)
   }, [boardId])
 
@@ -163,15 +177,11 @@ export default function BoardView({ boardId, user }) {
         <div className="sb-left">
           <ScenarioCard scenario={board.scenario} canEdit={canEdit}
             onChange={patch => update(b => ({ scenario: { ...b.scenario, ...patch } }))}
-            comments={comments.filter(c => c.frame_id === SCENARIO_COMMENT_ID)} userId={user.id}
-            onAddComment={async body => { const c = await addComment(boardId, SCENARIO_COMMENT_ID, body, user); setComments(cs => [...cs, c]) }}
-            onDeleteComment={async id => { await deleteComment(id); setComments(cs => cs.filter(c => c.id !== id)) }}
+            thread={thread(SCENARIO_COMMENT_ID)}
           />
           <ScriptCard value={board.scenario?.script} canEdit={canEdit}
             onChange={v => update(b => ({ scenario: { ...b.scenario, script: v } }))}
-            comments={comments.filter(c => c.frame_id === SCRIPT_COMMENT_ID)} userId={user.id}
-            onAddComment={async body => { const c = await addComment(boardId, SCRIPT_COMMENT_ID, body, user); setComments(cs => [...cs, c]) }}
-            onDeleteComment={async id => { await deleteComment(id); setComments(cs => cs.filter(c => c.id !== id)) }}
+            thread={thread(SCRIPT_COMMENT_ID)}
           />
         </div>
         {board.frames.map((f, i) => (
@@ -181,9 +191,7 @@ export default function BoardView({ boardId, user }) {
             onImage={file => onImage(f, file)}
             onRemoveImage={() => { removeImage(f.image); patchFrame(f.id, { image: null }) }}
             onMove={dir => move(i, dir)} onDelete={() => removeFrame(f)}
-            comments={comments.filter(c => c.frame_id === f.id)} userId={user.id}
-            onAddComment={async body => { const c = await addComment(boardId, f.id, body, user); setComments(cs => [...cs, c]) }}
-            onDeleteComment={async id => { await deleteComment(id); setComments(cs => cs.filter(c => c.id !== id)) }}
+            thread={thread(f.id)}
           />
         ))}
         {canEdit && (

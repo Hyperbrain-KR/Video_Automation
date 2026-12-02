@@ -14,6 +14,10 @@
   --sb-accent-line: rgba(41, 217, 217, 0.45);
   --sb-danger: #FF8A98;
   --sb-danger-bg: rgba(227, 64, 84, 0.14);
+  --sb-warn: #FFC566;
+  --sb-warn-bg: rgba(255, 170, 40, 0.14);
+  --sb-ok: #5FD99A;
+  --sb-ok-bg: rgba(60, 200, 130, 0.14);
   --sb-image-bg: #24212F;
   --sb-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
   --sb-stage-text: #1B1D2E;
@@ -40,6 +44,10 @@
   --sb-accent-line: rgba(5, 94, 94, 0.45);
   --sb-danger: #A3122A;
   --sb-danger-bg: rgba(227, 64, 84, 0.10);
+  --sb-warn: #8A4B00;
+  --sb-warn-bg: rgba(255, 170, 40, 0.18);
+  --sb-ok: #146B3E;
+  --sb-ok-bg: rgba(60, 200, 130, 0.16);
   --sb-image-bg: #ECEDF2;
   --sb-shadow: 0 6px 20px rgba(27, 29, 46, 0.08);
   color-scheme: light;
@@ -165,7 +173,20 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
 .sb-comment { padding: 8px 10px; border-radius: 8px; background: var(--sb-panel-2); }
 .sb-comment-head { display: flex; gap: 6px; align-items: baseline; font-size: 12px; color: var(--sb-text-3); margin-bottom: 3px; }
 .sb-comment-head b { color: var(--sb-text); font-weight: 700; }
-.sb-comment-head .sb-link { margin-left: auto; }
+.sb-comment-tools { margin-left: auto; display: flex; gap: 8px; }
+.sb-comment.is-checked { opacity: 0.72; }
+.sb-comment-checked { margin-top: 4px; font-size: 11px; font-weight: 600; color: var(--sb-ok); }
+.sb-comment-edit-actions { display: flex; gap: 6px; }
+.sb-check { flex: 0 0 auto; align-self: center; width: 16px; height: 16px; padding: 0; border-radius: 4px; border: 1.5px solid var(--sb-line-strong); background: transparent; color: #fff; font-size: 11px; font-weight: 800; line-height: 13px; text-align: center; }
+.sb-check:hover:not(:disabled) { border-color: var(--sb-ok); }
+.sb-check.is-on { background: var(--sb-ok); border-color: var(--sb-ok); }
+
+/* 피드백 상태 — 팀원 댓글을 보드 주인이 확인했는지 */
+.sb-feedback { margin: 0 auto 0 8px; border: none; border-radius: 999px; padding: 2px 8px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.sb-feedback.is-pending { background: var(--sb-warn-bg); color: var(--sb-warn); }
+.sb-feedback.is-done { background: var(--sb-ok-bg); color: var(--sb-ok); }
+.sb-feedback.is-static { display: inline-block; margin: 8px 0 0; }
+.sb-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--sb-danger); margin-right: 6px; vertical-align: middle; position: relative; top: -1px; }
 .sb-comment-body { font-size: 13px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 .sb-comment-new { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
 .sb-comment-new textarea { width: 100%; resize: vertical; border: 1px solid var(--sb-line-strong); border-radius: 8px; background: var(--sb-panel-2); padding: 7px 9px; font-size: 13px; line-height: 1.5; }

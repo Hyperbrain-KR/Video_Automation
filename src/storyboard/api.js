@@ -152,3 +152,19 @@ export async function addComment(boardId, frameId, body, user) {
 export async function deleteComment(id) {
   must(await supabase.from('storyboard_comments').delete().eq('id', id))
 }
+
+// 내 댓글 고치기 — 고치면 주인의 '확인' 표시는 풀린다 (바뀐 피드백을 다시 보도록)
+export async function editComment(id, body) {
+  return must(await supabase.rpc('edit_storyboard_comment', { comment_id: id, new_body: body }))
+}
+
+// 보드 주인이 팀원 댓글을 확인했다고 표시 / 취소
+export async function checkComment(id, checked) {
+  return must(await supabase.rpc('check_storyboard_comment', { comment_id: id, checked }))
+}
+
+// 목록의 '수정 필요 N'·새 댓글 빨간 점용 — 댓글 본문 없이 누가 언제 달았는지만
+export async function listCommentActivity() {
+  const { data, error } = await supabase.from('storyboard_comments').select('storyboard_id, author_id, created_at, edited_at, checked_at')
+  return error ? [] : data
+}

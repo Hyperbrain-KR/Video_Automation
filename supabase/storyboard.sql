@@ -77,7 +77,11 @@ create policy "본인 스토리보드 이미지 삭제" on storage.objects
   for delete to authenticated
   using (bucket_id = 'storyboard-images' and (storage.foldername(name))[1] = auth.uid()::text);
 
--- 2026-12-02 추가: 보드 복사 시 댓글을 원래 작성자 그대로 복사 (이미 위를 실행했다면 아래만 실행)
+-- 2026-12-03 추가: 댓글 확인 표시·수정 (이미 위를 실행했다면 이 아래 전부를 실행)
+alter table public.storyboard_comments add column if not exists checked_at timestamptz;
+alter table public.storyboard_comments add column if not exists edited_at timestamptz;
+
+-- 보드 복사 시 댓글을 원래 작성자 그대로 복사 (12-02 추가, 12-03 확인·수정 표시도 복사)
 -- 댓글은 '내 이름으로'만 쓸 수 있으므로, 사본 보드의 주인만 부를 수 있는 함수로 복사한다
 create or replace function public.copy_storyboard_comments(src uuid, dst uuid)
 returns integer
@@ -93,8 +97,8 @@ begin
   if exists (select 1 from storyboard_comments where storyboard_id = dst) then
     raise exception '이미 댓글이 있는 보드에는 복사할 수 없습니다';
   end if;
-  insert into storyboard_comments (storyboard_id, frame_id, author_id, author_name, body, created_at)
-    select dst, frame_id, author_id, author_name, body, created_at
+  insert into storyboard_comments (storyboard_id, frame_id, author_id, author_name, body, created_at, checked_at, edited_at)
+    select dst, frame_id, author_id, author_name, body, created_at, checked_at, edited_at
     from storyboard_comments where storyboard_id = src;
   get diagnostics n = row_count;
   return n;
@@ -102,3 +106,41 @@ end $$;
 
 revoke all on function public.copy_storyboard_comments(uuid, uuid) from public, anon;
 grant execute on function public.copy_storyboard_comments(uuid, uuid) to authenticated;
+
+-- 내 댓글 고치기 — 고치면 주인의 확인 표시는 풀린다
+create or replace function public.edit_storyboard_comment(comment_id uuid, new_body text)
+returns public.storyboard_comments
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare r storyboard_comments;
+begin
+  update storyboard_comments set body = new_body, edited_at = now(), checked_at = null
+    where id = comment_id and author_id = auth.uid()
+    returning * into r;
+  if r.id is null then raise exception '내가 쓴 댓글만 고칠 수 있습니다'; end if;
+  return r;
+end $$;
+
+-- 보드 주인이 댓글 확인 표시 / 취소
+create or replace function public.check_storyboard_comment(comment_id uuid, checked boolean)
+returns public.storyboard_comments
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare r storyboard_comments;
+begin
+  update storyboard_comments c set checked_at = case when checked then now() else null end
+    from storyboards b
+    where c.id = comment_id and b.id = c.storyboard_id and b.owner_id = auth.uid()
+    returning c.* into r;
+  if r.id is null then raise exception '보드 주인만 확인 표시를 할 수 있습니다'; end if;
+  return r;
+end $$;
+
+revoke all on function public.edit_storyboard_comment(uuid, text) from public, anon;
+grant execute on function public.edit_storyboard_comment(uuid, text) to authenticated;
+revoke all on function public.check_storyboard_comment(uuid, boolean) from public, anon;
+grant execute on function public.check_storyboard_comment(uuid, boolean) to authenticated;
