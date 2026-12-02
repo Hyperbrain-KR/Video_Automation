@@ -66,6 +66,33 @@ export async function createBoard(user) {
     .select().single())
 }
 
+// 보드 복사 — 제목 뒤에 " 사본". 이미지는 내 폴더로 따로 복사(원본을 지워도 사본은 남게),
+// 댓글은 원래 작성자 그대로 복사(Supabase 함수 copy_storyboard_comments). 프레임 id 는 그대로 둬서 댓글 위치가 맞는다
+export async function copyBoard(boardId, user) {
+  const src = await getBoard(boardId)
+  if (!src) throw new Error('보드를 찾을 수 없습니다')
+  const copy = must(await supabase.from('storyboards')
+    .insert({ owner_name: displayName(user), title: `${src.title} 사본`, frames: src.frames ?? [], scenario: src.scenario ?? {} })
+    .select().single())
+
+  let imagesFailed = 0
+  const frames = await Promise.all((src.frames ?? []).map(async f => {
+    if (!f.image) return f
+    const path = `${user.id}/${copy.id}/${f.id}-${Date.now()}.${f.image.split('.').pop()}`
+    const { error } = await supabase.storage.from(BUCKET).copy(f.image, path)
+    if (!error) return { ...f, image: path }
+    imagesFailed++
+    return { ...f, image: null }
+  }))
+  if (frames.some((f, i) => f.image !== src.frames[i].image)) {
+    must(await supabase.from('storyboards').update({ frames }).eq('id', copy.id))
+  }
+
+  const { error } = await supabase.rpc('copy_storyboard_comments', { src: src.id, dst: copy.id })
+  if (error) console.warn('[copyBoard] 댓글 복사 실패:', error.message)
+  return { board: { ...copy, frames }, imagesFailed, commentsFailed: !!error }
+}
+
 export async function getBoard(id) {
   return must(await supabase.from('storyboards').select('*').eq('id', id).maybeSingle())
 }

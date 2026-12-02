@@ -76,3 +76,29 @@ drop policy if exists "본인 스토리보드 이미지 삭제" on storage.objec
 create policy "본인 스토리보드 이미지 삭제" on storage.objects
   for delete to authenticated
   using (bucket_id = 'storyboard-images' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- 2026-12-02 추가: 보드 복사 시 댓글을 원래 작성자 그대로 복사 (이미 위를 실행했다면 아래만 실행)
+-- 댓글은 '내 이름으로'만 쓸 수 있으므로, 사본 보드의 주인만 부를 수 있는 함수로 복사한다
+create or replace function public.copy_storyboard_comments(src uuid, dst uuid)
+returns integer
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare n integer;
+begin
+  if not exists (select 1 from storyboards where id = dst and owner_id = auth.uid()) then
+    raise exception '사본 보드의 주인만 댓글을 복사할 수 있습니다';
+  end if;
+  if exists (select 1 from storyboard_comments where storyboard_id = dst) then
+    raise exception '이미 댓글이 있는 보드에는 복사할 수 없습니다';
+  end if;
+  insert into storyboard_comments (storyboard_id, frame_id, author_id, author_name, body, created_at)
+    select dst, frame_id, author_id, author_name, body, created_at
+    from storyboard_comments where storyboard_id = src;
+  get diagnostics n = row_count;
+  return n;
+end $$;
+
+revoke all on function public.copy_storyboard_comments(uuid, uuid) from public, anon;
+grant execute on function public.copy_storyboard_comments(uuid, uuid) to authenticated;

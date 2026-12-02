@@ -111,10 +111,13 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
 .sb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
 .sb-card { position: relative; padding: 16px; border-radius: 12px; background: var(--sb-panel); border: 1px solid var(--sb-line); box-shadow: var(--sb-shadow); cursor: pointer; }
 .sb-card:hover { border-color: var(--sb-accent-line); }
-.sb-card-title { font-weight: 700; font-size: 15px; margin-bottom: 6px; padding-right: 40px; overflow-wrap: anywhere; }
+.sb-card-title { font-weight: 700; font-size: 15px; margin-bottom: 6px; padding-right: 76px; overflow-wrap: anywhere; }
 .sb-card-meta { font-size: 12px; color: var(--sb-text-3); }
-.sb-card-delete { position: absolute; top: 12px; right: 12px; border: none; background: none; font-size: 12px; color: var(--sb-text-3); }
-.sb-card-delete:hover { color: var(--sb-danger); }
+.sb-card-actions { position: absolute; top: 10px; right: 10px; display: flex; gap: 2px; }
+.sb-card-action { border: none; background: none; border-radius: 6px; padding: 3px 6px; font-size: 12px; color: var(--sb-text-3); }
+.sb-card-action:hover:not(:disabled) { color: var(--sb-accent); background: var(--sb-panel-2); }
+.sb-card-action:disabled { cursor: default; }
+.sb-card-delete:hover:not(:disabled) { color: var(--sb-danger); }
 
 /* 보드: 프레임이 가로로 흐른다 */
 .sb-board { display: flex; gap: 20px; align-items: flex-start; padding: 24px; overflow-x: auto; flex: 1; }

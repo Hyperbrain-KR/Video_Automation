@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { createBoard, deleteBoard, listBoards } from './api'
+import { copyBoard, createBoard, deleteBoard, listBoards } from './api'
 import { openBoard } from './nav'
 import ThemeToggle from './ThemeToggle'
 import { fetchChangelog, stripTags } from './updates'
@@ -25,18 +25,22 @@ function Changelog() {
 
 const when = iso => new Date(iso).toLocaleString('ko-KR', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
 
-function BoardCard({ board, mine, onDelete }) {
+function BoardCard({ board, mine, onDelete, onCopy, copying }) {
   return (
     <div className="sb-card" role="link" tabIndex={0}
-      onClick={() => openBoard(board.id)} onKeyDown={e => { if (e.key === 'Enter') openBoard(board.id) }}>
+      onClick={() => openBoard(board.id)} onKeyDown={e => { if (e.target === e.currentTarget && e.key === 'Enter') openBoard(board.id) }}>
       <div className="sb-card-title">{board.title}</div>
       <div className="sb-card-meta">
         {board.frames?.length ?? 0}개 프레임 · {when(board.updated_at)}{mine ? '' : ` · ${board.owner_name}`}
       </div>
-      {mine && (
-        <button className="sb-card-delete" title="보드 삭제"
-          onClick={e => { e.stopPropagation(); onDelete(board) }}>삭제</button>
-      )}
+      <div className="sb-card-actions">
+        <button className="sb-card-action" title="이 보드를 복사해 내 스토리보드에 추가" disabled={copying}
+          onClick={e => { e.stopPropagation(); onCopy(board) }}>{copying ? '복사 중…' : '복사'}</button>
+        {mine && (
+          <button className="sb-card-action sb-card-delete" title="보드 삭제"
+            onClick={e => { e.stopPropagation(); onDelete(board) }}>삭제</button>
+        )}
+      </div>
     </div>
   )
 }
@@ -62,6 +66,19 @@ export default function BoardList({ user }) {
     } catch (e) { setError(e.message) }
   }
 
+  const [copyingId, setCopyingId] = useState(null)
+  const copy = async board => {
+    if (copyingId) return
+    setCopyingId(board.id); setError('')
+    try {
+      const { board: made, imagesFailed, commentsFailed } = await copyBoard(board.id, user)
+      setBoards(bs => [made, ...bs])
+      const missed = [imagesFailed && `이미지 ${imagesFailed}개`, commentsFailed && '댓글'].filter(Boolean)
+      if (missed.length) setError(`"${made.title}"을 만들었지만 ${missed.join('과 ')}는 복사하지 못했습니다.`)
+    } catch (e) { setError(`복사하지 못했습니다: ${e.message}`) }
+    setCopyingId(null)
+  }
+
   const mine = boards?.filter(b => b.owner_id === user.id) ?? []
   const team = boards?.filter(b => b.owner_id !== user.id) ?? []
 
@@ -81,12 +98,12 @@ export default function BoardList({ user }) {
           <>
             <section>
               <h2>내 스토리보드</h2>
-              {mine.length ? <div className="sb-grid">{mine.map(b => <BoardCard key={b.id} board={b} mine onDelete={remove} />)}</div>
+              {mine.length ? <div className="sb-grid">{mine.map(b => <BoardCard key={b.id} board={b} mine onDelete={remove} onCopy={copy} copying={copyingId === b.id} />)}</div>
                 : <div className="sb-muted">아직 없습니다. 오른쪽 위 "새 스토리보드"로 시작하세요.</div>}
             </section>
             <section>
               <h2>팀 스토리보드 <span className="sb-muted">보기·댓글만 가능</span></h2>
-              {team.length ? <div className="sb-grid">{team.map(b => <BoardCard key={b.id} board={b} />)}</div>
+              {team.length ? <div className="sb-grid">{team.map(b => <BoardCard key={b.id} board={b} onCopy={copy} copying={copyingId === b.id} />)}</div>
                 : <div className="sb-muted">팀원이 만든 보드가 없습니다.</div>}
             </section>
           </>
