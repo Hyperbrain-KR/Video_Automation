@@ -2,6 +2,7 @@ import { useRef, useState, useEffect, useContext } from 'react'
 import { Handle, Position, useReactFlow } from '@xyflow/react'
 import { CharactersContext } from '../lib/CharactersContext'
 import { saveImage, loadImageByNodeId, deleteImage } from '../lib/imageDB'
+import { compressReferenceImage } from '../lib/compressImage'
 
 const C = {
   cyan: '#29D9D9',
@@ -59,7 +60,7 @@ export default function ReferenceImageNode({ id, data, selected }) {
     if (!file || !file.type.startsWith('image/')) return
     const reader = new FileReader()
     reader.onload = async (e) => {
-      const dataUrl = e.target.result
+      const dataUrl = await compressReferenceImage(e.target.result)
       await saveImage(id, dataUrl).catch(err =>
         console.error('[ReferenceImageNode] IndexedDB 저장 실패:', err)
       )
@@ -68,7 +69,7 @@ export default function ReferenceImageNode({ id, data, selected }) {
         hasLocalImage: true,
         imageKey: null,
         filename: file.name,
-        contentType: file.type,
+        contentType: dataUrl.match(/^data:([^;]+)/)?.[1] ?? file.type,
         imageUrl: null,
         imageDataUrl: null,
       })

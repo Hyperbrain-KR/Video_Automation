@@ -1,3 +1,5 @@
+import { pushSetting } from './userSettings'
+
 const KEY = 'canvas-elements'
 const genId = () => `el_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`
 
@@ -19,6 +21,7 @@ export function loadElements() {
 
 export function saveElements(elements) {
   try { localStorage.setItem(KEY, JSON.stringify(elements)) } catch { /* noop */ }
+  pushSetting('elements')
 }
 
 export function addElement(name, category = 'Character') {

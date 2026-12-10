@@ -11,6 +11,7 @@ import { CharactersContext } from './lib/CharactersContext'
 import { AssetsContext } from './lib/AssetsContext'
 import { ProjectContext } from './lib/ProjectContext'
 import { saveImage as saveImageDB, deleteImage as deleteImageDB } from './lib/imageDB'
+import { compressReferenceImage } from './lib/compressImage'
 import { useProjects } from './hooks/useProjects'
 import { useCanvasPersistence } from './hooks/useCanvasPersistence'
 import { useDeleteHistory } from './hooks/useDeleteHistory'
@@ -118,7 +119,8 @@ function FlowCanvas() {
       return null
     }
     setCharacters(prev => [...prev, { id, name, hasLocalImage: true }])
-    const ok = await saveImageDB(`char-${id}`, resultUrl).catch(() => false)
+    const small = await compressReferenceImage(resultUrl)
+    const ok = await saveImageDB(`char-${id}`, small).catch(() => false)
     if (!ok) console.warn('캐릭터 이미지 저장 실패:', id)
     return ok ? `char-${id}` : null
   }, [])

@@ -1,5 +1,7 @@
 import { useState, useCallback } from 'react'
 import { saveImage as saveImageDB, deleteImage as deleteImageDB } from '../lib/imageDB'
+import { pushSetting } from '../lib/userSettings'
+import { compressReferenceImage } from '../lib/compressImage'
 
 const lsKey = (uid) => `canvas-global-assets-${uid}`
 
@@ -9,6 +11,7 @@ function loadFromLS(uid) {
 
 function saveToLS(uid, list) {
   localStorage.setItem(lsKey(uid), JSON.stringify(list))
+  pushSetting('assets')
 }
 
 export function useAssets(user) {
@@ -17,7 +20,9 @@ export function useAssets(user) {
 
   const saveAsset = useCallback((name, dataUrl) => {
     const id = `${Date.now()}`
-    saveImageDB(`asset-${id}`, dataUrl).catch(e => console.warn('제품 이미지 저장 실패:', e))
+    compressReferenceImage(dataUrl)
+      .then(small => saveImageDB(`asset-${id}`, small))
+      .catch(e => console.warn('제품 이미지 저장 실패:', e))
     setAssets(prev => {
       const next = [...prev, { id, name, hasLocalImage: true }]
       if (uid) saveToLS(uid, next)
