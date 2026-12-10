@@ -13,9 +13,10 @@ import { ProjectContext } from './lib/ProjectContext'
 import { saveImage as saveImageDB, deleteImage as deleteImageDB } from './lib/imageDB'
 import { useProjects } from './hooks/useProjects'
 import { useCanvasPersistence } from './hooks/useCanvasPersistence'
+import { useDeleteHistory } from './hooks/useDeleteHistory'
+import { useSceneActions } from './hooks/useSceneActions'
 import { useAssets } from './hooks/useAssets'
-import { nodes0, edges0, buildScene, buildCharSection, nodeTemplates, SCENE_Y_STEP, CHAR_Y_STEP, BG_Y } from './lib/initialCanvas'
-import { addCharSectionRef, deleteCharSectionRef } from './lib/charSectionHandlerRef'
+import { nodes0, edges0, nodeTemplates } from './lib/initialCanvas'
 import { useClaudeGenerate } from './hooks/useClaudeGenerate'
 import { useHiggsfieldGenerate } from './hooks/useHiggsfieldGenerate'
 import { useVersionCheck } from './hooks/useVersionCheck'
@@ -80,80 +81,17 @@ function FlowCanvas() {
   // 생성 세대 번호: 프로젝트를 바꾸면 올려서, 이전 프로젝트의 진행 중 생성 결과가 새 캔버스에 쓰이지 않게 한다
   const generationEpochRef = useRef(0)
 
-  // ── Undo history ─────────────────────────────────────────────────────
-  // 되돌리기는 "지운 것을 다시 넣는" 동작만 한다.
-  // 캔버스 전체를 과거 스냅샷으로 교체하면 그 뒤에 만든 결과·입력이 통째로 사라지므로 절대 그렇게 하지 않는다.
-  const undoStackRef = useRef([])  // 삭제 기록: { nodes, edges }
-  const redoStackRef = useRef([])  // 되돌린 삭제: { nodeIds, edgeIds }
+  // ── 삭제 기록·되돌리기·Delete 키 확인 ──────────────────────────────────
+  const {
+    recordRemoval, onNodesChangeWithHistory, onEdgesChangeWithHistory,
+    confirmDelete, confirmPendingDelete, cancelPendingDelete,
+  } = useDeleteHistory({ activeId, getNodes, getEdges, setNodes, setEdges, onNodesChange, onEdgesChange })
 
-  // 삭제 직전에 호출 — 지워질 노드·엣지만 현재 데이터 그대로 기록한다
-  const recordRemoval = useCallback((isNodeRemoved, isEdgeRemoved) => {
-    const removedNodes = getNodes().filter(isNodeRemoved)
-    const removedIds = new Set(removedNodes.map(n => n.id))
-    const removedEdges = getEdges().filter(e =>
-      isEdgeRemoved(e) || removedIds.has(e.source) || removedIds.has(e.target))
-    if (removedNodes.length === 0 && removedEdges.length === 0) return
-    undoStackRef.current.push({ nodes: removedNodes, edges: removedEdges })
-    if (undoStackRef.current.length > 50) undoStackRef.current.shift()
-    redoStackRef.current = []
-  }, [getNodes, getEdges])
-
-  // 다른 프로젝트의 삭제 기록이 현재 프로젝트에 되살아나지 않도록 프로젝트가 바뀌면 비운다
-  useEffect(() => {
-    undoStackRef.current = []
-    redoStackRef.current = []
-  }, [activeId])
-
-  // ── 키보드 삭제 확인 ─────────────────────────────────────────────────
-  const [confirmDelete, setConfirmDelete] = useState(false)
-  const pendingDeleteRef = useRef(null)
-
-  const onNodesChangeWithHistory = useCallback((changes) => {
-    const ids = new Set(changes.filter(c => c.type === 'remove').map(c => c.id))
-    if (ids.size > 0) recordRemoval(n => ids.has(n.id), () => false)
-    onNodesChange(changes)
-  }, [onNodesChange, recordRemoval])
-
-  const onEdgesChangeWithHistory = useCallback((changes) => {
-    const ids = new Set(changes.filter(c => c.type === 'remove').map(c => c.id))
-    if (ids.size > 0) recordRemoval(() => false, e => ids.has(e.id))
-    onEdgesChange(changes)
-  }, [onEdgesChange, recordRemoval])
-
-  const sectionDragRef = useRef(null)
-
-  const onSectionDragStart = useCallback((_, node) => {
-    if (node.type !== 'sectionBackground') return
-    const { x: sx, y: sy } = node.position
-    const w = node.data.width ?? 940
-    const h = node.data.height ?? 500
-    const captiveIds = getNodes()
-      .filter(n => n.type !== 'sectionBackground')
-      .filter(n => n.position.x >= sx && n.position.x <= sx + w && n.position.y >= sy && n.position.y <= sy + h)
-      .map(n => n.id)
-    sectionDragRef.current = { captiveIds, lastPos: { ...node.position } }
-    setNodes(nds => nds.map(n => n.id === node.id ? { ...n, data: { ...n.data, isDragging: true } } : n))
-  }, [getNodes, setNodes])
-
-  const onSectionDrag = useCallback((_, node) => {
-    if (node.type !== 'sectionBackground' || !sectionDragRef.current) return
-    const { lastPos, captiveIds } = sectionDragRef.current
-    const dx = node.position.x - lastPos.x
-    const dy = node.position.y - lastPos.y
-    sectionDragRef.current.lastPos = { ...node.position }
-    if (!captiveIds.length) return
-    setNodes(nds => nds.map(n =>
-      captiveIds.includes(n.id)
-        ? { ...n, position: { x: n.position.x + dx, y: n.position.y + dy } }
-        : n
-    ))
-  }, [setNodes])
-
-  const onSectionDragStop = useCallback((_, node) => {
-    if (node.type !== 'sectionBackground') return
-    sectionDragRef.current = null
-    setNodes(nds => nds.map(n => n.id === node.id ? { ...n, data: { ...n.data, isDragging: false } } : n))
-  }, [setNodes])
+  // ── 씬·캐릭터 섹션, 섹션 끌기, 기본값 전체 적용, 초기화 ─────────────────
+  const {
+    onSectionDragStart, onSectionDrag, onSectionDragStop,
+    addScene, deleteScene, applyDefaultsToAll, handleResetProject,
+  } = useSceneActions({ getNodes, setNodes, setEdges, recordRemoval, projectDefaults })
 
   useClaudeGenerate(activeId)
   const { assets, saveAsset, deleteAsset } = useAssets(user)
@@ -170,18 +108,6 @@ function FlowCanvas() {
     getNodes, getEdges,
     resumePolling, generationEpochRef,
   })
-
-  const handleResetProject = useCallback(() => {
-    const DROP = ['resultUrl', 'resultHistory', 'resultIndex', 'status', 'jobId', 'creditsUsed', 'approved',
-                  'error', 'generatingStartedAt', 'generatedAt', 'sheetGenerating', 'sheetError']
-    setNodes(nds => nds.map(n => {
-      if (n.type !== 'higgsfieldNode') return n
-      const clean = { ...n.data }
-      DROP.forEach(k => delete clean[k])
-      clean.status = 'idle'
-      return { ...n, data: clean }
-    }))
-  }, [setNodes])
 
   // ── 캐릭터 저장소 (프로젝트별 — auto-save와 함께 저장됨) ────────────────
   // 업로드에 성공하면 저장된 Storage 키를 반환 (URL 캐릭터이거나 업로드 실패 시 null)
@@ -215,60 +141,6 @@ function FlowCanvas() {
     setTimeout(() => document.documentElement.classList.remove('theme-transitioning'), 350)
   }
 
-
-  // ── 캐릭터 섹션 추가/삭제 ────────────────────────────────────
-  const addCharSection = useCallback(() => {
-    const bg1Nodes = getNodes().filter(n => n.id === 'bg-s1' || n.id.startsWith('bg-s1-'))
-    const maxBgY = bg1Nodes.length ? Math.max(...bg1Nodes.map(n => n.position.y)) : BG_Y - CHAR_Y_STEP
-    const nextCharIdx = Math.ceil((maxBgY - BG_Y) / CHAR_Y_STEP) + 2
-    const { nodes: newNodes, edges: newEdges } = buildCharSection(nextCharIdx)
-    setNodes(nds => [...nds, ...newNodes])
-    setEdges(eds => [...eds, ...newEdges])
-  }, [getNodes, setNodes, setEdges])
-
-  const deleteCharSection = useCallback((uid) => {
-    if (!uid) return
-    recordRemoval(n => n.id.endsWith(`-${uid}`), e => e.id.endsWith(`-${uid}`))
-    setNodes(nds => nds.filter(n => !n.id.endsWith(`-${uid}`)))
-    setEdges(eds => eds.filter(e => !e.id.endsWith(`-${uid}`)))
-  }, [recordRemoval, setNodes, setEdges])
-
-  useEffect(() => { addCharSectionRef.current = addCharSection }, [addCharSection])
-  useEffect(() => { deleteCharSectionRef.current = deleteCharSection }, [deleteCharSection])
-
-  // ── 씬 삭제 ──────────────────────────────────────────────────
-  const deleteScene = useCallback((uid) => {
-    if (!uid) return  // 씬 1 보호
-    recordRemoval(n => n.id.endsWith(`-${uid}`), e => e.id.endsWith(`-${uid}`))
-    setNodes(nds => nds.filter(n => !n.id.endsWith(`-${uid}`)))
-    setEdges(eds => eds.filter(e => !e.id.endsWith(`-${uid}`)))
-  }, [recordRemoval, setNodes, setEdges])
-
-  // ── 씬 추가 ──────────────────────────────────────────────────
-  const addScene = useCallback(() => {
-    const bg2Nodes = getNodes().filter(n => n.id === 'bg-s2' || n.id.startsWith('bg-s2-'))
-    const maxBgY = bg2Nodes.length ? Math.max(...bg2Nodes.map(n => n.position.y)) : BG_Y - SCENE_Y_STEP
-    // 삭제로 생긴 갭을 건너뛰기 위해 max y 기준으로 다음 위치 계산
-    const nextSceneIdx = Math.ceil((maxBgY - BG_Y) / SCENE_Y_STEP) + 2
-    const { nodes: newNodes, edges: newEdges } = buildScene(nextSceneIdx, projectDefaults.image, projectDefaults.video)
-    setNodes(nds => [...nds, ...newNodes])
-    setEdges(eds => [...eds, ...newEdges])
-  }, [getNodes, setNodes, setEdges, projectDefaults])
-
-  const applyDefaultsToAll = useCallback((defaults) => {
-    const d = defaults ?? projectDefaults
-    const targetPromptType = d.video?.videoModel === 'seedance_2_0' ? 'claudeSeedance' : 'claudeVideo'
-    setNodes(nds => nds.map(n => {
-      if (n.type === 'claudeNode' && ['claudeVideo', 'claudeSeedance'].includes(n.data?.promptType))
-        return { ...n, data: { ...n.data, promptType: targetPromptType } }
-      if (n.type !== 'higgsfieldNode') return n
-      if (n.data.type === 'image' && n.data.label !== '캐릭터 생성')
-        return { ...n, data: { ...n.data, ...d.image } }
-      if (n.data.type === 'video')
-        return { ...n, data: { ...n.data, ...d.video } }
-      return n
-    }))
-  }, [setNodes, projectDefaults])
 
   // 노드 연결
   const onConnect = useCallback((params) => {
@@ -442,93 +314,6 @@ function FlowCanvas() {
     window.addEventListener('keydown', blockCut, true)
     return () => window.removeEventListener('keydown', blockCut, true)
   }, [])
-
-  useEffect(() => {
-    const handleUndoRedo = (e) => {
-      if (!(e.metaKey || e.ctrlKey) || e.key !== 'z') return
-      const el = document.activeElement
-      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return
-      e.preventDefault()
-      if (e.shiftKey) {
-        // 다시 실행: 방금 되살린 것만 다시 지운다 (지금 데이터를 기록해 두어 또 되돌릴 수 있게)
-        const entry = redoStackRef.current.pop()
-        if (!entry) return
-        const nodeIds = new Set(entry.nodeIds)
-        const edgeIds = new Set(entry.edgeIds)
-        undoStackRef.current.push({
-          nodes: getNodes().filter(n => nodeIds.has(n.id)),
-          edges: getEdges().filter(eg => edgeIds.has(eg.id)),
-        })
-        setNodes(nds => nds.filter(n => !nodeIds.has(n.id)))
-        setEdges(eds => eds.filter(eg => !edgeIds.has(eg.id)))
-      } else {
-        // 되돌리기: 마지막으로 지운 노드·엣지를 현재 캔버스에 다시 추가한다. 다른 노드는 건드리지 않는다.
-        const entry = undoStackRef.current.pop()
-        if (!entry) return
-        setNodes(nds => {
-          const have = new Set(nds.map(n => n.id))
-          return [...nds, ...entry.nodes.filter(n => !have.has(n.id))]
-        })
-        setEdges(eds => {
-          const have = new Set(eds.map(eg => eg.id))
-          return [...eds, ...entry.edges.filter(eg => !have.has(eg.id))]
-        })
-        redoStackRef.current.push({
-          nodeIds: entry.nodes.map(n => n.id),
-          edgeIds: entry.edges.map(eg => eg.id),
-        })
-      }
-    }
-    window.addEventListener('keydown', handleUndoRedo)
-    return () => window.removeEventListener('keydown', handleUndoRedo)
-  }, [getNodes, getEdges, setNodes, setEdges])
-
-  useEffect(() => {
-    const handler = (e) => {
-      if (e.key !== 'Delete' && e.key !== 'Backspace') return
-      const el = document.activeElement
-      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return
-      const selNodes = getNodes().filter(n => n.selected)
-      const selEdges = getEdges().filter(eg => eg.selected)
-      if (selNodes.length === 0 && selEdges.length === 0) return
-      e.preventDefault()
-      pendingDeleteRef.current = {
-        nodeIds: selNodes.map(n => n.id),
-        edgeIds: selEdges.map(eg => eg.id),
-      }
-      setConfirmDelete(true)
-    }
-    window.addEventListener('keydown', handler)
-    return () => window.removeEventListener('keydown', handler)
-  }, [getNodes, getEdges])
-
-  const handleConfirmDelete = useCallback(() => {
-    if (!pendingDeleteRef.current) return
-    const { nodeIds, edgeIds } = pendingDeleteRef.current
-    const pendingNodeIds = new Set(nodeIds)
-    const pendingEdgeIds = new Set(edgeIds)
-    recordRemoval(n => pendingNodeIds.has(n.id), e => pendingEdgeIds.has(e.id))
-    if (nodeIds.length > 0) {
-      const idSet = new Set(nodeIds)
-      setNodes(nds => nds.filter(n => !idSet.has(n.id)))
-      setEdges(eds => eds.filter(e => !idSet.has(e.source) && !idSet.has(e.target)))
-    }
-    if (edgeIds.length > 0) {
-      const edgeIdSet = new Set(edgeIds)
-      setEdges(eds => eds.filter(e => !edgeIdSet.has(e.id)))
-    }
-    pendingDeleteRef.current = null
-    setConfirmDelete(false)
-  }, [recordRemoval, setNodes, setEdges])
-
-  useEffect(() => {
-    if (!confirmDelete) return
-    const handler = (e) => {
-      if (e.key === 'Escape') { pendingDeleteRef.current = null; setConfirmDelete(false) }
-    }
-    window.addEventListener('keydown', handler)
-    return () => window.removeEventListener('keydown', handler)
-  }, [confirmDelete])
 
   useEffect(() => {
     const handler = (e) => {
@@ -814,10 +599,7 @@ function FlowCanvas() {
       )}
 
       {confirmDelete && (
-        <ConfirmDeleteModal
-          onCancel={() => { pendingDeleteRef.current = null; setConfirmDelete(false) }}
-          onConfirm={handleConfirmDelete}
-        />
+        <ConfirmDeleteModal onCancel={cancelPendingDelete} onConfirm={confirmPendingDelete} />
       )}
 
       </div>
