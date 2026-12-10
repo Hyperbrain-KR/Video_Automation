@@ -159,19 +159,27 @@ export function useCanvasPersistence({
       }
       const remaining = await deleteProject(id)
       if (id === activeId) {
+        // 프로젝트 전환과 똑같이: 지운 프로젝트에서 진행 중이던 생성 결과가 다음 캔버스에 쓰이지 않게 세대를 올림
+        generationEpochRef.current++
         if (remaining.length > 0) {
-          const data = await switchProject(remaining[0].id)
+          const nextId = remaining[0].id
+          const data = await switchProject(nextId)
           if (data) {
             isMountedRef.current = false
             const loadedNodes = normalizeNodes(data.nodes ?? nodes0)
             setNodes(resetInProgressNodes(loadedNodes))
             setEdges(normalizeEdges(data.edges ?? edges0, loadedNodes))
             setCharacters(data.characters ?? [])
+            setProjectDefaults(data.defaults ?? defaultProjectDefaults)
+            setCanvasKey(nextId)
+            resumeInProgressPolling(loadedNodes)
           }
         } else {
           setNodes(nodes0)
           setEdges(edges0)
           setCharacters([])
+          setProjectDefaults(defaultProjectDefaults)
+          setCanvasKey(`empty-${Date.now()}`)
         }
         setSaveState('idle')
         setSavedAt(null)
@@ -181,7 +189,7 @@ export function useCanvasPersistence({
       isSwitchingRef.current = false
       setIsSwitching(false)
     }
-  }, [activeId, characters, getNodes, loadProject, deleteProject, switchProject, setNodes, setEdges, setCharacters])
+  }, [activeId, characters, getNodes, loadProject, deleteProject, switchProject, setNodes, setEdges, setCharacters, setProjectDefaults, defaultProjectDefaults, generationEpochRef, resumeInProgressPolling])
 
   const handleCreateProject = useCallback(async (name) => {
     if (isSwitchingRef.current) return
