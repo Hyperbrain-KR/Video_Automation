@@ -1,6 +1,7 @@
 import React, { useMemo, useRef, useState, useCallback, useEffect } from 'react'
 import { useReactFlow } from '@xyflow/react'
 import { ownResultUrl } from '../lib/nodeResult'
+import { buildFolderTree, getFolderDepth, groupByDate, maxSubtreeDepth, sceneStatus, subtreeIds } from '../lib/projectList'
 
 const STATUS_DOT = {
   done:       { color: '#22c55e', glow: '0 0 6px #22c55e', pulse: false },
@@ -9,16 +10,6 @@ const STATUS_DOT = {
   error:      { color: '#E34054', glow: '0 0 6px #E34054', pulse: false },
   auth_error: { color: '#E34054', glow: '0 0 6px #E34054', pulse: false },
   idle:       { color: 'rgba(180,180,200,0.5)', glow: 'none', pulse: false },
-}
-
-function sceneStatus(imgStatus, vidStatus) {
-  if (vidStatus === 'done') return 'done'
-  if (imgStatus === 'generating' || vidStatus === 'generating') return 'generating'
-  if (imgStatus === 'loading'    || vidStatus === 'loading')    return 'loading'
-  if (imgStatus === 'error'      || vidStatus === 'error')      return 'error'
-  if (imgStatus === 'auth_error' || vidStatus === 'auth_error') return 'auth_error'
-  if (imgStatus === 'done') return 'done'
-  return 'idle'
 }
 
 const fmtTime = (d) => d.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })
@@ -31,35 +22,6 @@ const fmtDate = (iso) => {
 const FOLDER_KEY = 'canvas-folders'
 const CREDITS_KEY = 'canvas-project-credits'
 const genFolderId = () => `fld_${Date.now()}`
-
-function buildFolderTree(folders, parentId = null) {
-  return folders
-    .filter(f => (f.parentId ?? null) === parentId)
-    .sort((a, b) => b.name.localeCompare(a.name, 'ko', { numeric: true }))
-    .map(f => ({ ...f, children: buildFolderTree(folders, f.id) }))
-}
-
-function getFolderDepth(folderId, folders) {
-  let depth = 1, curr = folders.find(f => f.id === folderId)
-  while (curr?.parentId) { curr = folders.find(f => f.id === curr.parentId); depth++ }
-  return depth
-}
-
-function maxSubtreeDepth(folderId, folders) {
-  const children = folders.filter(f => f.parentId === folderId)
-  if (children.length === 0) return 1
-  return 1 + Math.max(...children.map(c => maxSubtreeDepth(c.id, folders)))
-}
-
-function subtreeIds(folderId, folders) {
-  const ids = new Set([folderId])
-  const queue = [folderId]
-  while (queue.length) {
-    const cur = queue.shift()
-    for (const f of folders) if (f.parentId === cur) { ids.add(f.id); queue.push(f.id) }
-  }
-  return ids
-}
 
 function loadCreditsByProject() {
   try {
@@ -81,37 +43,6 @@ function loadFolderData() {
 
 function saveFolderData(data) {
   try { localStorage.setItem(FOLDER_KEY, JSON.stringify(data)) } catch { /* noop */ }
-}
-
-function groupByDate(projects) {
-  const now = new Date()
-  const todayStart     = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-  const yesterdayStart = new Date(todayStart.getTime() - 86400000)
-  const weekStart      = new Date(todayStart.getTime() - 6 * 86400000)
-  const ORDER = ['오늘', '어제', '이번 주']
-  const grouped = {}
-
-  for (const p of projects) {
-    const d    = new Date(p.updatedAt)
-    const pDay = new Date(d.getFullYear(), d.getMonth(), d.getDate())
-    let key
-    if      (pDay >= todayStart)     key = '오늘'
-    else if (pDay >= yesterdayStart) key = '어제'
-    else if (pDay >= weekStart)      key = '이번 주'
-    else {
-      const showYear = d.getFullYear() !== now.getFullYear()
-      key = d.toLocaleDateString('ko-KR', { ...(showYear ? { year: 'numeric' } : {}), month: 'long' })
-    }
-    if (!grouped[key]) grouped[key] = []
-    grouped[key].push(p)
-  }
-
-  const result = []
-  for (const k of ORDER) if (grouped[k]) result.push({ label: k, projects: grouped[k] })
-  for (const k of Object.keys(grouped)) {
-    if (!ORDER.includes(k)) result.push({ label: k, projects: grouped[k] })
-  }
-  return result
 }
 
 const STYLES = `
