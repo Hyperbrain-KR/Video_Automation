@@ -1,4 +1,4 @@
-// 계정에 저장하는 기록(제품 이미지 목록·엘리먼트·폴더·프로젝트별 크레딧)을
+// 계정에 저장하는 기록(제품 이미지 목록·폴더·프로젝트별 크레딧)을
 // 처음 동기화할 때 서버 값과 이 브라우저 값을 합친다. 겹치면 서버 값이 이긴다.
 
 const unionBy = (key, server = [], local = []) => {
@@ -8,7 +8,6 @@ const unionBy = (key, server = [], local = []) => {
 
 const MERGERS = {
   assets: (s, l) => unionBy('id', s, l),
-  elements: (s, l) => unionBy('name', s, l),
   folders: (s, l) => ({
     folders: unionBy('id', s?.folders, l?.folders),
     assignments: { ...(l?.assignments ?? {}), ...(s?.assignments ?? {}) },

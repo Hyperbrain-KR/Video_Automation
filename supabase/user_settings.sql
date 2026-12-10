@@ -1,5 +1,5 @@
 -- 계정별 기록 (Supabase SQL Editor 에서 한 번 실행)
--- 제품 이미지 목록·엘리먼트·프로젝트 폴더·프로젝트별 크레딧을 브라우저 대신 계정에 저장
+-- 제품 이미지 목록·프로젝트 폴더·프로젝트별 크레딧을 브라우저 대신 계정에 저장
 -- 각자 자기 기록만 읽고 쓸 수 있음
 
 create table if not exists public.user_settings (

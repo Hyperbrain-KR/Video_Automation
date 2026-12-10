@@ -7,7 +7,7 @@ const AuthContext = createContext(null)
 
 // 허용 목록은 서버(Railway ALLOWED_EMAILS) 한 곳에서만 관리한다.
 // 예전에는 VITE_ALLOWED_EMAILS 를 화면 코드에 넣었는데, 목록이 둘로 갈라지고 이메일이 공개 코드에 노출돼 쓰지 않는다.
-// 계정에 저장된 기록(제품 이미지 목록·엘리먼트·폴더)을 화면이 읽기 전에 받아 둔다.
+// 계정에 저장된 기록(제품 이미지 목록·폴더)을 화면이 읽기 전에 받아 둔다.
 // 서버가 느려도 로그인을 막지 않도록 최대 4초만 기다린다.
 const withTimeout = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))])
 

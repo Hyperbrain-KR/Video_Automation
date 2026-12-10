@@ -11,10 +11,6 @@ describe('mergeSetting', () => {
     const l = [{ id: '1', name: '로컬' }, { id: '3', name: 'C' }]
     expect(mergeSetting('assets', s, l)).toEqual([{ id: '1', name: '서버' }, { id: '2', name: 'B' }, { id: '3', name: 'C' }])
   })
-  it('엘리먼트는 이름으로 합침', () => {
-    const r = mergeSetting('elements', [{ id: 'x', name: '@철수' }], [{ id: 'y', name: '@철수' }, { id: 'z', name: '@영희' }])
-    expect(r.map(e => e.name)).toEqual(['@철수', '@영희'])
-  })
   it('폴더는 폴더 id 로 합치고 배정은 서버 우선', () => {
     const s = { folders: [{ id: 'f1' }], assignments: { p1: 'f1' } }
     const l = { folders: [{ id: 'f1' }, { id: 'f2' }], assignments: { p1: 'f2', p2: 'f2' } }
@@ -29,15 +25,15 @@ describe('mergeSetting', () => {
 
 describe('planInitialSync', () => {
   it('처음이면 이 브라우저 값을 합쳐 올림', () => {
-    const { next, changed } = planInitialSync({}, { elements: [{ name: '@a' }], assets: undefined }, true)
+    const { next, changed } = planInitialSync({}, { assets: [{ id: 'a' }], folders: undefined }, true)
     expect(changed).toBe(true)
-    expect(next.elements).toEqual([{ name: '@a' }])
-    expect('assets' in next).toBe(false)
+    expect(next.assets).toEqual([{ id: 'a' }])
+    expect('folders' in next).toBe(false)
   })
   it('처음이 아니면 서버 값을 그대로 (로컬 무시)', () => {
-    const { next, changed } = planInitialSync({ elements: [] }, { elements: [{ name: '@옛것' }] }, false)
+    const { next, changed } = planInitialSync({ assets: [] }, { assets: [{ id: '옛것' }] }, false)
     expect(changed).toBe(false)
-    expect(next.elements).toEqual([])
+    expect(next.assets).toEqual([])
   })
   it('합친 결과가 서버와 같으면 올리지 않음', () => {
     const s = { projectCredits: { p: 3 } }

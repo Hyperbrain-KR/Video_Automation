@@ -35,6 +35,7 @@ import ReferenceImageNode from './nodes/ReferenceImageNode'
 import ContextMenu from './components/ContextMenu'
 import SceneNavBar from './components/SceneNavBar'
 import UsageCards from './components/app/UsageCards'
+import AccountMenu from './components/app/AccountMenu'
 import AssetsPanel from './components/app/AssetsPanel'
 import DefaultsModal from './components/app/DefaultsModal'
 import ChangelogModal from './components/app/ChangelogModal'
@@ -535,6 +536,9 @@ function FlowCanvas() {
             }} />
           )}
         </button>
+
+        {/* 계정 (로그아웃) */}
+        <AccountMenu user={user} />
       </div>
 
       <ReactFlow
