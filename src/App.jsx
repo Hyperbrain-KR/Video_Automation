@@ -10,15 +10,15 @@ import { CANVAS_API, apiFetch } from './lib/config'
 import { CharactersContext } from './lib/CharactersContext'
 import { AssetsContext } from './lib/AssetsContext'
 import { ProjectContext } from './lib/ProjectContext'
-import { deleteProjectImages, saveImage as saveImageDB, deleteImage as deleteImageDB } from './lib/imageDB'
-import { useProjects, getActiveProjectId } from './hooks/useProjects'
+import { saveImage as saveImageDB, deleteImage as deleteImageDB } from './lib/imageDB'
+import { useProjects } from './hooks/useProjects'
+import { useCanvasPersistence } from './hooks/useCanvasPersistence'
 import { useAssets } from './hooks/useAssets'
-import { nodes0, edges0, buildScene, buildCharSection, nodeTemplates, resetInProgressNodes, dataEdge, SCENE_Y_STEP, CHAR_Y_STEP, BG_Y } from './lib/initialCanvas'
+import { nodes0, edges0, buildScene, buildCharSection, nodeTemplates, SCENE_Y_STEP, CHAR_Y_STEP, BG_Y } from './lib/initialCanvas'
 import { addCharSectionRef, deleteCharSectionRef } from './lib/charSectionHandlerRef'
 import { useClaudeGenerate } from './hooks/useClaudeGenerate'
 import { useHiggsfieldGenerate } from './hooks/useHiggsfieldGenerate'
 import { useVersionCheck } from './hooks/useVersionCheck'
-import { ownJobIdOf } from './lib/nodeResult'
 import '@xyflow/react/dist/style.css'
 import './App.css'
 
@@ -64,14 +64,10 @@ function FlowCanvas() {
   const [nodes, setNodes, onNodesChange] = useNodesState(nodes0)
   const [edges, setEdges, onEdgesChange] = useEdgesState(edges0)
   const [characters, setCharacters] = useState([])
-  const [isDataReady, setIsDataReady] = useState(false)
-  const [canvasKey, setCanvasKey] = useState('initial')
 
   // ── 프로젝트 관리 ──────────────────────────────────────────────────────
-  const {
-    projects, activeId, activeProject, loading,
-    loadProject, saveProject, saveProjectDefaults, createProject, setActiveProjectId, switchProject, deleteProject, renameProject,
-  } = useProjects(user)
+  const projectApi = useProjects(user)
+  const { projects, activeId, activeProject, saveProjectDefaults, renameProject } = projectApi
 
   const [projectDefaults, setProjectDefaults] = useState(DEFAULT_PROJ_DEFAULTS)
   const [showDefaultsModal, setShowDefaultsModal] = useState(false)
@@ -81,16 +77,8 @@ function FlowCanvas() {
   const [showElemRegModal, setShowElemRegModal] = useState(false)
   const [showEdges, setShowEdges] = useState(true)
 
-  const [saveState, setSaveState] = useState('idle') // 'idle' | 'pending' | 'saved'
-  const [savedAt, setSavedAt]     = useState(null)
-  const saveTimerRef = useRef(null)
-  const isMountedRef = useRef(false)
-  const initialLoadDoneRef = useRef(false)
-  const pollingNodeIds = useRef(new Set())
+  // 생성 세대 번호: 프로젝트를 바꾸면 올려서, 이전 프로젝트의 진행 중 생성 결과가 새 캔버스에 쓰이지 않게 한다
   const generationEpochRef = useRef(0)
-  const isSwitchingRef = useRef(false)
-  const [isSwitching, setIsSwitching] = useState(false)
-  const [pendingProjectId, setPendingProjectId] = useState(null)
 
   // ── Undo history ─────────────────────────────────────────────────────
   // 되돌리기는 "지운 것을 다시 넣는" 동작만 한다.
@@ -132,93 +120,6 @@ function FlowCanvas() {
     onEdgesChange(changes)
   }, [onEdgesChange, recordRemoval])
 
-  const normalizeSectionNodes = useCallback((nds) =>
-    nds.map(n => {
-      if (n.type !== 'sectionBackground') return n
-      // 마이그레이션: 헤더가 노드 내부에 포함되지 않은 기존 저장 데이터 처리
-      if (!n.data?.headerIncluded) {
-        return {
-          ...n,
-          draggable: true, dragHandle: '.section-drag-handle', zIndex: 0,
-          position: { x: n.position.x, y: n.position.y - 30 },
-          data: { ...n.data, height: (n.data.height ?? 470) + 30, headerIncluded: true, isDragging: false },
-        }
-      }
-      return { ...n, draggable: true, dragHandle: '.section-drag-handle', zIndex: 0, data: { ...n.data, isDragging: false } }
-    }), [])
-
-  // 기존 저장 프로젝트의 비디오 연출 노드(textInput)를 videoDirectionInput으로 마이그레이션
-  // reviewImageResult / reviewVideoResult 제거 + 승인 상태 higgsfieldImage/Video로 이전
-  // normalizeSectionNodes와 체이닝해서 한 번에 처리
-  const normalizeNodes = useCallback((nds) => {
-    const afterSection = normalizeSectionNodes(nds)
-    // approved 상태 수집 (reviewImageResult → higgsfieldImage, reviewVideoResult → higgsfieldVideo)
-    const approvedMap = {}
-    afterSection.forEach(n => {
-      if (n.type === 'reviewGate' && n.data?.approved) {
-        if (n.id === 'reviewImageResult' || n.id.startsWith('reviewImageResult-')) {
-          const uid = n.id === 'reviewImageResult' ? null : n.id.replace('reviewImageResult-', '')
-          approvedMap[uid ? `higgsfieldImage-${uid}` : 'higgsfieldImage'] = true
-        } else if (n.id === 'reviewVideoResult' || n.id.startsWith('reviewVideoResult-')) {
-          const uid = n.id === 'reviewVideoResult' ? null : n.id.replace('reviewVideoResult-', '')
-          approvedMap[uid ? `higgsfieldVideo-${uid}` : 'higgsfieldVideo'] = true
-        }
-      }
-    })
-    const charResultUrls = new Set(
-      afterSection
-        .filter(n => n.id === 'higgsfieldChar' || n.id.startsWith('higgsfieldChar-'))
-        .flatMap(n => [n.data?.resultUrl, ...(n.data?.resultHistory ?? [])])
-        .filter(Boolean)
-    )
-    return afterSection
-      .filter(n => n.type !== 'scriptImport' &&
-                   n.id !== 'reviewImageResult' && n.id !== 'reviewVideoResult' &&
-                   !n.id.startsWith('reviewImageResult-') && !n.id.startsWith('reviewVideoResult-') &&
-                   n.id !== 'reviewCharResult' && !n.id.startsWith('reviewCharResult-'))
-      .map(n => {
-        if (n.type === 'textInput' && n.data?.label?.includes('비디오 연출'))
-          return { ...n, type: 'videoDirectionInput' }
-        if (approvedMap[n.id])
-          return { ...n, data: { ...n.data, approved: true } }
-        // 캐릭터 결과가 '캐릭터 참조' 연결을 타고 씬 이미지 노드의 결과로 덮어써진 경우를 되돌린다.
-        // generatedAt 유무로 판단하면 그 필드가 생기기 전(2026-08-13 이전)의 정상 결과까지 지워지므로,
-        // 결과 주소가 캐릭터 노드의 결과와 같을 때만 오염으로 본다.
-        const isSceneImage = n.id === 'higgsfieldImage' || n.id.startsWith('higgsfieldImage-')
-        if (isSceneImage && charResultUrls.has(n.data?.resultUrl)) {
-          const history = (n.data?.resultHistory ?? []).filter(u => !charResultUrls.has(u))
-          const restored = history[n.data?.resultIndex] ?? history[history.length - 1] ?? null
-          return { ...n, data: { ...n.data, resultUrl: restored, ...(restored ? {} : { jobId: null }) } }
-        }
-        return n
-      })
-  }, [normalizeSectionNodes])
-
-  // 기존 저장 프로젝트의 reviewImageResult/reviewVideoResult 관련 엣지 제거 + 첫프레임 엣지 추가
-  const normalizeEdges = useCallback((edgs, normalizedNodes) => {
-    const filtered = edgs.filter(e =>
-      !e.source?.includes('reviewImageResult') && !e.target?.includes('reviewImageResult') &&
-      !e.source?.includes('reviewVideoResult') && !e.target?.includes('reviewVideoResult')
-    )
-    const toAdd = []
-    normalizedNodes.forEach(n => {
-      if (n.id !== 'higgsfieldImage' && !n.id.startsWith('higgsfieldImage-')) return
-      const uid = n.id === 'higgsfieldImage' ? null : n.id.replace('higgsfieldImage-', '')
-      const targetId = uid ? `higgsfieldVideo-${uid}` : 'higgsfieldVideo'
-      const edgeId = uid ? `e-hi-hv-${uid}` : 'e-hi-hv'
-      const exists = filtered.some(e => e.id === edgeId || (e.source === n.id && e.target === targetId && e.targetHandle === 'image'))
-      if (!exists) toAdd.push({ id: edgeId, source: n.id, target: targetId, targetHandle: 'image', label: '첫 프레임', ...dataEdge })
-    })
-    // 구 캔버스에 e-hc-hi 없으면 추가 (higgsfieldChar → higgsfieldImage 참조 엣지)
-    const hcHiExists = filtered.some(e => e.id === 'e-hc-hi' || (e.source === 'higgsfieldChar' && e.target === 'higgsfieldImage' && e.targetHandle === 'ref'))
-    const hasChar = normalizedNodes.some(n => n.id === 'higgsfieldChar')
-    const hasImg  = normalizedNodes.some(n => n.id === 'higgsfieldImage')
-    if (!hcHiExists && hasChar && hasImg) {
-      toAdd.push({ id: 'e-hc-hi', source: 'higgsfieldChar', target: 'higgsfieldImage', targetHandle: 'ref', label: '캐릭터 참조', ...dataEdge })
-    }
-    return [...filtered, ...toAdd]
-  }, [])
-
   const sectionDragRef = useRef(null)
 
   const onSectionDragStart = useCallback((_, node) => {
@@ -258,189 +159,17 @@ function FlowCanvas() {
   const { assets, saveAsset, deleteAsset } = useAssets(user)
   const resumePolling = useHiggsfieldGenerate(characters, assets, generationEpochRef)
 
-  const resumeInProgressPolling = useCallback((loadedNodes) => {
-    loadedNodes
-      .filter(n => (n.data?.status === 'generating' || n.data?.status === 'slow') && n.data?.jobId)
-      .forEach(n => {
-        if (pollingNodeIds.current.has(n.id)) return
-        pollingNodeIds.current.add(n.id)
-        resumePolling(n.id, ownJobIdOf(n.data) ?? n.data.jobId, n.data.type === 'video')
-          .finally(() => pollingNodeIds.current.delete(n.id))
-      })
-  }, [resumePolling])
-
-  // base64 imageDataUrl은 용량 한도 초과 방지를 위해 저장에서 제외
-  const stripLargeData = (nodes) => nodes.map(n => {
-    if (!n.data?.imageDataUrl) return n
-    return { ...n, data: { ...n.data, imageDataUrl: null } }
+  const {
+    isDataReady, canvasKey,
+    saveState, savedAt, isSwitching, pendingProjectId,
+    handleSwitchProject, handleDeleteProject, handleCreateProject,
+  } = useCanvasPersistence({
+    projectApi, defaultProjectDefaults: DEFAULT_PROJ_DEFAULTS,
+    nodes, edges, characters,
+    setNodes, setEdges, setCharacters, setProjectDefaults,
+    getNodes, getEdges,
+    resumePolling, generationEpochRef,
   })
-
-  // Supabase에서 최초 프로젝트 데이터 로드
-  useEffect(() => {
-    if (loading || initialLoadDoneRef.current) return
-    initialLoadDoneRef.current = true
-    const doLoad = async () => {
-      isSwitchingRef.current = true
-      try {
-        if (activeId) {
-          const capturedId = activeId
-          const data = await loadProject(capturedId)
-          if (getActiveProjectId() !== capturedId) return
-          if (data) {
-            isMountedRef.current = false  // 로드 후 auto-save skip
-            const loadedNodes = normalizeNodes(data.nodes ?? nodes0)
-            setNodes(resetInProgressNodes(loadedNodes))
-            setEdges(normalizeEdges(data.edges ?? edges0, loadedNodes))
-            setCharacters(data.characters ?? [])
-            if (data.defaults) setProjectDefaults(data.defaults)
-            resumeInProgressPolling(loadedNodes)
-          }
-        }
-      } catch (e) {
-        console.error('[초기 로드 실패]', e)
-      } finally {
-        isSwitchingRef.current = false
-        setIsDataReady(true)
-      }
-    }
-    doLoad()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loading])
-
-  // 노드/엣지 변경 시 auto-save (마운트 직후 첫 렌더는 skip, undo/redo 중은 skip)
-  useEffect(() => {
-    clearTimeout(saveTimerRef.current)
-    if (!isMountedRef.current) { isMountedRef.current = true; return }
-    setSaveState('pending')
-    const snapNodes = stripLargeData(nodes)
-    const snapEdges = edges
-    const snapChars = characters
-    const snapActiveId = activeId
-    saveTimerRef.current = setTimeout(async () => {
-      try {
-        const dirtyNodes = snapNodes.filter(n => n.data?.resultUrl)
-        console.log(`[auto-save] → projectId: ${snapActiveId}, resultUrl 있는 노드:`, dirtyNodes.map(n => `${n.id}(${n.data?.resultUrl?.slice(0,40)})`))
-        if (snapActiveId) {
-          await saveProject(snapActiveId, snapNodes, snapEdges, snapChars)
-        } else {
-          // 타이머 발동 시점에 이미 다른 경로(handleCreateProject 등)에서
-          // 프로젝트가 생성됐을 수 있으므로, localStorage를 직접 확인하여 충돌 방지
-          if (getActiveProjectId()) return
-          const newTimerId = await createProject('내 프로젝트', snapNodes, snapEdges, snapChars)
-          if (!newTimerId) return
-          // createProject 대기 중 handleCreateProject가 먼저 완료되었을 수 있음 → 재확인
-          if (!getActiveProjectId()) setActiveProjectId(newTimerId)
-        }
-        setSaveState('saved')
-        setSavedAt(new Date())
-      } catch (e) {
-        console.warn('캔버스 저장 실패:', e)
-        setSaveState('idle')
-      }
-    }, 1500)
-    return () => clearTimeout(saveTimerRef.current)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [nodes, edges, characters])
-
-  const handleSwitchProject = useCallback(async (id) => {
-    if (isSwitchingRef.current) return
-    isSwitchingRef.current = true
-    setIsSwitching(true)
-    setPendingProjectId(id)
-    try {
-      generationEpochRef.current++
-      clearTimeout(saveTimerRef.current)
-      isMountedRef.current = false
-      if (activeId) await saveProject(activeId, stripLargeData(getNodes()), getEdges(), characters)
-      const data = await switchProject(id)
-      if (data) {
-        const loadedNodes = normalizeNodes(data.nodes ?? nodes0)
-        const dirtyLoaded = loadedNodes.filter(n => n.data?.resultUrl)
-        console.log(`[switchProject] 로드된 projectId: ${id}, resultUrl 있는 노드:`, dirtyLoaded.map(n => `${n.id}(${n.data?.resultUrl?.slice(0,40)})`))
-        setNodes(resetInProgressNodes(loadedNodes))
-        setEdges(normalizeEdges(data.edges ?? edges0, loadedNodes))
-        setCharacters(data.characters ?? [])
-        const d = data.defaults ?? DEFAULT_PROJ_DEFAULTS
-        setProjectDefaults(d)
-        setCanvasKey(id)
-        resumeInProgressPolling(loadedNodes)
-      }
-      setSaveState('idle')
-      setSavedAt(null)
-      isMountedRef.current = false
-    } finally {
-      isSwitchingRef.current = false
-      setIsSwitching(false)
-      setPendingProjectId(null)
-    }
-  }, [activeId, characters, getNodes, getEdges, saveProject, switchProject, setNodes, setEdges, setCharacters, setCanvasKey, resumeInProgressPolling, normalizeNodes, normalizeEdges])
-
-  const handleDeleteProject = useCallback(async (id) => {
-    if (isSwitchingRef.current) return
-    isSwitchingRef.current = true
-    setIsSwitching(true)
-    clearTimeout(saveTimerRef.current)
-    isMountedRef.current = false
-    try {
-      // 삭제할 프로젝트의 노드/캐릭터 데이터로 이미지 키 수집
-      if (id === activeId) {
-        deleteProjectImages(getNodes(), characters, id).catch(() => {})
-      } else {
-        loadProject(id).then(data => {
-          if (data) deleteProjectImages(data.nodes, data.characters, id).catch(() => {})
-        })
-      }
-      const remaining = await deleteProject(id)
-      if (id === activeId) {
-        if (remaining.length > 0) {
-          const data = await switchProject(remaining[0].id)
-          if (data) {
-            isMountedRef.current = false
-            const loadedNodes = normalizeNodes(data.nodes ?? nodes0)
-            setNodes(resetInProgressNodes(loadedNodes))
-            setEdges(normalizeEdges(data.edges ?? edges0, loadedNodes))
-            setCharacters(data.characters ?? [])
-          }
-        } else {
-          setNodes(nodes0)
-          setEdges(edges0)
-          setCharacters([])
-        }
-        setSaveState('idle')
-        setSavedAt(null)
-        isMountedRef.current = false
-      }
-    } finally {
-      isSwitchingRef.current = false
-      setIsSwitching(false)
-    }
-  }, [activeId, characters, getNodes, loadProject, deleteProject, switchProject, setNodes, setEdges, setCharacters, normalizeNodes, normalizeEdges])
-
-  const handleCreateProject = useCallback(async (name) => {
-    if (isSwitchingRef.current) return
-    isSwitchingRef.current = true
-    setIsSwitching(true)
-    try {
-      generationEpochRef.current++
-      clearTimeout(saveTimerRef.current)
-      isMountedRef.current = false
-      if (activeId) await saveProject(activeId, stripLargeData(getNodes()), getEdges(), characters)
-      const freshNodes = JSON.parse(JSON.stringify(nodes0))
-      const freshEdges = JSON.parse(JSON.stringify(edges0))
-      const newId = await createProject(name, freshNodes, freshEdges, [])
-      if (newId) setActiveProjectId(newId)
-      setNodes(freshNodes)
-      setEdges(freshEdges)
-      setCharacters([])
-      setCanvasKey(newId ?? `new-${Date.now()}`)
-      setSaveState('idle')
-      setSavedAt(null)
-      isMountedRef.current = false  // handleSwitchProject와 동일하게: 첫 렌더에서 auto-save 차단
-    } finally {
-      isSwitchingRef.current = false
-      setIsSwitching(false)
-    }
-  }, [activeId, characters, getNodes, getEdges, saveProject, createProject, setActiveProjectId, setNodes, setEdges, setCharacters, setCanvasKey])
 
   const handleResetProject = useCallback(() => {
     const DROP = ['resultUrl', 'resultHistory', 'resultIndex', 'status', 'jobId', 'creditsUsed', 'approved',
