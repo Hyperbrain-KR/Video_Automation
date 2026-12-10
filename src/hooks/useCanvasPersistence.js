@@ -15,7 +15,7 @@ export function useCanvasPersistence({
   resumePolling, generationEpochRef,
 }) {
   const {
-    activeId, loading,
+    projects, activeId, loading,
     loadProject, saveProject, createProject, setActiveProjectId, switchProject, deleteProject,
   } = projectApi
 
@@ -49,8 +49,11 @@ export function useCanvasPersistence({
     const doLoad = async () => {
       isSwitchingRef.current = true
       try {
-        if (activeId) {
-          const capturedId = activeId
+        // 열던 프로젝트 기록이 없으면(처음 쓰는 브라우저, 데스크톱 앱 첫 실행) 가장 최근 프로젝트를 연다
+        const startId = activeId ?? projects[0]?.id ?? null
+        if (startId) {
+          if (!activeId) setActiveProjectId(startId)
+          const capturedId = startId
           const data = await loadProject(capturedId)
           if (getActiveProjectId() !== capturedId) return
           if (data) {
