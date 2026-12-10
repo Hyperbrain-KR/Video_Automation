@@ -1,15 +1,12 @@
 import { loginError } from '../lib/loginError'
-import { supabase } from '../lib/supabase'
+import { googleLogin } from '../lib/googleLogin'
 import { useAuth } from '../lib/AuthContext'
 
 export default function LoginPage() {
   const { denied } = useAuth()
 
   const handleGoogleLogin = async () => {
-    await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: window.location.origin },
-    })
+    await googleLogin(window.location.origin)
   }
 
   return (

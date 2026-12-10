@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { supabase } from '../lib/supabase'
+import { googleLogin } from '../lib/googleLogin'
 import { useAuth } from '../lib/AuthContext'
 import { loginError } from '../lib/loginError'
 import BoardList from './BoardList'
@@ -8,10 +8,7 @@ import { boardFromUrl } from './nav'
 import UpdateNotice from './UpdateNotice'
 
 function Login({ denied }) {
-  const login = () => supabase.auth.signInWithOAuth({
-    provider: 'google',
-    options: { redirectTo: window.location.href },
-  })
+  const login = () => googleLogin(window.location.href)
   return (
     <div className="sb-login">
       <img src="/logo-square.png" alt="" width="48" height="48" />

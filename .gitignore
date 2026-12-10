@@ -26,3 +26,7 @@ server/usage.json
 *.njsproj
 *.sln
 *.sw?
+
+# desktop app
+desktop/node_modules
+desktop/release

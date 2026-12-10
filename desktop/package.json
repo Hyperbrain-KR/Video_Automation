@@ -1,0 +1,73 @@
+{
+  "name": "canvas-desktop",
+  "productName": "Canvas",
+  "version": "1.0.0",
+  "description": "Canvas 데스크톱 앱 (배포된 웹 화면을 띄우는 창)",
+  "author": "Hyperbrain",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist:mac": "electron-builder --mac",
+    "dist:win": "electron-builder --win",
+    "dist": "electron-builder --mac --win"
+  },
+  "build": {
+    "appId": "kr.co.hyperbrain.canvas",
+    "productName": "Canvas",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "offline.html"
+    ],
+    "protocols": [
+      {
+        "name": "Canvas 로그인",
+        "schemes": [
+          "canvas-desktop"
+        ]
+      }
+    ],
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "category": "public.app-category.productivity",
+      "identity": "-",
+      "icon": "build/icon.png",
+      "hardenedRuntime": false
+    },
+    "dmg": {
+      "artifactName": "Canvas-${version}-mac.dmg"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "Canvas-${version}-windows-setup.exe"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  }
+}
