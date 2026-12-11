@@ -61,23 +61,3 @@ export async function deleteImage(key) {
   if (!userId) return
   await supabase.storage.from(BUCKET).remove([`${userId}/${key}`])
 }
-
-export async function deleteProjectImages(nodes, characters, projectId) {
-  const userId = await getUserId()
-  if (!userId) return
-
-  const keys = []
-  for (const node of nodes ?? []) {
-    if (node.data?.hasDirectionImage) keys.push(`direction-${projectId}-${node.id}`)
-    if (node.data?.hasLocalImage) keys.push(node.id)
-    if (node.data?.imageKey) keys.push(node.data.imageKey)
-  }
-  for (const char of characters ?? []) {
-    if (char.hasLocalImage) keys.push(`char-${char.id}`)
-  }
-  if (!keys.length) return
-
-  const paths = keys.map(k => `${userId}/${k}`)
-  await supabase.storage.from(BUCKET).remove(paths)
-  for (const k of keys) memCache.delete(k)
-}

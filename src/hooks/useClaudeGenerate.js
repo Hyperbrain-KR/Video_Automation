@@ -4,6 +4,7 @@ import { generateHandlerRef } from '../lib/generateHandlerRef'
 import { friendlyError } from '../lib/friendlyError'
 import { apiFetch } from '../lib/config'
 import { loadImage } from '../lib/imageDB'
+import { directionImageKey } from '../lib/imageKeys'
 
 export const CLAUDE_PROMPTS = {
   claudeChar: {
@@ -281,7 +282,7 @@ if (src.type === 'textInput' || src.type === 'videoDirectionInput') return src.d
     const cmdSrc = getCommandSrcNode()
     const isDirectionNode = cmdSrc?.type === 'textInput' || cmdSrc?.type === 'videoDirectionInput'
     if (isDirectionNode && cmdSrc.data.hasDirectionImage) {
-      const url = await loadImage(`direction-${projectId}-${cmdSrc.id}`)
+      const url = await loadImage(directionImageKey(cmdSrc, projectId))
       if (url) {
         const mediaType = (url.match(/^data:([^;]+)/) ?? [])[1] ?? 'image/jpeg'
         images = [{ data: url.split(',')[1], mediaType }]

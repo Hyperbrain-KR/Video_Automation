@@ -10,7 +10,7 @@ import { CANVAS_API, apiFetch } from './lib/config'
 import { CharactersContext } from './lib/CharactersContext'
 import { AssetsContext } from './lib/AssetsContext'
 import { ProjectContext } from './lib/ProjectContext'
-import { saveImage as saveImageDB, deleteImage as deleteImageDB } from './lib/imageDB'
+import { saveImage as saveImageDB } from './lib/imageDB'
 import { compressReferenceImage } from './lib/compressImage'
 import { useProjects } from './hooks/useProjects'
 import { useCanvasPersistence } from './hooks/useCanvasPersistence'
@@ -126,11 +126,9 @@ function FlowCanvas() {
     return ok ? `char-${id}` : null
   }, [])
   const deleteCharacter = useCallback((charId) => {
+    // 파일은 지우지 않는다 — 다른 프로젝트·노드가 같이 쓸 수 있고, 안 쓰이면 서버 정리 작업이 삭제
     setCharacters(prev => prev.filter(c => c.id !== charId))
-    // 레퍼런스 노드가 이 파일을 공유 중이면 남겨둠 — 참조가 모두 끊기면 서버 정리 작업이 삭제
-    const sharedByNode = getNodes().some(n => n.data?.imageKey === `char-${charId}`)
-    if (!sharedByNode) deleteImageDB(`char-${charId}`).catch(() => {})
-  }, [getNodes])
+  }, [])
   const [contextMenu, setContextMenu] = useState(null)
   const [theme, setTheme] = useState(() => localStorage.getItem('canvas-theme') ?? 'dark')
   useEffect(() => {

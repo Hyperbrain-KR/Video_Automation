@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom'
 import { useStore } from '@xyflow/react'
 import { CharactersContext } from '../../lib/CharactersContext'
 import { loadImage as loadImageDB } from '../../lib/imageDB'
+import { charImageKey } from '../../lib/imageKeys'
 import { CATEGORY_ICON } from '../../lib/elementsStore'
 import { invalidateElementsCache } from '../../hooks/useMentionEditor'
 import { apiFetch } from '../../lib/config'
@@ -73,7 +74,7 @@ function RegisterModal({ onClose, onRegistered }) {
   const charImgs = characters.map(c => ({
     label: `캐릭터 · ${c.name}`, tag: '캐릭터',
     url: c.hasLocalImage ? null : (c.resultUrl ?? null),
-    dbKey: c.hasLocalImage ? `char-${c.id}` : null,
+    dbKey: c.hasLocalImage ? charImageKey(c) : null,
   }))
   const projectImgs = [...charImgs, ...sceneImgs]
 

@@ -68,7 +68,7 @@ export default function TextInputNode({ id, data, selected }) {
   }
 
   // 연출 노드만 참고 이미지를 쓴다
-  const image = useDirectionImage({ id, projectId, enabled: isDirectionNode, hasDirectionImage: data.hasDirectionImage, updateNodeData })
+  const image = useDirectionImage({ id, projectId, enabled: isDirectionNode, hasDirectionImage: data.hasDirectionImage, directionKey: data.directionKey, updateNodeData })
 
   return (
     <div style={{ ...BASE, ...selectedGlow(selected) }}>

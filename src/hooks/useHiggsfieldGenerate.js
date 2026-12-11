@@ -4,6 +4,7 @@ import { higgsfieldHandlerRef, higgsfieldSheetHandlerRef, higgsfieldResumeHandle
 import { friendlyError } from '../lib/friendlyError'
 import { apiFetch } from '../lib/config'
 import { loadImageByNodeId } from '../lib/imageDB'
+import { charImageKey } from '../lib/imageKeys'
 import { calcHiggsfieldCredits } from '../lib/higgsfieldCredits'
 import { pollJob } from '../lib/pollJob'
 import { appendResult, ownJobIdOf } from '../lib/nodeResult'
@@ -153,7 +154,7 @@ export function useHiggsfieldGenerate(characters, assets = [], epochRef) {
           for (const charId of selectedCharIds) {
             const char = characters.find(c => c.id === charId)
             if (!char) continue
-            const mediaId = await importStored('캐릭터', char, `char-${charId}`)
+            const mediaId = await importStored('캐릭터', char, charImageKey(char))
             if (mediaId) referenceMediaIds.push(mediaId)
           }
           const refImgResults = await Promise.all(
@@ -191,7 +192,7 @@ export function useHiggsfieldGenerate(characters, assets = [], epochRef) {
       const loadCharFrame = async (charId) => {
         const char = characters.find(c => c.id === charId)
         if (!char) return null
-        return importStored('캐릭터', char, `char-${charId}`)
+        return importStored('캐릭터', char, charImageKey(char))
       }
 
       const loadAssetFrame = asset => importStored('제품', asset, `asset-${asset.id}`)

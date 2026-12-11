@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react'
 import { Handle, Position } from '@xyflow/react'
 import { loadImage as loadImageDB } from '../../lib/imageDB'
+import { charImageKey } from '../../lib/imageKeys'
 import { C } from './styles'
 
 const selectStyle = {
@@ -32,10 +33,11 @@ export function SelectRow({ label, value, onChange, options }) {
 
 export function CharacterThumb({ char }) {
   const [src, setSrc] = useState(() => char.hasLocalImage ? null : (char.resultUrl ?? null))
+  const key = charImageKey(char)
   useEffect(() => {
     if (!char.hasLocalImage) return
-    loadImageDB(`char-${char.id}`).then(url => setSrc(url ?? null)).catch(() => setSrc(null))
-  }, [char.id, char.hasLocalImage])
+    loadImageDB(key).then(url => setSrc(url ?? null)).catch(() => setSrc(null))
+  }, [key, char.hasLocalImage])
   if (!src) return null
   return <img src={src} alt={char.name} style={{ width: 20, height: 20, borderRadius: 3, objectFit: 'cover', flexShrink: 0 }} />
 }

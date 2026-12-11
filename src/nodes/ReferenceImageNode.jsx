@@ -1,7 +1,8 @@
 import { useRef, useState, useEffect, useContext } from 'react'
 import { Handle, Position, useReactFlow } from '@xyflow/react'
 import { CharactersContext } from '../lib/CharactersContext'
-import { saveImage, loadImageByNodeId, deleteImage } from '../lib/imageDB'
+import { saveImage, loadImageByNodeId } from '../lib/imageDB'
+import { newRefImageKey } from '../lib/imageKeys'
 import { compressReferenceImage } from '../lib/compressImage'
 
 const C = {
@@ -61,13 +62,15 @@ export default function ReferenceImageNode({ id, data, selected }) {
     const reader = new FileReader()
     reader.onload = async (e) => {
       const dataUrl = await compressReferenceImage(e.target.result)
-      await saveImage(id, dataUrl).catch(err =>
-        console.error('[ReferenceImageNode] IndexedDB 저장 실패:', err)
+      // 매번 새 파일로 저장 (같은 파일을 다른 노드·캐릭터가 같이 쓸 수 있어 덮어쓰지 않음)
+      const newKey = newRefImageKey(id)
+      await saveImage(newKey, dataUrl).catch(err =>
+        console.error('[ReferenceImageNode] 이미지 저장 실패:', err)
       )
       setLocalPreview(dataUrl)
       updateNodeData(id, {
         hasLocalImage: true,
-        imageKey: null,
+        imageKey: newKey,
         filename: file.name,
         contentType: dataUrl.match(/^data:([^;]+)/)?.[1] ?? file.type,
         imageUrl: null,
@@ -89,7 +92,7 @@ export default function ReferenceImageNode({ id, data, selected }) {
     const imgSrc = data.imageUrl || (data.hasLocalImage ? await loadImageByNodeId(imageKey) : null)
     const charKey = await saveCharacter(name, imgSrc)
     // 사본 업로드가 확인된 뒤에만 캐릭터 파일을 공유 — 노드의 원본 파일은 서버 정리 작업이 나중에 삭제
-    if (charKey && data.hasLocalImage && !data.imageKey) updateNodeData(id, { imageKey: charKey })
+    if (charKey && data.hasLocalImage) updateNodeData(id, { imageKey: charKey })
   }
 
   const onDrop = (e) => {
@@ -193,7 +196,6 @@ export default function ReferenceImageNode({ id, data, selected }) {
           />
           <button
             onClick={() => {
-              if (!data.imageKey) deleteImage(id).catch(() => {})
               setLocalPreview(null)
               updateNodeData(id, { imageDataUrl: null, imageUrl: null, hasLocalImage: false, imageKey: null, filename: null })
             }}

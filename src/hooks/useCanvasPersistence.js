@@ -2,7 +2,6 @@
 // App.jsx 에서 그대로 옮긴 코드 — 동작을 바꾸지 말 것.
 import { useState, useCallback, useEffect, useRef } from 'react'
 import { getActiveProjectId } from './useProjects'
-import { deleteProjectImages } from '../lib/imageDB'
 import { nodes0, edges0, resetInProgressNodes } from '../lib/initialCanvas'
 import { normalizeNodes, normalizeEdges, stripLargeData } from '../lib/canvasMigrations'
 import { ownJobIdOf } from '../lib/nodeResult'
@@ -152,14 +151,7 @@ export function useCanvasPersistence({
     clearTimeout(saveTimerRef.current)
     isMountedRef.current = false
     try {
-      // 삭제할 프로젝트의 노드/캐릭터 데이터로 이미지 키 수집
-      if (id === activeId) {
-        deleteProjectImages(getNodes(), characters, id).catch(() => {})
-      } else {
-        loadProject(id).then(data => {
-          if (data) deleteProjectImages(data.nodes, data.characters, id).catch(() => {})
-        })
-      }
+      // 이미지 파일은 여기서 지우지 않는다 — 다른 프로젝트가 같은 파일을 쓸 수 있고, 안 쓰이면 서버 정리 작업이 삭제
       const remaining = await deleteProject(id)
       if (id === activeId) {
         // 프로젝트 전환과 똑같이: 지운 프로젝트에서 진행 중이던 생성 결과가 다음 캔버스에 쓰이지 않게 세대를 올림
@@ -192,7 +184,7 @@ export function useCanvasPersistence({
       isSwitchingRef.current = false
       setIsSwitching(false)
     }
-  }, [activeId, characters, getNodes, loadProject, deleteProject, switchProject, setNodes, setEdges, setCharacters, setProjectDefaults, defaultProjectDefaults, generationEpochRef, resumeInProgressPolling])
+  }, [activeId, deleteProject, switchProject, setNodes, setEdges, setCharacters, setProjectDefaults, defaultProjectDefaults, generationEpochRef, resumeInProgressPolling])
 
   const handleCreateProject = useCallback(async (name) => {
     if (isSwitchingRef.current) return

@@ -134,7 +134,7 @@ export default function VideoDirectionNode({ id, data, selected }) {
     setEnglishDialogue(data.englishDialogue ?? '')
   }
 
-  const image = useDirectionImage({ id, projectId, hasDirectionImage: data.hasDirectionImage, updateNodeData })
+  const image = useDirectionImage({ id, projectId, hasDirectionImage: data.hasDirectionImage, directionKey: data.directionKey, updateNodeData })
 
   return (
     <div style={{ ...BASE, ...selectedGlow(selected) }}>

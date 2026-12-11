@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { apiFetch } from '../../lib/config'
 import { loadImage as loadImageDB } from '../../lib/imageDB'
+import { charImageKey } from '../../lib/imageKeys'
 import { invalidateElementsCache } from '../../hooks/useMentionEditor'
 
 function ElemImgCell({ item, selected, onSelect }) {
@@ -66,7 +67,7 @@ function projectImagesOf(characters, nodes) {
     .map(n => ({ url: n.data.resultUrl, label: n.data.label || '씬', tag: '씬', _key: `scene:${n.id}` }))
   const charImgs = characters
     .filter(c => c.resultUrl || c.hasLocalImage)
-    .map(c => ({ url: c.resultUrl || null, dbKey: c.hasLocalImage ? `char-${c.id}` : null, label: c.name || '캐릭터', tag: '캐릭터', _key: `char:${c.id}` }))
+    .map(c => ({ url: c.resultUrl || null, dbKey: c.hasLocalImage ? charImageKey(c) : null, label: c.name || '캐릭터', tag: '캐릭터', _key: `char:${c.id}` }))
   return [...charImgs, ...sceneImgs]
 }
 

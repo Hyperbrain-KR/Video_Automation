@@ -15,6 +15,19 @@ async function listAll(supabase, prefix) {
   return out
 }
 
+// 프로젝트 하나가 쓰는 저장소 경로들 — 키 규칙은 src/lib/imageKeys.js 와 같아야 함
+export function projectImagePaths(p) {
+  const out = []
+  for (const n of p.nodes ?? []) {
+    if (n.data?.hasDirectionImage) out.push(`${p.user_id}/${n.data.directionKey ?? `direction-${p.id}-${n.id}`}`)
+    if (n.data?.hasLocalImage) out.push(`${p.user_id}/${n.data.imageKey ?? n.id}`)
+  }
+  for (const c of p.characters ?? []) {
+    if (c.hasLocalImage) out.push(`${p.user_id}/${c.imageKey ?? `char-${c.id}`}`)
+  }
+  return out
+}
+
 async function loadReferencedPaths(supabase) {
   const refs = new Set()
   let count = 0
@@ -24,14 +37,7 @@ async function loadReferencedPaths(supabase) {
     if (error) throw error
     for (const p of data) {
       count++
-      // 키 규칙은 src/lib/imageDB.js 의 deleteProjectImages 와 동일해야 함
-      for (const n of p.nodes ?? []) {
-        if (n.data?.hasDirectionImage) refs.add(`${p.user_id}/direction-${p.id}-${n.id}`)
-        if (n.data?.hasLocalImage) refs.add(`${p.user_id}/${n.data.imageKey ?? n.id}`)
-      }
-      for (const c of p.characters ?? []) {
-        if (c.hasLocalImage) refs.add(`${p.user_id}/char-${c.id}`)
-      }
+      for (const path of projectImagePaths(p)) refs.add(path)
     }
     if (data.length < 50) break
   }

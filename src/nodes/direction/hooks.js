@@ -1,6 +1,7 @@
 // 연출 입력 노드(이미지·캐릭터 연출 = TextInputNode, 비디오 연출 = VideoDirectionNode)가 같이 쓰는 상태 로직
 import { useEffect, useState } from 'react'
-import { saveImage, loadImage, deleteImage } from '../../lib/imageDB'
+import { saveImage, loadImage } from '../../lib/imageDB'
+import { charImageKey, newDirectionKey } from '../../lib/imageKeys'
 import { compressImage } from '../../lib/compressImage'
 import { generateHandlerRef } from '../../lib/generateHandlerRef'
 
@@ -46,7 +47,7 @@ export function useThumbs(items, prefix, enabled = true) {
     let cancelled = false
     Promise.all(
       items.map(it =>
-        loadImage(`${prefix}-${it.id}`)
+        loadImage(prefix === 'char' ? charImageKey(it) : `${prefix}-${it.id}`)
           .then(url => ({ id: it.id, url: url ?? null }))
           .catch(() => ({ id: it.id, url: null }))
       )
@@ -64,10 +65,11 @@ export function useThumbs(items, prefix, enabled = true) {
 const mediaTypeOf = (url, fallback) => (url.match(/^data:([^;]+)/) ?? [])[1] ?? fallback
 
 // 연출 참고 이미지: 프로젝트·노드별로 브라우저 저장소에 보관하고, Claude 에 보낼 { data, mediaType } 도 만든다
-export function useDirectionImage({ id, projectId, enabled = true, hasDirectionImage, updateNodeData }) {
+export function useDirectionImage({ id, projectId, enabled = true, hasDirectionImage, directionKey, updateNodeData }) {
   const [src, setSrc] = useState(null)
   const [meta, setMeta] = useState(null) // { data, mediaType }
-  const key = `direction-${projectId}-${id}`
+  // directionKey: 새로 올린 파일(덮어쓰지 않음). 없으면 예전 규칙
+  const key = directionKey ?? `direction-${projectId}-${id}`
 
   useEffect(() => {
     if (!enabled || !hasDirectionImage) {
@@ -90,8 +92,9 @@ export function useDirectionImage({ id, projectId, enabled = true, hasDirectionI
       const url = await compressImage(e.target.result)
       setSrc(url)
       setMeta({ data: url.split(',')[1], mediaType: mediaTypeOf(url, file.type) })
-      saveImage(key, url)
-      updateNodeData(id, { hasDirectionImage: true })
+      const newKey = newDirectionKey(projectId, id)
+      saveImage(newKey, url)
+      updateNodeData(id, { hasDirectionImage: true, directionKey: newKey })
     }
     reader.readAsDataURL(file)
   }
@@ -99,8 +102,8 @@ export function useDirectionImage({ id, projectId, enabled = true, hasDirectionI
   const remove = () => {
     setSrc(null)
     setMeta(null)
-    deleteImage(key)
-    updateNodeData(id, { hasDirectionImage: false })
+    // 파일은 지우지 않는다 — 다른 곳에서 같이 쓸 수 있고, 안 쓰이면 서버 청소가 지운다
+    updateNodeData(id, { hasDirectionImage: false, directionKey: null })
   }
 
   return { src, meta, attach, remove }
