@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { charImageKey, refImageKey, directionImageKey } from '../src/lib/imageKeys'
+import { charImageKey, refImageKey, directionImageKey, duplicateNodeData } from '../src/lib/imageKeys'
 import { projectImagePaths } from '../server/storageCleanup.js'
 
 describe('이미지 키 규칙', () => {
@@ -40,5 +40,25 @@ describe('서버 청소가 보는 경로 = 화면이 읽는 경로', () => {
       charImageKey(p.characters[0]), charImageKey(p.characters[1]),
     ].map(k => `u/${k}`)
     expect(projectImagePaths(p).sort()).toEqual(expected.sort())
+  })
+})
+
+
+describe('노드 복제', () => {
+  it('예전 참조 이미지(노드 id = 파일)는 원본 파일을 가리키게', () => {
+    const d = duplicateNodeData({ id: 'referenceImage-1', data: { hasLocalImage: true, filename: 'a.png' } }, 'p1')
+    expect(d.imageKey).toBe('referenceImage-1')
+    expect(refImageKey({ id: 'referenceImage-2', data: d })).toBe('referenceImage-1')
+  })
+  it('이미 imageKey 가 있으면 그대로', () => {
+    expect(duplicateNodeData({ id: 'n', data: { hasLocalImage: true, imageKey: 'ref-n-1' } }, 'p').imageKey).toBe('ref-n-1')
+  })
+  it('예전 연출 이미지는 원본 노드의 연출 파일을 가리키게', () => {
+    const d = duplicateNodeData({ id: 'textInput-1', data: { hasDirectionImage: true } }, 'p1')
+    expect(directionImageKey({ id: 'textInput-9', data: d }, 'p1')).toBe('direction-p1-textInput-1')
+  })
+  it('이미지 없는 노드는 손대지 않음', () => {
+    const data = { label: 'x' }
+    expect(duplicateNodeData({ id: 'n', data }, 'p')).toEqual(data)
   })
 })

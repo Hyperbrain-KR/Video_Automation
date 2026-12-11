@@ -16,3 +16,12 @@ export const directionImageKey = (node, projectId) =>
 // 새로 올릴 파일 키 (덮어쓰지 않도록 매번 새 이름)
 export const newRefImageKey = nodeId => `ref-${nodeId}-${Date.now()}`
 export const newDirectionKey = (projectId, nodeId) => `direction-${projectId}-${nodeId}-${Date.now()}`
+
+// 노드 복제: 새 id 를 받아도 원본과 같은 이미지 파일을 보도록 키를 적어 둔다.
+// (예전 규칙은 노드 id 가 곧 파일 이름이라, 그대로 복사하면 새 id 로 파일을 찾다가 빈칸이 됐다)
+export function duplicateNodeData(node, projectId) {
+  const data = { ...node.data }
+  if (data.hasLocalImage && !data.imageKey) data.imageKey = refImageKey(node)
+  if (data.hasDirectionImage && !data.directionKey) data.directionKey = directionImageKey(node, projectId)
+  return data
+}

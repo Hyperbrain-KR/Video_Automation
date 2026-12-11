@@ -37,6 +37,7 @@ import SceneNavBar from './components/SceneNavBar'
 import UsageCards from './components/app/UsageCards'
 import AccountMenu from './components/app/AccountMenu'
 import ConflictModal, { RemoteReloadNotice } from './components/app/ConflictModal'
+import { duplicateNodeData } from './lib/imageKeys'
 import AssetsPanel from './components/app/AssetsPanel'
 import DefaultsModal from './components/app/DefaultsModal'
 import ChangelogModal from './components/app/ChangelogModal'
@@ -291,10 +292,10 @@ function FlowCanvas() {
       if (!node) return
       setNodes(nds => [
         ...nds,
-        { ...node, id: `${node.type}-${Date.now()}`, position: { x: node.position.x + 30, y: node.position.y + 30 }, selected: false },
+        { ...node, id: `${node.type}-${Date.now()}`, data: duplicateNodeData(node, activeId), position: { x: node.position.x + 30, y: node.position.y + 30 }, selected: false },
       ])
     }
-  }, [contextMenu, nodes, recordRemoval, setNodes, setEdges])
+  }, [contextMenu, nodes, activeId, recordRemoval, setNodes, setEdges])
 
   // ── 엣지 삭제 ─────────────────────────────────────────────
   const handleEdgeAction = useCallback((action) => {
