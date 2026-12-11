@@ -390,6 +390,7 @@ export default function ProjectSelector({ projects, activeProject, saveState, sa
           <span style={{ fontSize: 9, color: isSwitching ? '#29D9D9' : 'var(--t5)' }}>
             {isSwitching && '전환 중...'}
             {!isSwitching && saveState === 'pending' && '저장 중…'}
+            {!isSwitching && saveState === 'conflict' && '저장 멈춤 — 다른 창과 겹침'}
             {!isSwitching && saveState === 'saved' && savedAt && `저장됨 ${fmtTime(savedAt)}`}
           </span>
           {totalCredits > 0 && (

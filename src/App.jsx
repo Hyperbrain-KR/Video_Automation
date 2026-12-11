@@ -36,6 +36,7 @@ import ContextMenu from './components/ContextMenu'
 import SceneNavBar from './components/SceneNavBar'
 import UsageCards from './components/app/UsageCards'
 import AccountMenu from './components/app/AccountMenu'
+import ConflictModal, { RemoteReloadNotice } from './components/app/ConflictModal'
 import AssetsPanel from './components/app/AssetsPanel'
 import DefaultsModal from './components/app/DefaultsModal'
 import ChangelogModal from './components/app/ChangelogModal'
@@ -103,6 +104,7 @@ function FlowCanvas() {
     isDataReady, canvasKey,
     saveState, savedAt, isSwitching, pendingProjectId,
     handleSwitchProject, handleDeleteProject, handleCreateProject,
+    conflict, resolveConflictUseRemote, resolveConflictKeepMine, reloadNotice,
   } = useCanvasPersistence({
     projectApi, defaultProjectDefaults: DEFAULT_PROJ_DEFAULTS,
     nodes, edges, characters,
@@ -592,6 +594,8 @@ function FlowCanvas() {
 
       {/* 업데이트 알림 배너 */}
       {hasUpdate && <UpdateBanner onOpenChangelog={() => openChangelogModal()} />}
+      {conflict && <ConflictModal onUseRemote={resolveConflictUseRemote} onKeepMine={resolveConflictKeepMine} />}
+      {reloadNotice && <RemoteReloadNotice key={reloadNotice} />}
 
       {/* 업데이트 내역 모달 */}
       {showChangelog && (

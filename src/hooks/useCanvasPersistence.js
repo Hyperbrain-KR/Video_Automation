@@ -1,10 +1,12 @@
 // 캔버스 저장·불러오기: 최초 로드, 자동 저장(1.5초 뒤), 프로젝트 전환·생성·삭제
-// App.jsx 에서 그대로 옮긴 코드 — 동작을 바꾸지 말 것.
+// 여러 창 보호: 다른 창이 먼저 저장했으면 덮어쓰지 않고 conflict 로 알리고,
+// 창으로 돌아왔을 때 다른 창에서 바뀌었으면 (이 창에 저장 안 된 변경이 없을 때) 최신 내용을 불러온다.
 import { useState, useCallback, useEffect, useRef } from 'react'
 import { getActiveProjectId } from './useProjects'
 import { nodes0, edges0, resetInProgressNodes } from '../lib/initialCanvas'
 import { normalizeNodes, normalizeEdges, stripLargeData } from '../lib/canvasMigrations'
 import { ownJobIdOf } from '../lib/nodeResult'
+import { ProjectConflictError } from '../lib/projectVersion'
 
 export function useCanvasPersistence({
   projectApi, defaultProjectDefaults,
@@ -16,11 +18,30 @@ export function useCanvasPersistence({
   const {
     projects, activeId, loading,
     loadProject, saveProject, createProject, setActiveProjectId, switchProject, deleteProject,
+    isChangedElsewhere,
   } = projectApi
 
   const [isDataReady, setIsDataReady] = useState(false)
   const [canvasKey, setCanvasKey] = useState('initial')
-  const [saveState, setSaveState] = useState('idle') // 'idle' | 'pending' | 'saved'
+  const [saveState, setSaveState] = useState('idle') // 'idle' | 'pending' | 'saved' | 'conflict'
+  // 다른 창이 먼저 저장해 자동 저장을 멈춘 상태 { projectId } — 사용자가 고를 때까지 저장하지 않음
+  const [conflict, setConflict] = useState(null)
+  const conflictRef = useRef(null)
+  const savingRef = useRef(false)
+  // 다른 창에서 바뀐 내용을 불러왔다는 짧은 알림
+  const [reloadNotice, setReloadNotice] = useState(null)
+  useEffect(() => {
+    if (!reloadNotice) return
+    const t = setTimeout(() => setReloadNotice(null), 4000)
+    return () => clearTimeout(t)
+  }, [reloadNotice])
+  const saveStateRef = useRef('idle')
+  useEffect(() => { saveStateRef.current = saveState }, [saveState])
+  const markConflict = useCallback((projectId) => {
+    conflictRef.current = { projectId }
+    setConflict({ projectId })
+    setSaveState('conflict')
+  }, [])
   const [savedAt, setSavedAt]     = useState(null)
   const saveTimerRef = useRef(null)
   const isMountedRef = useRef(false)
@@ -80,12 +101,14 @@ export function useCanvasPersistence({
   useEffect(() => {
     clearTimeout(saveTimerRef.current)
     if (!isMountedRef.current) { isMountedRef.current = true; return }
+    if (conflictRef.current) return  // 사용자가 고를 때까지 저장하지 않음
     setSaveState('pending')
     const snapNodes = stripLargeData(nodes)
     const snapEdges = edges
     const snapChars = characters
     const snapActiveId = activeId
     saveTimerRef.current = setTimeout(async () => {
+      savingRef.current = true
       try {
         const dirtyNodes = snapNodes.filter(n => n.data?.resultUrl)
         console.log(`[auto-save] → projectId: ${snapActiveId}, resultUrl 있는 노드:`, dirtyNodes.map(n => `${n.id}(${n.data?.resultUrl?.slice(0,40)})`))
@@ -103,13 +126,103 @@ export function useCanvasPersistence({
         setSaveState('saved')
         setSavedAt(new Date())
       } catch (e) {
+        if (e instanceof ProjectConflictError) { markConflict(e.projectId); return }
         console.warn('캔버스 저장 실패:', e)
         setSaveState('idle')
+      } finally {
+        savingRef.current = false
       }
     }, 1500)
     return () => clearTimeout(saveTimerRef.current)
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nodes, edges, characters])
+
+  // 다른 프로젝트로 떠나기 전 지금 화면 저장. 다른 창이 먼저 저장했으면 떠나지 않고 false
+  // (충돌 상태면 저장하지 않고 그대로 떠남 — 사용자가 이미 알림을 봤고, 덮어쓰지 않는 쪽이 안전)
+  const saveBeforeLeaving = useCallback(async () => {
+    if (!activeId || conflictRef.current) { conflictRef.current = null; setConflict(null); return true }
+    try {
+      await saveProject(activeId, stripLargeData(getNodes()), getEdges(), characters)
+      return true
+    } catch (e) {
+      if (e instanceof ProjectConflictError) { markConflict(e.projectId); return false }
+      throw e
+    }
+  }, [activeId, characters, getNodes, getEdges, saveProject, markConflict])
+
+  // 같은 프로젝트를 서버의 최신 내용으로 다시 불러온다 (다른 창에서 바뀐 경우).
+  // 같은 프로젝트라 진행 중인 생성은 그대로 이어지도록 세대 번호는 올리지 않는다.
+  const reloadFromServer = useCallback(async (id) => {
+    if (!id || isSwitchingRef.current) return false
+    isSwitchingRef.current = true
+    try {
+      clearTimeout(saveTimerRef.current)
+      const data = await loadProject(id)
+      if (!data || getActiveProjectId() !== id) return false
+      isMountedRef.current = false  // 불러온 내용을 다시 저장하지 않음
+      const loadedNodes = normalizeNodes(data.nodes ?? nodes0)
+      setNodes(resetInProgressNodes(loadedNodes))
+      setEdges(normalizeEdges(data.edges ?? edges0, loadedNodes))
+      setCharacters(data.characters ?? [])
+      if (data.defaults) setProjectDefaults(data.defaults)
+      resumeInProgressPolling(loadedNodes)
+      conflictRef.current = null
+      setConflict(null)
+      setSaveState('idle')
+      return true
+    } finally {
+      isSwitchingRef.current = false
+    }
+  }, [loadProject, setNodes, setEdges, setCharacters, setProjectDefaults, resumeInProgressPolling])
+
+  // 충돌 해결: 다른 창 내용 불러오기
+  const resolveConflictUseRemote = useCallback(() => reloadFromServer(activeId), [reloadFromServer, activeId])
+
+  // 충돌 해결: 이 화면 내용으로 덮어쓰기
+  const resolveConflictKeepMine = useCallback(async () => {
+    if (!activeId) return
+    clearTimeout(saveTimerRef.current)
+    savingRef.current = true
+    try {
+      await saveProject(activeId, stripLargeData(getNodes()), getEdges(), characters, { force: true })
+      conflictRef.current = null
+      setConflict(null)
+      setSaveState('saved')
+      setSavedAt(new Date())
+    } catch (e) {
+      console.warn('덮어쓰기 실패:', e)
+    } finally {
+      savingRef.current = false
+    }
+  }, [activeId, characters, getNodes, getEdges, saveProject])
+
+  // 창으로 돌아올 때: 다른 창이 그사이 저장했으면
+  //  - 이 창에 저장 안 된 변경이 없으면 → 최신 내용을 불러옴
+  //  - 있으면 → 충돌 알림 (덮어쓰지 않음)
+  useEffect(() => {
+    let checking = false
+    const check = async () => {
+      if (document.visibilityState !== 'visible' || checking) return
+      if (!activeId || isSwitchingRef.current || savingRef.current || conflictRef.current) return
+      checking = true
+      try {
+        if (!(await isChangedElsewhere(activeId))) return
+        if (savingRef.current || getActiveProjectId() !== activeId) return
+        if (saveStateRef.current === 'pending') { markConflict(activeId); return }
+        if (await reloadFromServer(activeId)) {
+          setReloadNotice(Date.now())
+        }
+      } finally {
+        checking = false
+      }
+    }
+    window.addEventListener('focus', check)
+    document.addEventListener('visibilitychange', check)
+    return () => {
+      window.removeEventListener('focus', check)
+      document.removeEventListener('visibilitychange', check)
+    }
+  }, [activeId, isChangedElsewhere, reloadFromServer, markConflict])
 
   const handleSwitchProject = useCallback(async (id) => {
     if (isSwitchingRef.current) return
@@ -117,10 +230,10 @@ export function useCanvasPersistence({
     setIsSwitching(true)
     setPendingProjectId(id)
     try {
-      generationEpochRef.current++
       clearTimeout(saveTimerRef.current)
+      if (!(await saveBeforeLeaving())) return
+      generationEpochRef.current++
       isMountedRef.current = false
-      if (activeId) await saveProject(activeId, stripLargeData(getNodes()), getEdges(), characters)
       const data = await switchProject(id)
       if (data) {
         const loadedNodes = normalizeNodes(data.nodes ?? nodes0)
@@ -142,7 +255,7 @@ export function useCanvasPersistence({
       setIsSwitching(false)
       setPendingProjectId(null)
     }
-  }, [activeId, characters, getNodes, getEdges, saveProject, switchProject, setNodes, setEdges, setCharacters, setProjectDefaults, defaultProjectDefaults, generationEpochRef, resumeInProgressPolling])
+  }, [saveBeforeLeaving, switchProject, setNodes, setEdges, setCharacters, setProjectDefaults, defaultProjectDefaults, generationEpochRef, resumeInProgressPolling])
 
   const handleDeleteProject = useCallback(async (id) => {
     if (isSwitchingRef.current) return
@@ -191,10 +304,10 @@ export function useCanvasPersistence({
     isSwitchingRef.current = true
     setIsSwitching(true)
     try {
-      generationEpochRef.current++
       clearTimeout(saveTimerRef.current)
+      if (!(await saveBeforeLeaving())) return
+      generationEpochRef.current++
       isMountedRef.current = false
-      if (activeId) await saveProject(activeId, stripLargeData(getNodes()), getEdges(), characters)
       const freshNodes = JSON.parse(JSON.stringify(nodes0))
       const freshEdges = JSON.parse(JSON.stringify(edges0))
       const newId = await createProject(name, freshNodes, freshEdges, [])
@@ -210,11 +323,12 @@ export function useCanvasPersistence({
       isSwitchingRef.current = false
       setIsSwitching(false)
     }
-  }, [activeId, characters, getNodes, getEdges, saveProject, createProject, setActiveProjectId, setNodes, setEdges, setCharacters, generationEpochRef])
+  }, [saveBeforeLeaving, createProject, setActiveProjectId, setNodes, setEdges, setCharacters, generationEpochRef])
 
   return {
     isDataReady, canvasKey,
     saveState, savedAt, isSwitching, pendingProjectId,
     handleSwitchProject, handleDeleteProject, handleCreateProject,
+    conflict, resolveConflictUseRemote, resolveConflictKeepMine, reloadNotice,
   }
 }
