@@ -27,9 +27,9 @@ describe('이미지 연출의 @image 목록', () => {
 })
 
 describe('비디오 연출의 프레임 목록', () => {
-  it('Kling: 씬 이미지가 있으면 @start_frame 하나, 없으면 없음', () => {
+  it('Kling: 씬 이미지가 있으면 @Start Frame 하나, 없으면 없음', () => {
     expect(videoFrameItems({ step02Url: 'https://x/s.png' }, characters, assets))
-      .toEqual([{ name: '@start_frame', label: '시작 프레임', thumbUrl: 'https://x/s.png' }])
+      .toEqual([{ name: '@Start Frame', label: '시작 프레임', thumbUrl: 'https://x/s.png' }])
     expect(videoFrameItems({}, characters, assets)).toEqual([])
   })
   it('Seedance: @image1 은 시작 프레임, 그 뒤로 켠 캐릭터 → 제품 (목록 순서)', () => {

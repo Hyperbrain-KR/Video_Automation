@@ -5,6 +5,7 @@ import { friendlyError } from '../lib/friendlyError'
 import { apiFetch } from '../lib/config'
 import { loadImage } from '../lib/imageDB'
 import { directionImageKey } from '../lib/imageKeys'
+import { mentionTokens } from '../lib/mentions'
 
 export const CLAUDE_PROMPTS = {
   claudeChar: {
@@ -82,9 +83,9 @@ Output rules:
 - No code blocks, no Korean, no explanations
 - @image tokens must appear exactly as written — never drop the @ symbol`,
     user: (anchor, command) => {
-      const mentionMatches = (command || '').match(/@[\w@-]+/g)
+      const mentionMatches = mentionTokens(command)
       const mentionWarning = mentionMatches?.length
-        ? `⚠️ @REFERENCE IMAGES DETECTED — use these tokens verbatim in the output:\n${[...new Set(mentionMatches)].join(', ')}`
+        ? `⚠️ @REFERENCE IMAGES DETECTED — use these tokens verbatim in the output:\n${mentionMatches.join(', ')}`
         : ''
       return [
         `Image style anchor:\n${anchor || '(none)'}`,
@@ -130,7 +131,7 @@ Motion header phrases: Head Tracking, Eye-Level Tracking, Static Shot, Dolly In,
 - Wherever you would normally write "the character", "a person", "the subject", or any generic noun referring to that entity, use the exact @mention token instead (e.g. "@10@4_pixel_mm")
 - If multiple @mentions appear, preserve each one exactly as written
 - Never drop, rename, paraphrase, or translate @mention tokens — they are technical identifiers, not prose
-- @start_frame refers to the first-frame reference image automatically attached to this video — when mentioned, acknowledge it as the visual starting point (e.g. "beginning from the reference frame")
+- @Start Frame (two words, with the space, exactly this casing) refers to the first-frame reference image automatically attached to this video — keep "@Start Frame" verbatim (never "@start_frame" or "@StartFrame") and treat it as the visual starting point (e.g. "beginning from @Start Frame")
 
 ## MANDATORY DIALOGUE RULE — if dialogue is provided in the input:
 - You MUST include it EXACTLY as given, word for word. Never paraphrase, shorten, or omit it.
@@ -150,9 +151,9 @@ Output rules:
         koreanDialogue?.trim() ? `Korean Dialogue: ${koreanDialogue.trim()}` : '',
         englishDialogue?.trim() ? `English Dialogue: ${englishDialogue.trim()}` : '',
       ].filter(Boolean).join('\n')
-      const mentionMatches = (command || '').match(/@[\w@-]+/g)
+      const mentionMatches = mentionTokens(command)
       const mentionWarning = mentionMatches?.length
-        ? `⚠️ @ELEMENT REFERENCES DETECTED — use these tokens verbatim in the output wherever you refer to those subjects:\n${[...new Set(mentionMatches)].join(', ')}`
+        ? `⚠️ @ELEMENT REFERENCES DETECTED — use these tokens verbatim in the output wherever you refer to those subjects:\n${mentionMatches.join(', ')}`
         : ''
       return [
         `Video style anchor:\n${anchor || '(none)'}`,
@@ -217,9 +218,9 @@ Output rules:
 - Write everything in English EXCEPT dialogue quotes and @mention tokens
 - Maximum 2500 characters total — cut setting/voice details before cutting shots or dialogue`,
     user: (anchor, command, koreanDialogue, englishDialogue, shotCount) => {
-      const mentionMatches = (command || '').match(/@[\w@-]+/g)
+      const mentionMatches = mentionTokens(command)
       const mentionWarning = mentionMatches?.length
-        ? `⚠️ @ELEMENT REFERENCES DETECTED — use these tokens verbatim in the output:\n${[...new Set(mentionMatches)].join(', ')}`
+        ? `⚠️ @ELEMENT REFERENCES DETECTED — use these tokens verbatim in the output:\n${mentionMatches.join(', ')}`
         : ''
       const dialogueLines = [
         koreanDialogue?.trim() ? `Korean Dialogue: ${koreanDialogue.trim()}` : '',

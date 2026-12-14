@@ -1,3 +1,4 @@
+import { mentionRegex } from './mentions'
 import { apiFetch } from './config'
 import { translatePrompt } from './translatePrompt'
 
@@ -21,7 +22,7 @@ Rules:
 - If a user request is given, it says what must stay or how to change it. Follow it: never remove what the user says is essential, and make the scene acceptable by changing the other elements around it (clothing, age, framing, contact, props, mood). Only if the requested element itself can never be acceptable, keep the closest acceptable version of it.
 - If nothing in the prompt plausibly caused a refusal, return {"edits":[]}.`
 
-const mentions = t => (t.match(/@[\w-]+/g) ?? []).sort().join('\n')
+const mentions = t => (t.match(mentionRegex()) ?? []).sort().join('\n')
 const dialogue = t => [
   ...(t.match(/^.*\bDialogue:.*$/gim) ?? []),
   ...(t.match(/["“][^"”\n]*["”]/g) ?? []).filter(q => /[가-힣]/.test(q)),
@@ -38,7 +39,7 @@ export function parseEdits(text) {
     .filter(e => e && typeof e.find === 'string' && e.find && typeof e.replace === 'string' && e.find !== e.replace)
     // 원래 없던 @멘션을 새로 넣으면 다른 이미지가 첨부되므로 일반 표현으로 바꾼다
     .map(e => {
-      const plain = (text, word) => text.replace(/@[\w-]+/g, t => (e.find.includes(t) ? t : word))
+      const plain = (text, word) => text.replace(mentionRegex(), t => (e.find.includes(t) ? t : word))
       const ko = t => (typeof t === 'string' ? t : '')
       return { ...e, replace: plain(e.replace, 'the character'), find_ko: ko(e.find_ko), replace_ko: plain(ko(e.replace_ko), '캐릭터') }
     })

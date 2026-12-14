@@ -1,5 +1,6 @@
 import { useRef, useState, useEffect, useLayoutEffect, useCallback } from 'react'
 import { apiFetch } from '../lib/config'
+import { mentionRegex } from '../lib/mentions'
 
 // ── Higgsfield Elements 모듈 레벨 캐시 ──────────────────────────────────────
 let _hfElems = null  // null = 아직 미조회
@@ -54,8 +55,8 @@ function textToHtml(text) {
   return escaped
     .split('\n')
     .map(line => line.replace(
-      /@([\w-]+)/g,
-      '<span class="rf-mention" contenteditable="false">@$1</span>'
+      mentionRegex(),
+      m => `<span class="rf-mention" contenteditable="false">${m}</span>`
     ))
     .join('<br>')
 }
