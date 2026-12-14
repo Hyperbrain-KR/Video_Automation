@@ -14,6 +14,20 @@ npm start           # 설치 없이 바로 실행 (개발용)
 
 다시 배포할 때는 `package.json` 의 `version` 을 올린다.
 
+## 새 버전 올리기 (팀원 앱 업데이트)
+
+설치 파일은 공개 저장소 https://github.com/Hyperbrain-KR/canvas-desktop-releases 의 Releases 에 올린다 (코드는 올리지 않음).
+
+```bash
+cd desktop
+# package.json 의 version 을 올린 뒤
+GH_TOKEN=$(gh auth token) npx electron-builder --mac --win --publish always
+```
+
+- 윈도우(1.2.0 이상): 앱이 6시간마다 확인해 뒤에서 받아 두고, 화면에 "다시 시작"이 뜬다.
+- 맥: 애플 서명이 없어 자동 교체가 막힌다. 화면에 "받기"가 뜨고, 누르면 dmg 를 받아 열어 준다 → 응용 프로그램 폴더로 끌어다 놓기.
+- 1.0.0·1.1.0 앱: 자동 업데이트 기능이 없지만, 웹 화면이 앱 버전을 보고 "받기" 알림을 띄운다(기본 브라우저로 받음).
+
 ## 구글 로그인
 
 구글은 앱 안 창에서의 로그인을 막는다. 그래서:

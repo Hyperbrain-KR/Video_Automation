@@ -3,7 +3,7 @@
 //
 // 구글은 앱 안에 들어간 창에서 하는 로그인을 막으므로, 로그인은 기본 브라우저에서 하고
 // 끝나면 canvas-desktop://auth?state=…#access_token=… 주소로 앱에 돌아온다.
-const { app, BrowserWindow, Menu, ipcMain, shell, screen, webContents } = require('electron')
+const { app, BrowserWindow, Menu, ipcMain, shell, screen, webContents, dialog } = require('electron')
 const path = require('node:path')
 const fs = require('node:fs')
 const crypto = require('node:crypto')
@@ -16,6 +16,11 @@ const OFFLINE_PAGE = path.join(__dirname, 'offline.html')
 // 생성 결과 다운로드는 서버의 /api/download 를 거친다 (이 주소만 앱이 직접 받는다)
 const DOWNLOAD_ORIGIN = 'https://videoautomation-production-77d5.up.railway.app'
 const DOWNLOAD_PATH = '/api/download'
+// 새 버전 설치 파일을 올려 두는 공개 저장소 (코드 없이 설치 파일만)
+const APP_VERSION = require('./package.json').version
+const RELEASES = { owner: 'Hyperbrain-KR', repo: 'canvas-desktop-releases' }
+const RELEASE_DOWNLOAD_PREFIX = `https://github.com/${RELEASES.owner}/${RELEASES.repo}/releases/download/`
+const UPDATE_CHECK_MS = 6 * 60 * 60 * 1000
 
 let mainWindow = null
 let pendingLogin = null      // { state, webContentsId, expiresAt }
@@ -53,6 +58,7 @@ if (!app.requestSingleInstanceLock()) {
 
   app.whenReady().then(() => {
     createMainWindow()
+    setupAutoUpdate()
     if (queuedDeepLink) { handleDeepLink(queuedDeepLink); queuedDeepLink = null }
     app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createMainWindow() })
   })
@@ -234,6 +240,8 @@ function handleDownload(_e, item, wc) {
   })
   item.once('done', (_ev, state) => {
     reservedPaths.delete(filePath)
+    const sourceUrl = item.getURLChain()[0] ?? item.getURL()
+    if (state === 'completed' && pendingInstallers.delete(sourceUrl)) openInstaller(filePath)
     send(state === 'completed' ? 'completed' : state === 'cancelled' ? 'cancelled' : 'failed')
     if (state === 'completed' && process.platform === 'darwin') app.dock?.downloadFinished(filePath)
     updateDockProgress()
@@ -319,3 +327,65 @@ function handleDeepLink(link) {
     mainWindow.loadURL(target.toString())
   }
 }
+
+// ── 앱 새 버전 ────────────────────────────────────────────────────────────────
+// 윈도우: 뒤에서 받아 두고 "다시 시작"을 누르면 설치 (서명 없이도 됨)
+// 맥: 애플 서명이 없으면 자동 교체가 막히므로, 설치 파일(dmg)을 받아 열어 주고 사용자가 끌어다 놓는다
+let updateReadyVersion = null
+const pendingInstallers = new Set()
+
+const broadcast = (channel, payload) => {
+  for (const w of BrowserWindow.getAllWindows()) if (!w.isDestroyed()) w.webContents.send(channel, payload)
+}
+
+function setupAutoUpdate() {
+  if (process.platform !== 'win32' || !app.isPackaged) return
+  const { autoUpdater } = require('electron-updater')
+  autoUpdater.autoDownload = true
+  autoUpdater.autoInstallOnAppQuit = true
+  autoUpdater.on('update-downloaded', info => {
+    updateReadyVersion = info.version
+    broadcast('update:event', { state: 'ready', version: info.version })
+  })
+  autoUpdater.on('error', () => { /* 다음 확인 때 다시 시도 */ })
+  const check = () => autoUpdater.checkForUpdates().catch(() => {})
+  check()
+  setInterval(check, UPDATE_CHECK_MS)
+}
+
+function openInstaller(filePath) {
+  shell.openPath(filePath)
+  const win = BrowserWindow.getFocusedWindow() ?? mainWindow
+  const opts = {
+    type: 'info',
+    buttons: ['Canvas 끝내기', '나중에'],
+    defaultId: 0,
+    cancelId: 1,
+    message: '새 버전 설치 파일을 열었어요',
+    detail: 'Canvas를 끝낸 뒤, 열린 창에서 Canvas 아이콘을 응용 프로그램(Applications) 폴더로 끌어다 놓고 "대치"를 누르세요.',
+  }
+  const p = win ? dialog.showMessageBox(win, opts) : dialog.showMessageBox(opts)
+  p.then(({ response }) => { if (response === 0) app.quit() })
+}
+
+ipcMain.handle('app:info', e => {
+  if (!isOurs(e.senderFrame?.url ?? '')) throw new Error('not allowed')
+  return { version: APP_VERSION, platform: process.platform, updateReady: updateReadyVersion }
+})
+
+ipcMain.handle('update:install', e => {
+  if (!isOurs(e.senderFrame?.url ?? '')) throw new Error('not allowed')
+  if (process.platform !== 'win32' || !updateReadyVersion) return false
+  require('electron-updater').autoUpdater.quitAndInstall()
+  return true
+})
+
+ipcMain.handle('update:download', (e, url) => {
+  if (!isOurs(e.senderFrame?.url ?? '')) throw new Error('not allowed')
+  if (typeof url !== 'string' || !url.startsWith(RELEASE_DOWNLOAD_PREFIX) || !/\.(dmg|exe)$/i.test(url)) {
+    throw new Error('unexpected installer url')
+  }
+  pendingInstallers.add(url)
+  e.sender.downloadURL(url)
+  return true
+})

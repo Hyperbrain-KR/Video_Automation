@@ -1,7 +1,7 @@
 {
   "name": "canvas-desktop",
   "productName": "Canvas",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Canvas 데스크톱 앱 (배포된 웹 화면을 띄우는 창)",
   "author": "Hyperbrain",
   "private": true,
@@ -22,7 +22,8 @@
     "files": [
       "main.cjs",
       "preload.cjs",
-      "offline.html"
+      "offline.html",
+      "package.json"
     ],
     "protocols": [
       {
@@ -64,10 +65,21 @@
       "oneClick": true,
       "perMachine": false,
       "artifactName": "Canvas-${version}-windows-setup.exe"
-    }
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Hyperbrain-KR",
+        "repo": "canvas-desktop-releases",
+        "releaseType": "draft"
+      }
+    ]
   },
   "devDependencies": {
     "electron": "^45.7.0",
     "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
   }
 }
