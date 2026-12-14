@@ -1,17 +1,18 @@
 // Higgsfield API 경로에서는 프롬프트의 @name 이 인식되지 않고, <<<element_id>>> 자리표시자만
 // 엘리먼트 이미지를 첨부한다(show_reference_elements 도구 설명). 그래서 생성 직전에 바꿔 보낸다.
 
-// 프레임 참조(@image1, @Start Frame 등)는 엘리먼트가 아니라 medias 로 첨부되므로 그대로 둔다.
-// Kling 시작·끝 프레임은 Higgsfield 에서 띄어쓰기 포함 "@Start Frame" / "@End Frame" 이어야 인식된다 (2026-12-14 사용자 확인).
+// 프레임 참조(@image1, @StartFrame 등)는 엘리먼트가 아니라 medias 로 첨부되므로 그대로 둔다.
+// Kling 시작·끝 프레임은 띄어쓰기 없는 "@StartFrame" / "@EndFrame" 으로 보낸다 (2026-12-14 사용자 확인 —
+// "@Start Frame" 은 @Start 까지만 잡혀 안 됐음).
 // 멘션 규칙은 src/lib/mentions.js 와 같아야 함
-const FRAME_MENTION = /^(image\d+|start frame|end frame)$/i
+const FRAME_MENTION = /^(image\d+|start[ _]?frame|end[ _]?frame)$/i
 const MENTION = /@(start frame|end frame|[\w-]+)/gi
 
-// 예전에 쓰던 밑줄 형식(@start_frame)은 Higgsfield 가 인식하지 못했다 → 보내기 전에 바른 형식으로 바꾼다
+// 예전 표기(@start_frame, @Start Frame)는 Higgsfield 가 인식하지 못했다 → 보내기 전에 @StartFrame 으로 바꾼다
 export function normalizeFrameMentions(prompt) {
   return prompt
-    .replace(/@start[ _]frame\b/gi, '@Start Frame')
-    .replace(/@end[ _]frame\b/gi, '@End Frame')
+    .replace(/@start[ _]?frame\b/gi, '@StartFrame')
+    .replace(/@end[ _]?frame\b/gi, '@EndFrame')
 }
 
 export function createElementResolver(callTool) {

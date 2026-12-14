@@ -1,4 +1,4 @@
-// 연출 입력의 @ 목록에 보여줄 프레임 참조(@image1, @Start Frame …)를 만든다 (tests/frameItems.test.js)
+// 연출 입력의 @ 목록에 보여줄 프레임 참조(@image1, @StartFrame …)를 만든다 (tests/frameItems.test.js)
 import { START_FRAME_MENTION } from './mentions'
 // 생성 노드가 실제로 첨부하는 순서와 같아야 @imageN 이 맞는 이미지를 가리킨다.
 
@@ -27,7 +27,7 @@ export function imageFrameItems({ charIds = [], assetIds = [], noCharRef = false
 
 // 비디오 생성 노드
 // - Seedance: @image1 은 씬 이미지(시작 프레임, 자동), 그 뒤로 레퍼런스로 켠 캐릭터 → 제품 (목록 순서)
-// - Kling: 씬 이미지가 있으면 @Start Frame 하나 (Higgsfield 표기 그대로 — 띄어쓰기 포함)
+// - Kling: 씬 이미지가 있으면 @StartFrame 하나 (띄어쓰기 없이 — 그래야 Higgsfield 가 인식)
 export function videoFrameItems({ videoModel = 'kling3_0', seedanceMediaRoles = {}, step02Url = '' }, characters, assets, charThumbs = {}, assetThumbs = {}) {
   if (videoModel === 'seedance_2_0') {
     const items = [{ name: '@image1', label: '시작 프레임 (자동)', thumbUrl: step02Url || null }]

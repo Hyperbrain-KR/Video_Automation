@@ -131,7 +131,7 @@ Motion header phrases: Head Tracking, Eye-Level Tracking, Static Shot, Dolly In,
 - Wherever you would normally write "the character", "a person", "the subject", or any generic noun referring to that entity, use the exact @mention token instead (e.g. "@10@4_pixel_mm")
 - If multiple @mentions appear, preserve each one exactly as written
 - Never drop, rename, paraphrase, or translate @mention tokens — they are technical identifiers, not prose
-- @Start Frame (two words, with the space, exactly this casing) refers to the first-frame reference image automatically attached to this video — keep "@Start Frame" verbatim (never "@start_frame" or "@StartFrame") and treat it as the visual starting point (e.g. "beginning from @Start Frame")
+- @StartFrame (one word, no space, exactly this casing) refers to the first-frame reference image automatically attached to this video — keep "@StartFrame" verbatim (never "@Start Frame" or "@start_frame") and treat it as the visual starting point (e.g. "beginning from @StartFrame")
 
 ## MANDATORY DIALOGUE RULE — if dialogue is provided in the input:
 - You MUST include it EXACTLY as given, word for word. Never paraphrase, shorten, or omit it.

@@ -89,21 +89,21 @@ describe('엘리먼트 @이름 → <<<id>>>', () => {
 
   it('이름을 id 자리표시자로 바꾸고, 프레임 참조는 그대로 둔다', async () => {
     const { resolveElementMentions } = resolver([{ id: 'E1', name: 'mina' }])
-    const r = await resolveElementMentions('@Mina walks. @image1 @Start Frame')
-    expect(r.prompt).toBe('<<<E1>>> walks. @image1 @Start Frame')
+    const r = await resolveElementMentions('@Mina walks. @image1 @StartFrame')
+    expect(r.prompt).toBe('<<<E1>>> walks. @image1 @StartFrame')
     expect(r.resolved).toEqual(['Mina'])
     expect(r.unresolved).toEqual([])
   })
-  it('예전 밑줄 형식 @start_frame 은 Higgsfield 표기 @Start Frame 으로 바꾸고 엘리먼트로 찾지 않는다', async () => {
+  it('예전 밑줄 형식 @start_frame 은 @StartFrame 으로 바꾸고 엘리먼트로 찾지 않는다', async () => {
     const { resolveElementMentions } = resolver([{ id: 'E1', name: 'mina' }])
     const r = await resolveElementMentions('From @start_frame, @Mina turns. End on @end_frame.')
-    expect(r.prompt).toBe('From @Start Frame, <<<E1>>> turns. End on @End Frame.')
+    expect(r.prompt).toBe('From @StartFrame, <<<E1>>> turns. End on @EndFrame.')
     expect(r.unresolved).toEqual([])
   })
-  it('@Start Frame 의 "Start" 를 엘리먼트 이름으로 오인하지 않는다', async () => {
+  it('예전 @Start Frame 은 @StartFrame 으로 바꾸고 "Start" 를 엘리먼트로 오인하지 않는다', async () => {
     const { resolveElementMentions } = resolver([{ id: 'E9', name: 'start' }])
     const r = await resolveElementMentions('@Start Frame then @start walks')
-    expect(r.prompt).toBe('@Start Frame then <<<E9>>> walks')
+    expect(r.prompt).toBe('@StartFrame then <<<E9>>> walks')
   })
   it('하이픈 뒤에 붙은 말은 떼어 찾고 뒤에 다시 붙인다', async () => {
     const { resolveElementMentions } = resolver([{ id: 'E2', name: 'mm_c_01' }])
