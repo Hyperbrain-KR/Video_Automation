@@ -13,6 +13,9 @@ const APP_ORIGIN = new URL(APP_URL).origin
 const PROTOCOL = 'canvas-desktop'
 const LOGIN_TIMEOUT_MS = 10 * 60 * 1000
 const OFFLINE_PAGE = path.join(__dirname, 'offline.html')
+// 생성 결과 다운로드는 서버의 /api/download 를 거친다 (이 주소만 앱이 직접 받는다)
+const DOWNLOAD_ORIGIN = 'https://videoautomation-production-77d5.up.railway.app'
+const DOWNLOAD_PATH = '/api/download'
 
 let mainWindow = null
 let pendingLogin = null      // { state, webContentsId, expiresAt }
@@ -21,6 +24,9 @@ let queuedDeepLink = null    // 앱이 준비되기 전에 들어온 로그인 �
 const isOurs = url => { try { return new URL(url).origin === APP_ORIGIN } catch { return false } }
 const isOfflinePage = url => url.startsWith('file://') && decodeURIComponent(new URL(url).pathname).endsWith('/offline.html')
 const openOutside = url => { if (/^https?:\/\//i.test(url)) shell.openExternal(url) }
+const isDownloadUrl = url => {
+  try { const u = new URL(url); return u.origin === DOWNLOAD_ORIGIN && u.pathname === DOWNLOAD_PATH } catch { return false }
+}
 
 // ── 하나만 실행 ─────────────────────────────────────────────────────────────
 if (!app.requestSingleInstanceLock()) {
@@ -110,6 +116,7 @@ function focusMain() {
 app.on('web-contents-created', (_e, wc) => {
   // 새 창: 같은 사이트(예: 스토리보드)는 앱 창으로, 그 외는 기본 브라우저로
   wc.setWindowOpenHandler(({ url }) => {
+    if (isDownloadUrl(url)) { wc.downloadURL(url); return { action: 'deny' } }
     if (isOurs(url)) {
       return {
         action: 'allow',
@@ -126,7 +133,9 @@ app.on('web-contents-created', (_e, wc) => {
   wc.on('will-navigate', (e, url) => {
     if (isOurs(url) || isOfflinePage(url)) return
     e.preventDefault()
-    openOutside(url)
+    // 예전 웹 화면(다운로드 링크 이동)도 브라우저를 띄우지 않고 앱이 받는다
+    if (isDownloadUrl(url)) wc.downloadURL(url)
+    else openOutside(url)
   })
 
   wc.on('did-fail-load', (_e, code, _desc, url, isMainFrame) => {
@@ -156,6 +165,103 @@ app.whenReady().then(() => {
   session.defaultSession.setPermissionRequestHandler((wc, _perm, cb, details) =>
     cb(isOurs(details.requestingUrl || wc.getURL())))
   session.defaultSession.setPermissionCheckHandler((_wc, _perm, origin) => isOurs(origin))
+  session.defaultSession.on('will-download', handleDownload)
+})
+
+// ── 다운로드: 다운로드 폴더에 바로 저장하고 진행 상황을 웹 화면에 알린다 ──────────
+let nextDownloadId = 1
+const downloads = new Map()      // id → { item, path, wc }
+const reservedPaths = new Set()  // 받는 중인 파일 경로 (같은 이름 겹침 방지)
+
+function safeName(name) {
+  const cleaned = String(name || '').replace(/[\\/:*?"<>|\x00-\x1f]/g, '_').replace(/^\.+/, '').trim()
+  return cleaned || 'download'
+}
+
+// 같은 이름이 있으면 "이름 (1).확장자" 처럼 번호를 붙인다
+function uniquePath(dir, name) {
+  const ext = path.extname(name)
+  const base = name.slice(0, name.length - ext.length)
+  for (let n = 0; n < 1000; n++) {
+    const p = path.join(dir, n === 0 ? name : `${base} (${n})${ext}`)
+    if (!reservedPaths.has(p) && !fs.existsSync(p)) return p
+  }
+  return path.join(dir, `${base} (${Date.now()})${ext}`)
+}
+
+function updateDockProgress() {
+  const win = mainWindow
+  if (!win || win.isDestroyed()) return
+  let received = 0, total = 0, active = 0
+  for (const d of downloads.values()) {
+    if (d.item.getState() !== 'progressing') continue
+    active++
+    received += d.item.getReceivedBytes()
+    total += d.item.getTotalBytes()
+  }
+  if (!active) win.setProgressBar(-1)
+  else if (total > 0) win.setProgressBar(Math.min(received / total, 1))
+  else win.setProgressBar(2) // 크기를 모르면 '진행 중' 표시
+}
+
+function handleDownload(_e, item, wc) {
+  const id = nextDownloadId++
+  const filePath = uniquePath(app.getPath('downloads'), safeName(item.getFilename()))
+  item.setSavePath(filePath)
+  reservedPaths.add(filePath)
+  const entry = { item, path: filePath, wc }
+  downloads.set(id, entry)
+
+  const send = state => {
+    if (!wc || wc.isDestroyed()) return
+    wc.send('download:event', {
+      id, state,
+      filename: path.basename(filePath),
+      url: item.getURL(),
+      received: item.getReceivedBytes(),
+      total: item.getTotalBytes(),
+    })
+  }
+
+  let lastSent = 0
+  send('progressing')
+  item.on('updated', (_ev, state) => {
+    const now = Date.now()
+    if (now - lastSent < 200) return
+    lastSent = now
+    send(state === 'interrupted' ? 'progressing' : state)
+    updateDockProgress()
+  })
+  item.once('done', (_ev, state) => {
+    reservedPaths.delete(filePath)
+    send(state === 'completed' ? 'completed' : state === 'cancelled' ? 'cancelled' : 'failed')
+    if (state === 'completed' && process.platform === 'darwin') app.dock?.downloadFinished(filePath)
+    updateDockProgress()
+    // '폴더에서 보기'용으로 완료된 항목은 잠시 남겨 둔다
+    setTimeout(() => downloads.delete(id), 10 * 60 * 1000)
+  })
+}
+
+ipcMain.handle('download:start', (e, url) => {
+  if (!isOurs(e.senderFrame?.url ?? '')) throw new Error('not allowed')
+  if (typeof url !== 'string' || !isDownloadUrl(url)) throw new Error('unexpected download url')
+  e.sender.downloadURL(url)
+  return true
+})
+
+ipcMain.handle('download:show', (e, id) => {
+  if (!isOurs(e.senderFrame?.url ?? '')) throw new Error('not allowed')
+  const d = downloads.get(id)
+  if (!d || d.item.getState() !== 'completed' || !fs.existsSync(d.path)) return false
+  shell.showItemInFolder(d.path)
+  return true
+})
+
+ipcMain.handle('download:cancel', (e, id) => {
+  if (!isOurs(e.senderFrame?.url ?? '')) throw new Error('not allowed')
+  const d = downloads.get(id)
+  if (d && d.item.getState() === 'progressing') d.item.cancel()
+  return true
 })
 
 // ── 구글 로그인 (기본 브라우저 → 앱 복귀) ────────────────────────────────────

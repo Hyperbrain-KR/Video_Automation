@@ -895,6 +895,9 @@ app.get('/api/download', async (req, res) => {
     const filename = rawName.replace(/["\\\r\n]/g, '')
     res.setHeader('Content-Disposition', `attachment; filename="${filename}"`)
     res.setHeader('Content-Type', contentType)
+    // 크기를 알려 줘야 데스크톱 앱이 진행률(%)을 보여 줄 수 있다
+    const length = upstream.headers.get('content-length')
+    if (length && /^\d+$/.test(length)) res.setHeader('Content-Length', length)
     const { Readable } = await import('stream')
     Readable.fromWeb(upstream.body).pipe(res)
   } catch (err) {

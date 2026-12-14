@@ -5,6 +5,7 @@
 // beforeApprove / afterApprove: 이미지 노드만 쓰는 버튼(캐릭터로 저장, 캐릭터 시트)을 끼우는 자리
 import { useReactFlow } from '@xyflow/react'
 import { CANVAS_API } from '../../lib/config'
+import { canDesktopDownload, startDesktopDownload } from '../../lib/desktopDownloads'
 
 export default function ResultPreview({
   id, data, isVideo, resultUrl, resultHistory, resultIndex, navigateHistory, downloadFilename,
@@ -78,6 +79,12 @@ export default function ResultPreview({
         <a
           href={`${CANVAS_API}/api/download?url=${encodeURIComponent(resultUrl)}&filename=${encodeURIComponent(downloadFilename)}`}
           download={downloadFilename}
+          onClick={e => {
+            // 데스크톱 앱: 브라우저를 띄우지 않고 앱이 직접 받는다 (진행 상황은 화면 오른쪽 아래)
+            if (!canDesktopDownload()) return
+            e.preventDefault()
+            startDesktopDownload(e.currentTarget.href)
+          }}
           style={{ display: 'block', textDecoration: 'none', marginTop: 6 }}
         >
           <div style={{

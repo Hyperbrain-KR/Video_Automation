@@ -43,6 +43,7 @@ import DefaultsModal from './components/app/DefaultsModal'
 import ChangelogModal from './components/app/ChangelogModal'
 import ConfirmDeleteModal from './components/app/ConfirmDeleteModal'
 import UpdateBanner from './components/app/UpdateBanner'
+import DownloadToasts from './components/app/DownloadToasts'
 import ElementRegisterModal from './components/app/ElementRegisterModal'
 
 const DEFAULT_PROJ_DEFAULTS = {
@@ -597,6 +598,7 @@ function FlowCanvas() {
       {hasUpdate && <UpdateBanner onOpenChangelog={() => openChangelogModal()} />}
       {conflict && <ConflictModal onUseRemote={resolveConflictUseRemote} onKeepMine={resolveConflictKeepMine} />}
       {reloadNotice && <RemoteReloadNotice key={reloadNotice} />}
+      <DownloadToasts />
 
       {/* 업데이트 내역 모달 */}
       {showChangelog && (

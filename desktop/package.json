@@ -1,7 +1,7 @@
 {
   "name": "canvas-desktop",
   "productName": "Canvas",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Canvas 데스크톱 앱 (배포된 웹 화면을 띄우는 창)",
   "author": "Hyperbrain",
   "private": true,
