@@ -3,10 +3,29 @@ import { apiFetch } from '../lib/config'
 import { mentionRegex } from '../lib/mentions'
 
 // ── Higgsfield Elements 모듈 레벨 캐시 ──────────────────────────────────────
+// @ 를 칠 때 캐시를 바로 보여 주고, 오래됐으면 뒤에서 새로 받아 목록을 갱신한다.
+// (Higgsfield 웹에서 새로 등록한 엘리먼트가 새로고침 전까지 안 보이던 문제)
+const ELEMS_FRESH_MS = 15_000
 let _hfElems = null  // null = 아직 미조회
+let _hfAt = 0
+let _hfFetching = null
 
 export function invalidateElementsCache() {
   _hfElems = null
+  _hfAt = 0
+}
+
+function refreshElements() {
+  if (_hfFetching) return _hfFetching
+  _hfFetching = apiFetch('/api/higgsfield/elements')
+    .then(r => r.json())
+    .then(d => {
+      if (Array.isArray(d.elements)) { _hfElems = d.elements; _hfAt = Date.now() }
+      return true
+    })
+    .catch(() => false)
+    .finally(() => { _hfFetching = null })
+  return _hfFetching
 }
 
 // ── @mention 스팬 CSS 한 번만 주입 ─────────────────────────────────────────
@@ -85,7 +104,8 @@ export function useMentionEditor({ value, onChange, frameItems = [], resetKey })
     editorRef.current.innerHTML = textToHtml(value ?? '')
   }, [resetKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // frameItems 변경(썸네일 로드, 모드 전환) 시 열린 드롭다운 자동 갱신
+  // frameItems 변경(썸네일 로드, 모드 전환)·엘리먼트 목록 새로 받음 → 열린 드롭다운 자동 갱신
+  const [elemsVersion, setElemsVersion] = useState(0)
   useEffect(() => {
     if (!dropOpen) return
     const q = dropQuery.toLowerCase()
@@ -97,8 +117,8 @@ export function useMentionEditor({ value, onChange, frameItems = [], resetKey })
     )
     const combined = [...filteredFrames, ...filteredElems]
     setDropItems(combined) // eslint-disable-line react-hooks/set-state-in-effect
-    setDropFocused(prev => Math.min(prev, combined.length - 1))
-  }, [frameItems]) // eslint-disable-line react-hooks/exhaustive-deps
+    setDropFocused(prev => Math.max(0, Math.min(prev, combined.length - 1)))
+  }, [frameItems, elemsVersion]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // 외부 value 변경 → DOM 동기화 (프로젝트 전환, 연출 제안 적용 등) — 페인트 전 실행
   useLayoutEffect(() => {
@@ -165,20 +185,10 @@ export function useMentionEditor({ value, onChange, frameItems = [], resetKey })
       setDropOpen(true)
     }
 
-    if (_hfElems !== null) {
-      // 캐시 있음 → 즉시 필터
-      applyFilter(_hfElems)
-    } else {
-      // 첫 @: 빈 목록으로 드롭다운 열어두고, fetch 완료 후 채움
-      _hfElems = []
-      applyFilter([])
-      apiFetch('/api/higgsfield/elements')
-        .then(r => r.json())
-        .then(d => {
-          _hfElems = d.elements ?? []
-          applyFilter(_hfElems)
-        })
-        .catch(() => { _hfElems = [] })
+    // 가진 목록으로 바로 보여 주고, 오래됐으면 새로 받아 드롭다운을 갱신한다
+    applyFilter(_hfElems ?? [])
+    if (_hfElems === null || Date.now() - _hfAt > ELEMS_FRESH_MS) {
+      refreshElements().then(ok => { if (ok) setElemsVersion(v => v + 1) })
     }
   }, [onChange, frameItems])
 
