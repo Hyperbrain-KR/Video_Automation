@@ -82,6 +82,13 @@ export function extractResultUrl(result) {
 export const SEEDANCE_MAX_REFERENCES = 9
 export const KLING_MAX_ELEMENTS = 3
 export const HAPPY_WAN_MAX_REFERENCES = 50
+export const KLING45_MAX_REFERENCES = 10
+
+// Kling 4.5 레퍼런스 방식: 화면의 @image1 표기를 Higgsfield 가 요구하는 <<<image_1>>> 로 바꾼다
+// (@image12 처럼 숫자가 이어지는 경우도 통째로, @imageX 같은 엘리먼트 이름은 건드리지 않음)
+export function toKling45ImageRefs(prompt) {
+  return prompt.replace(/@image(\d+)(?![\w-])/gi, '<<<image_$1>>>')
+}
 
 // 모델별 참조 개수 제한을 넘으면 사용자에게 보여줄 문구를, 괜찮으면 null 을 돌려준다 (크레딧 차감 전에 막는다)
 export function referenceLimitError(videoModel, mediaCount, elementCount) {
@@ -95,6 +102,10 @@ export function referenceLimitError(videoModel, mediaCount, elementCount) {
     if (total > SEEDANCE_MAX_REFERENCES) {
       return `Seedance는 참조를 최대 ${SEEDANCE_MAX_REFERENCES}개까지 첨부할 수 있습니다. 지금 ${total}개입니다 (레퍼런스 이미지 ${mediaCount}개 + 엘리먼트 ${elementCount}개). ${total - SEEDANCE_MAX_REFERENCES}개를 줄인 뒤 다시 생성해주세요.`
     }
+  }
+  // Kling 4.5 는 레퍼런스 이미지를 최대 10개까지 받는다
+  if (videoModel === 'kling_4_5_preview' && mediaCount > KLING45_MAX_REFERENCES) {
+    return `Kling 4.5는 레퍼런스 이미지를 최대 ${KLING45_MAX_REFERENCES}개까지 넣을 수 있습니다. 지금 ${mediaCount}개입니다. ${mediaCount - KLING45_MAX_REFERENCES}개를 끈 뒤 다시 생성해주세요.`
   }
   // Happy Wan 은 레퍼런스 이미지를 최대 50개까지 받는다
   if (videoModel === 'happy_wan') {

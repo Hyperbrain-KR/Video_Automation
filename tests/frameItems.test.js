@@ -42,8 +42,13 @@ describe('비디오 연출의 프레임 목록', () => {
     expect(items[0].thumbUrl).toBeNull()
     expect(items[2].thumbUrl).toBe('data:a1')
   })
-  it('Happy Wan 첫 프레임 방식: 멘션 없음 (씬 이미지는 자동 첨부)', () => {
+  it('Happy Wan·Kling 4.5 첫 프레임 방식: 멘션 없음 (씬 이미지는 자동 첨부)', () => {
     expect(videoFrameItems({ videoModel: 'happy_wan', step02Url: 'https://x/s.png' }, characters, assets)).toEqual([])
+    expect(videoFrameItems({ videoModel: 'kling_4_5_preview', step02Url: 'https://x/s.png' }, characters, assets)).toEqual([])
+  })
+  it('Kling 4.5 레퍼런스 방식도 @image1 부터', () => {
+    const items = videoFrameItems({ videoModel: 'kling_4_5_preview', wanFrameMode: 'ref', wanRefRoles: { c1: 'image' }, step02Url: 'https://x/s.png' }, characters, assets)
+    expect(items.map(i => i.name)).toEqual(['@image1', '@image2'])
   })
   it('Happy Wan 레퍼런스 방식: 씬 이미지가 있으면 @image1, 없으면 캐릭터부터 @image1', () => {
     const base = { videoModel: 'happy_wan', wanFrameMode: 'ref', wanRefRoles: { c2: 'image', 'asset-a1': 'image' },

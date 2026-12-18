@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   extractJobId, extractMediaId, extractResultUrl, isHiggsfieldAuthError, isHiggsfieldCreditError,
   referenceLimitError,
+  toKling45ImageRefs,
 } from '../server/higgsfieldResult.js'
 import { createElementResolver, truncateKeepingPlaceholders } from '../server/higgsfieldElements.js'
 import { blockCode, blockMessage } from '../server/higgsfieldBlock.js'
@@ -70,6 +71,14 @@ describe('참조 개수 제한', () => {
   it('Happy Wan 은 이미지+엘리먼트 합쳐 50개까지', () => {
     expect(referenceLimitError('happy_wan', 45, 5)).toBeNull()
     expect(referenceLimitError('happy_wan', 48, 3)).toMatch(/Happy Wan.*지금 51개.*1개를/)
+  })
+  it('Kling 4.5 는 레퍼런스 이미지 10개까지', () => {
+    expect(referenceLimitError('kling_4_5_preview', 10, 5)).toBeNull()
+    expect(referenceLimitError('kling_4_5_preview', 11, 0)).toMatch(/Kling 4\.5.*지금 11개.*1개를 끈/)
+  })
+  it('Kling 4.5: @imageN 을 <<<image_N>>> 로, 엘리먼트 이름은 그대로', () => {
+    expect(toKling45ImageRefs('@image1 hugs @image12 near @imageBox and @image2-cat'))
+      .toBe('<<<image_1>>> hugs <<<image_12>>> near @imageBox and @image2-cat')
   })
   it('다른 모델은 제한하지 않는다', () => {
     expect(referenceLimitError('veo', 20, 20)).toBeNull()

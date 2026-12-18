@@ -1,6 +1,6 @@
 // ⚙ 생성 기본값 설정 창 — 열릴 때마다 현재 기본값으로 초안을 새로 만든다
 import { useState } from 'react'
-import { VIDEO_MODEL_OPTIONS, DEFAULT_RESOLUTION, videoModelSpec, clampDuration } from '../../lib/videoModels'
+import { VIDEO_MODEL_OPTIONS, videoModelSpec, clampDuration, resolutionFor } from '../../lib/videoModels'
 
 const selectStyle = {
   flex: 1, background: 'var(--node-input,#1a1b2e)', border: '1px solid rgba(255,255,255,0.1)',
@@ -35,7 +35,7 @@ export default function DefaultsModal({ initial, onClose, onSave }) {
     ...(videoSpec.hasMode ? [{ label: '모드', key: 'videoMode', opts: [['std','Standard'],['pro','Pro'],['4k','4K']] }] : []),
     ...(videoSpec.resolutions ? [{ label: '화질', key: 'resolution', opts: videoSpec.resolutions.map(r => [r, r]) }] : []),
     { label: '비율', key: 'videoAspect', opts: [['16:9','16:9'],['9:16','9:16'],['1:1','1:1']] },
-    { label: '오디오', key: 'sound', opts: [['off','Off'],['on','On']] },
+    ...(!videoSpec.noAudio ? [{ label: '오디오', key: 'sound', opts: [['off','Off'],['on','On']] }] : []),
   ]
 
   return (
@@ -74,10 +74,10 @@ export default function DefaultsModal({ initial, onClose, onSave }) {
           <div style={{ fontSize: 10, fontWeight: 700, color: 'rgba(170,110,255,1)', marginBottom: 8, letterSpacing: '0.06em' }}>비디오</div>
           {videoRows.map(({ label, key, opts }) => (
             <SelectRow key={key} label={label} opts={opts}
-              value={draft.video[key] ?? (key === 'resolution' ? DEFAULT_RESOLUTION : undefined)}
+              value={key === 'resolution' ? resolutionFor(draft.video.videoModel, draft.video.resolution) : draft.video[key]}
               onChange={v => setDraft(d => ({ ...d, video: { ...d.video, [key]: v,
                 // 모델을 바꾸면 길이를 그 모델 범위 안으로 맞춘다 (예: Happy Wan 40초 → Kling 15초)
-                ...(key === 'videoModel' ? { duration: clampDuration(v, d.video.duration) } : {}) } }))}
+                ...(key === 'videoModel' ? { duration: clampDuration(v, d.video.duration), resolution: resolutionFor(v, d.video.resolution) ?? d.video.resolution } : {}) } }))}
             />
           ))}
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>

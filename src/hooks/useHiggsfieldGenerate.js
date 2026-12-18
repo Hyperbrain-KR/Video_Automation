@@ -6,7 +6,7 @@ import { apiFetch } from '../lib/config'
 import { loadImageByNodeId } from '../lib/imageDB'
 import { charImageKey } from '../lib/imageKeys'
 import { calcHiggsfieldCredits } from '../lib/higgsfieldCredits'
-import { videoModelId, wanFrameMode, DEFAULT_RESOLUTION } from '../lib/videoModels'
+import { videoModelId, isRefMode, resolutionFor } from '../lib/videoModels'
 import { pollJob } from '../lib/pollJob'
 import { appendResult, ownJobIdOf } from '../lib/nodeResult'
 
@@ -199,11 +199,11 @@ export function useHiggsfieldGenerate(characters, assets = [], epochRef) {
       const loadAssetFrame = asset => importStored('제품', asset, `asset-${asset.id}`)
 
       const videoModel = videoModelId(node?.data?.videoModel)
-      const isWanRef = videoModel === 'happy_wan' && wanFrameMode(node?.data) === 'ref'
+      const isWanRef = isRefMode(videoModel, node?.data)
 
       if (videoModel === 'seedance_2_0' || isWanRef) {
         // Seedance: Step02 이미지(start) → seedanceMediaRoles 순으로 medias 구성
-        // Happy Wan 레퍼런스 방식: 같은 순서로 전부 레퍼런스 (시작 프레임과 레퍼런스를 같이 못 씀)
+        // Happy Wan·Kling 4.5 레퍼런스 방식: 같은 순서로 전부 레퍼런스 (시작 프레임과 레퍼런스를 같이 못 씀)
         const seedanceMediaRoles = (isWanRef ? node?.data?.wanRefRoles : node?.data?.seedanceMediaRoles) ?? {}
         const roleFor = role => (isWanRef ? 'image_references' : role)
 
@@ -251,7 +251,7 @@ export function useHiggsfieldGenerate(characters, assets = [], epochRef) {
           }
         }
       } else {
-        // Kling·Happy Wan 첫 프레임 방식: videoFrameCharIds[0] → 첫프레임, [1] → 끝프레임
+        // Kling·Happy Wan 첫 프레임 방식 (Kling 4.5 포함): videoFrameCharIds[0] → 첫프레임, [1] → 끝프레임
         const videoFrameCharIds = node?.data?.videoFrameCharIds ?? []
         // 목록에서 지워진 캐릭터는 화면에 보이지 않으므로 선택하지 않은 것으로 본다
         const existing = id => characters.some(c => c.id === id) ? id : null
@@ -303,7 +303,7 @@ export function useHiggsfieldGenerate(characters, assets = [], epochRef) {
             videoMode: node?.data?.videoMode ?? 'pro',
             sound: node?.data?.sound ?? 'off',
             videoAspect: node?.data?.videoAspect ?? '16:9',
-            resolution: node?.data?.resolution ?? DEFAULT_RESOLUTION,
+            resolution: resolutionFor(node?.data?.videoModel, node?.data?.resolution),
             ...(mediasPayload ? { mediasPayload } : {}),
             ...(firstFrameMediaId ? { firstFrameMediaId } : {}),
             ...(endFrameMediaId ? { endFrameMediaId } : {}),

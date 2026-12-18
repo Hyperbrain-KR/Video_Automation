@@ -81,6 +81,16 @@ describe('크레딧 계산', () => {
     expect(at(10, '720p', 'on')).toBe(at(10, '720p', 'off'))
     expect(at(10)).toBe(20)
   })
+  it('Kling 4.5: 1초당 480p 1 / 1080p 2.5, 화질 없거나 720p 면 1080p', () => {
+    const at = (duration, resolution) => calcHiggsfieldCredits({ type: 'video', videoModel: 'kling_4_5_preview', duration, resolution })
+    expect(at(3, '480p')).toBe(3)
+    expect(at(45, '480p')).toBe(45)
+    expect(at(3, '1080p')).toBe(7.5)
+    expect(at(4, '1080p')).toBe(10)
+    expect(at(45, '1080p')).toBe(112.5)
+    expect(at(10)).toBe(25)
+    expect(at(10, '720p')).toBe(25)
+  })
   it('이미지: GPT Image 2 는 품질별, 나노바나나는 해상도별', () => {
     expect(calcHiggsfieldCredits({ type: 'image' })).toBe(4)
     expect(calcHiggsfieldCredits({ type: 'image', quality: 'low' })).toBe(0.5)

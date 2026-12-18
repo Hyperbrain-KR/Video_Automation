@@ -21,6 +21,15 @@ export const VIDEO_MODELS = {
     hasFrameMode: true,
     promptType: 'claudeSeedance',
   },
+  kling_4_5_preview: {
+    label: 'Kling 4.5 Preview',
+    minDur: 3, maxDur: 45,
+    resolutions: ['480p', '1080p'],
+    defaultResolution: '1080p',
+    hasFrameMode: true,         // 레퍼런스 방식이면 서버가 @imageN → <<<image_N>>> 로 바꿔 보낸다
+    noAudio: true,              // Higgsfield 에 오디오 설정이 없음
+    promptType: 'claudeVideo',
+  },
 }
 
 export const DEFAULT_VIDEO_MODEL = 'kling3_0'
@@ -40,5 +49,16 @@ export function clampDuration(videoModel, duration) {
 // 모델이 쓰는 Claude 비디오 프롬프트 종류
 export const promptTypeFor = videoModel => videoModelSpec(videoModel).promptType
 
-// Happy Wan: 'frame' = 씬 이미지가 첫 프레임 (기본), 'ref' = 씬 이미지·캐릭터·제품을 레퍼런스로
+// 화질이 그 모델에 없는 값이면 모델 기본값으로 (예: Happy Wan 720p → Kling 4.5 1080p)
+export function resolutionFor(videoModel, resolution) {
+  const { resolutions, defaultResolution = DEFAULT_RESOLUTION } = videoModelSpec(videoModel)
+  if (!resolutions) return undefined
+  return resolutions.includes(resolution) ? resolution : defaultResolution
+}
+
+// 첫 프레임 / 레퍼런스 방식을 고르는 모델 (Happy Wan·Kling 4.5) 공용 값.
+// 데이터 이름(wanFrameMode·wanRefRoles)은 Happy Wan 때 붙인 것 — 이미 저장된 프로젝트가 있어 그대로 둔다.
+// 'frame' = 씬 이미지가 첫 프레임 (기본), 'ref' = 씬 이미지·캐릭터·제품을 레퍼런스로
 export const wanFrameMode = data => (data?.wanFrameMode === 'ref' ? 'ref' : 'frame')
+export const isRefMode = (videoModel, data) => !!videoModelSpec(videoModel).hasFrameMode && wanFrameMode(data) === 'ref'
+export const hasFrameMode = videoModel => !!videoModelSpec(videoModel).hasFrameMode

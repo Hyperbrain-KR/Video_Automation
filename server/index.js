@@ -11,7 +11,7 @@ import { startOrphanSweep } from './storageCleanup.js'
 import { createElementResolver, truncateKeepingPlaceholders } from './higgsfieldElements.js'
 import { decodeImage, uploadImage } from './higgsfieldUpload.js'
 import { blockCode, blockMessage } from './higgsfieldBlock.js'
-import { extractJobId, extractMediaId, extractResultUrl, isHiggsfieldAuthError, isHiggsfieldCreditError, referenceLimitError } from './higgsfieldResult.js'
+import { extractJobId, extractMediaId, extractResultUrl, isHiggsfieldAuthError, isHiggsfieldCreditError, referenceLimitError, toKling45ImageRefs } from './higgsfieldResult.js'
 const CHANGELOG = JSON.parse(fs.readFileSync(new URL('./changelog.json', import.meta.url), 'utf8'))
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -500,9 +500,12 @@ app.post('/api/higgsfield/video', async (req, res) => {
     seedanceMediasPayload, // 예전 화면이 보내는 이름 (배포 직후 새로고침 전 탭)
   } = req.body
   const mediasPayload = rawMediasPayload ?? seedanceMediasPayload
-  const VALID_VIDEO_MODELS = ['kling3_0', 'seedance_2_0', 'happy_wan']
-  const resolution = ['480p', '720p', '1080p'].includes(rawResolution) ? rawResolution : '720p'
+  const VALID_VIDEO_MODELS = ['kling3_0', 'seedance_2_0', 'happy_wan', 'kling_4_5_preview']
   const videoModel = VALID_VIDEO_MODELS.includes(rawVideoModel) ? rawVideoModel : 'kling3_0'
+  // 모델마다 받는 화질이 다르다 (Kling 4.5 는 720p 가 없음)
+  const RESOLUTIONS = { happy_wan: ['480p', '720p', '1080p'], kling_4_5_preview: ['480p', '1080p'] }
+  const DEFAULT_RESOLUTIONS = { happy_wan: '720p', kling_4_5_preview: '1080p' }
+  const resolution = RESOLUTIONS[videoModel]?.includes(rawResolution) ? rawResolution : DEFAULT_RESOLUTIONS[videoModel]
   if (!process.env.HIGGSFIELD_API_KEY) return res.status(500).json({ error: 'HIGGSFIELD_API_KEY 미설정' })
   if (!rawPrompt) return res.status(400).json({ error: 'prompt 필요' })
   let resolvedPrompt, unresolvedElements = [], resolvedElementCount = 0
@@ -539,10 +542,14 @@ app.post('/api/higgsfield/video', async (req, res) => {
   const limitError = referenceLimitError(videoModel, medias.length, resolvedElementCount)
   if (limitError) return res.status(400).json({ error: limitError })
 
+  // Kling 4.5 는 레퍼런스 이미지를 프롬프트에서 <<<image_N>>> 로 불러야 한다
+  const finalPrompt = videoModel === 'kling_4_5_preview' && medias.some(m => m.role === 'image_references')
+    ? toKling45ImageRefs(prompt) : prompt
+
   const args = {
     params: {
       model: videoModel,
-      prompt,
+      prompt: finalPrompt,
       duration: Number(duration),
       ...(videoModel === 'kling3_0'
         ? { mode: videoMode, sound }
@@ -550,7 +557,9 @@ app.post('/api/higgsfield/video', async (req, res) => {
           ? { mode: 'fast', resolution: '720p', generate_audio: sound === 'on' }
           : videoModel === 'happy_wan'
             ? { mode: 'generate', resolution, generate_audio: sound === 'on' }
-            : { sound }),
+            : videoModel === 'kling_4_5_preview'
+              ? { resolution } // 오디오 설정 없음
+              : { sound }),
       aspect_ratio: videoAspect,
       seed: Math.floor(Math.random() * 2_147_483_647),
       ...(medias.length > 0 ? { medias } : {}),

@@ -1,4 +1,4 @@
-// Higgsfield 비디오 생성 노드 (Kling 3.0 / Seedance 2.0 / Happy Wan) — 모델별 설정은 lib/videoModels.js
+// Higgsfield 비디오 생성 노드 (Kling 3.0·4.5 / Seedance 2.0 / Happy Wan) — 모델별 설정은 lib/videoModels.js
 import { useState, useEffect, useContext } from 'react'
 import { Handle, Position, useStore } from '@xyflow/react'
 import { higgsfieldHandlerRef } from '../../lib/higgsfieldHandlerRef'
@@ -11,7 +11,7 @@ import { useGenNode } from './useGenNode'
 import GenStatus from './GenStatus'
 import ResultPreview from './ResultPreview'
 import ElementsPicker from './ElementsPicker'
-import { VIDEO_MODEL_OPTIONS, DEFAULT_RESOLUTION, videoModelId, videoModelSpec, clampDuration, wanFrameMode } from '../../lib/videoModels'
+import { VIDEO_MODEL_OPTIONS, videoModelId, videoModelSpec, clampDuration, resolutionFor, wanFrameMode, isRefMode } from '../../lib/videoModels'
 
 const VIDEO_MODE_OPTIONS = [['std','Standard'], ['pro','Pro'], ['4k','4K']]
 const VIDEO_ASPECT_OPTIONS = [['auto','Auto'], ['16:9','16:9'], ['9:16','9:16'], ['4:3','4:3'], ['3:4','3:4'], ['1:1','1:1'], ['21:9','21:9']]
@@ -28,7 +28,7 @@ function AssetRowThumb({ asset }) {
 }
 
 // Seedance 레퍼런스 한 줄: Ref / Start / End 역할 버튼
-// refOnly: Happy Wan 레퍼런스 방식 — Ref 버튼만 (시작·끝 프레임은 레퍼런스와 같이 못 씀)
+// refOnly: Happy Wan·Kling 4.5 레퍼런스 방식 — Ref 버튼만 (시작·끝 프레임은 레퍼런스와 같이 못 씀)
 function SeedanceRow({ roleKey, name, thumb, onDelete, roles, imageIdx, startLocked, hovered, onHover, onRoleChange, refOnly = false }) {
   const curRole = roles[roleKey] ?? null
   const ROLE_BTNS = [
@@ -142,7 +142,7 @@ function KlingFrameRow({ c, frameIds, hovered, onHover, onChange, onDelete }) {
 function FrameReferencePanel({ id, data, videoModel, characters, assets, deleteCharacter, updateNodeData }) {
   const [hoveredCharId, setHoveredCharId] = useState(null)
   const [confirmDeleteId, setConfirmDeleteId] = useState(null)
-  const isWanRef = videoModel === 'happy_wan' && wanFrameMode(data) === 'ref'
+  const isWanRef = isRefMode(videoModel, data)
   const isSeedance = videoModel === 'seedance_2_0' || isWanRef
   const rolesKey = isWanRef ? 'wanRefRoles' : 'seedanceMediaRoles'
   const roles = data[rolesKey] ?? {}
@@ -303,7 +303,7 @@ export default function VideoGenNode({ id, data, selected }) {
   const duration    = Number(data.duration  ?? 5)
   const videoModel  = videoModelId(data.videoModel)
   const spec        = videoModelSpec(videoModel)
-  const resolution  = data.resolution ?? DEFAULT_RESOLUTION
+  const resolution  = resolutionFor(videoModel, data.resolution)
   const frameMode   = wanFrameMode(data)
   const videoMode   = data.videoMode    ?? 'pro'
   const sound       = data.sound       ?? 'off'
@@ -318,7 +318,7 @@ export default function VideoGenNode({ id, data, selected }) {
   const handleVideoAspect = (v) => updateNodeData(id, { videoAspect: v })
   const handleVideoElements = (v) => updateNodeData(id, { videoElements: v })
 
-  const usesRefList = videoModel === 'seedance_2_0' || (videoModel === 'happy_wan' && frameMode === 'ref')
+  const usesRefList = videoModel === 'seedance_2_0' || isRefMode(videoModel, data)
   const showFramePanel = characters.length > 0 || (usesRefList && assets.length > 0)
 
   return (
@@ -367,7 +367,7 @@ export default function VideoGenNode({ id, data, selected }) {
 
         <ElementsPicker value={data.videoElements} onChange={handleVideoElements} />
 
-        <SoundToggle sound={sound} onToggle={handleSound} />
+        {!spec.noAudio && <SoundToggle sound={sound} onToggle={handleSound} />}
       </div>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginBottom: 8 }}>
