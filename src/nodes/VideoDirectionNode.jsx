@@ -106,6 +106,8 @@ export default function VideoDirectionNode({ id, data, selected }) {
     return JSON.stringify({
       videoModel: hv.data?.videoModel ?? 'kling3_0',
       seedanceMediaRoles: hv.data?.seedanceMediaRoles ?? {},
+      wanFrameMode: hv.data?.wanFrameMode ?? 'frame',
+      wanRefRoles: hv.data?.wanRefRoles ?? {},
       step02Url,
     })
   })

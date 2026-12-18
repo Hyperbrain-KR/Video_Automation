@@ -67,6 +67,10 @@ describe('참조 개수 제한', () => {
     expect(referenceLimitError('seedance_2_0', 5, 4)).toBeNull()
     expect(referenceLimitError('seedance_2_0', 6, 4)).toMatch(/지금 10개입니다 \(레퍼런스 이미지 6개 \+ 엘리먼트 4개\)\. 1개를/)
   })
+  it('Happy Wan 은 이미지+엘리먼트 합쳐 50개까지', () => {
+    expect(referenceLimitError('happy_wan', 45, 5)).toBeNull()
+    expect(referenceLimitError('happy_wan', 48, 3)).toMatch(/Happy Wan.*지금 51개.*1개를/)
+  })
   it('다른 모델은 제한하지 않는다', () => {
     expect(referenceLimitError('veo', 20, 20)).toBeNull()
   })

@@ -72,6 +72,15 @@ describe('크레딧 계산', () => {
     expect(at(20)).toBe(at(15))
     expect(at(5)).toBeGreaterThan(at(4))
   })
+  it('Happy Wan: 1초당 480p 1 / 720p 2 / 1080p 4, 오디오 무관, 화질 없으면 720p', () => {
+    const at = (duration, resolution, sound) => calcHiggsfieldCredits({ type: 'video', videoModel: 'happy_wan', duration, resolution, sound })
+    expect(at(2, '480p')).toBe(2)
+    expect(at(2, '720p')).toBe(4)
+    expect(at(2, '1080p')).toBe(8)
+    expect(at(45, '1080p')).toBe(180)
+    expect(at(10, '720p', 'on')).toBe(at(10, '720p', 'off'))
+    expect(at(10)).toBe(20)
+  })
   it('이미지: GPT Image 2 는 품질별, 나노바나나는 해상도별', () => {
     expect(calcHiggsfieldCredits({ type: 'image' })).toBe(4)
     expect(calcHiggsfieldCredits({ type: 'image', quality: 'low' })).toBe(0.5)

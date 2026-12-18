@@ -27,23 +27,29 @@ export function imageFrameItems({ charIds = [], assetIds = [], noCharRef = false
 
 // 비디오 생성 노드
 // - Seedance: @image1 은 씬 이미지(시작 프레임, 자동), 그 뒤로 레퍼런스로 켠 캐릭터 → 제품 (목록 순서)
+// - Happy Wan 레퍼런스 방식: 씬 이미지가 있으면 @image1, 그 뒤로 레퍼런스로 켠 캐릭터 → 제품
+// - Happy Wan 첫 프레임 방식: 없음 (씬 이미지는 시작 프레임으로 자동 첨부)
 // - Kling: 씬 이미지가 있으면 @StartFrame 하나 (띄어쓰기 없이 — 그래야 Higgsfield 가 인식)
-export function videoFrameItems({ videoModel = 'kling3_0', seedanceMediaRoles = {}, step02Url = '' }, characters, assets, charThumbs = {}, assetThumbs = {}) {
-  if (videoModel === 'seedance_2_0') {
-    const items = [{ name: '@image1', label: '시작 프레임 (자동)', thumbUrl: step02Url || null }]
-    let idx = 2
+export function videoFrameItems({ videoModel = 'kling3_0', seedanceMediaRoles = {}, wanFrameMode = 'frame', wanRefRoles = {}, step02Url = '' }, characters, assets, charThumbs = {}, assetThumbs = {}) {
+  const isWanRef = videoModel === 'happy_wan' && wanFrameMode === 'ref'
+  if (videoModel === 'seedance_2_0' || isWanRef) {
+    const roles = isWanRef ? wanRefRoles : seedanceMediaRoles
+    const items = []
+    if (!isWanRef) items.push({ name: '@image1', label: '시작 프레임 (자동)', thumbUrl: step02Url || null })
+    else if (step02Url) items.push({ name: '@image1', label: '씬 이미지 (자동)', thumbUrl: step02Url })
+    let idx = items.length + 1
     for (const char of characters) {
-      if (!seedanceMediaRoles[char.id]) continue
+      if (!roles[char.id]) continue
       items.push({ name: `@image${idx}`, label: char.name, thumbUrl: charThumb(char, charThumbs) })
       idx++
     }
     for (const asset of assets) {
-      if (!seedanceMediaRoles[`asset-${asset.id}`]) continue
+      if (!roles[`asset-${asset.id}`]) continue
       items.push({ name: `@image${idx}`, label: asset.name, thumbUrl: assetThumbs[asset.id] ?? null })
       idx++
     }
     return items
   }
-  if (!step02Url) return []
+  if (videoModel === 'happy_wan' || !step02Url) return []
   return [{ name: START_FRAME_MENTION, label: '시작 프레임', thumbUrl: step02Url }]
 }

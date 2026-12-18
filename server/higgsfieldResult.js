@@ -81,6 +81,7 @@ export function extractResultUrl(result) {
 
 export const SEEDANCE_MAX_REFERENCES = 9
 export const KLING_MAX_ELEMENTS = 3
+export const HAPPY_WAN_MAX_REFERENCES = 50
 
 // 모델별 참조 개수 제한을 넘으면 사용자에게 보여줄 문구를, 괜찮으면 null 을 돌려준다 (크레딧 차감 전에 막는다)
 export function referenceLimitError(videoModel, mediaCount, elementCount) {
@@ -93,6 +94,13 @@ export function referenceLimitError(videoModel, mediaCount, elementCount) {
     const total = mediaCount + elementCount
     if (total > SEEDANCE_MAX_REFERENCES) {
       return `Seedance는 참조를 최대 ${SEEDANCE_MAX_REFERENCES}개까지 첨부할 수 있습니다. 지금 ${total}개입니다 (레퍼런스 이미지 ${mediaCount}개 + 엘리먼트 ${elementCount}개). ${total - SEEDANCE_MAX_REFERENCES}개를 줄인 뒤 다시 생성해주세요.`
+    }
+  }
+  // Happy Wan 은 레퍼런스 이미지를 최대 50개까지 받는다
+  if (videoModel === 'happy_wan') {
+    const total = mediaCount + elementCount
+    if (total > HAPPY_WAN_MAX_REFERENCES) {
+      return `Happy Wan은 참조를 최대 ${HAPPY_WAN_MAX_REFERENCES}개까지 첨부할 수 있습니다. 지금 ${total}개입니다 (레퍼런스 이미지 ${mediaCount}개 + 엘리먼트 ${elementCount}개). ${total - HAPPY_WAN_MAX_REFERENCES}개를 줄인 뒤 다시 생성해주세요.`
     }
   }
   return null

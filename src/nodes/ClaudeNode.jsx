@@ -152,7 +152,7 @@ export default function ClaudeNode({ id, data, selected }) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: !isKling ? 8 : 10 }}>
           {[
             { type: 'claudeVideo',   label: 'Kling 3.0',    active: isKling,  color: '#22c55e', glow: 'rgba(34,197,94,0.55)',   bg: 'rgba(34,197,94,0.15)',   border: 'rgba(34,197,94,0.45)' },
-            { type: 'claudeSeedance', label: 'Seedance 2.0', active: !isKling, color: '#e040fb', glow: 'rgba(224,64,251,0.55)', bg: 'rgba(224,64,251,0.15)',  border: 'rgba(224,64,251,0.45)' },
+            { type: 'claudeSeedance', label: 'Seedance 2.0 · Happy Wan', active: !isKling, color: '#e040fb', glow: 'rgba(224,64,251,0.55)', bg: 'rgba(224,64,251,0.15)',  border: 'rgba(224,64,251,0.45)' },
           ].map(({ type, label, active, color, glow, bg, border }) => (
             <div
               key={type}

@@ -1,4 +1,4 @@
-// Higgsfield 비디오 생성 노드 (Kling 3.0 / Seedance 2.0)
+// Higgsfield 비디오 생성 노드 (Kling 3.0 / Seedance 2.0 / Happy Wan) — 모델별 설정은 lib/videoModels.js
 import { useState, useEffect, useContext } from 'react'
 import { Handle, Position, useStore } from '@xyflow/react'
 import { higgsfieldHandlerRef } from '../../lib/higgsfieldHandlerRef'
@@ -11,11 +11,11 @@ import { useGenNode } from './useGenNode'
 import GenStatus from './GenStatus'
 import ResultPreview from './ResultPreview'
 import ElementsPicker from './ElementsPicker'
+import { VIDEO_MODEL_OPTIONS, DEFAULT_RESOLUTION, videoModelId, videoModelSpec, clampDuration, wanFrameMode } from '../../lib/videoModels'
 
-const VIDEO_MODEL_OPTIONS = [['kling3_0','Kling 3.0'], ['seedance_2_0','Seedance 2.0 Fast']]
 const VIDEO_MODE_OPTIONS = [['std','Standard'], ['pro','Pro'], ['4k','4K']]
 const VIDEO_ASPECT_OPTIONS = [['auto','Auto'], ['16:9','16:9'], ['9:16','9:16'], ['4:3','4:3'], ['3:4','3:4'], ['1:1','1:1'], ['21:9','21:9']]
-const VALID_VIDEO_MODELS = ['kling3_0', 'seedance_2_0']
+const WAN_FRAME_MODE_OPTIONS = [['frame','첫 프레임'], ['ref','레퍼런스']]
 
 function AssetRowThumb({ asset }) {
   const [src, setSrc] = useState(() => asset.hasLocalImage ? null : (asset.resultUrl ?? null))
@@ -28,13 +28,14 @@ function AssetRowThumb({ asset }) {
 }
 
 // Seedance 레퍼런스 한 줄: Ref / Start / End 역할 버튼
-function SeedanceRow({ roleKey, name, thumb, onDelete, roles, imageIdx, startLocked, hovered, onHover, onRoleChange }) {
+// refOnly: Happy Wan 레퍼런스 방식 — Ref 버튼만 (시작·끝 프레임은 레퍼런스와 같이 못 씀)
+function SeedanceRow({ roleKey, name, thumb, onDelete, roles, imageIdx, startLocked, hovered, onHover, onRoleChange, refOnly = false }) {
   const curRole = roles[roleKey] ?? null
   const ROLE_BTNS = [
     { role: 'image',       label: 'Ref',   color: '#29D9D9', bg: 'rgba(41,217,217,0.12)', border: 'rgba(41,217,217,0.35)', locked: false },
     { role: 'start_image', label: 'Start', color: '#22c55e', bg: 'rgba(34,197,94,0.12)',  border: 'rgba(34,197,94,0.35)',  locked: startLocked },
     { role: 'end_image',   label: 'End',   color: '#e040a0', bg: 'rgba(224,64,160,0.12)', border: 'rgba(224,64,160,0.35)', locked: false },
-  ]
+  ].filter(b => !refOnly || b.role === 'image')
   return (
     <div className="nopan nodrag"
       onMouseEnter={() => onHover(roleKey)}
@@ -137,12 +138,14 @@ function KlingFrameRow({ c, frameIds, hovered, onHover, onChange, onDelete }) {
   )
 }
 
-// 프레임 캐릭터(Kling) / 레퍼런스 이미지(Seedance) 목록
+// 프레임 캐릭터(Kling·Happy Wan 첫 프레임 방식) / 레퍼런스 이미지(Seedance·Happy Wan 레퍼런스 방식) 목록
 function FrameReferencePanel({ id, data, videoModel, characters, assets, deleteCharacter, updateNodeData }) {
   const [hoveredCharId, setHoveredCharId] = useState(null)
   const [confirmDeleteId, setConfirmDeleteId] = useState(null)
-  const isSeedance = videoModel === 'seedance_2_0'
-  const roles = data.seedanceMediaRoles ?? {}
+  const isWanRef = videoModel === 'happy_wan' && wanFrameMode(data) === 'ref'
+  const isSeedance = videoModel === 'seedance_2_0' || isWanRef
+  const rolesKey = isWanRef ? 'wanRefRoles' : 'seedanceMediaRoles'
+  const roles = data[rolesKey] ?? {}
 
   // Seedance: Step02 이미지가 start로 자동 첨부되는지 여부 (Start 버튼 잠금용)
   const step02HasResult = useStore(s => {
@@ -155,7 +158,8 @@ function FrameReferencePanel({ id, data, videoModel, characters, assets, deleteC
   // Seedance @imageN 인덱스 사전 계산 (characters 배열 순서 기준)
   const charImageIdx = {}
   if (isSeedance) {
-    let idx = 2 // @image1 = step02 자동, @image2부터 시작
+    // Seedance: @image1 = step02 자동, @image2부터 / Happy Wan 레퍼런스: 씬 이미지가 있을 때만 @image1
+    let idx = isWanRef && !step02HasResult ? 1 : 2
     for (const ch of characters) {
       if (roles[ch.id]) charImageIdx[ch.id] = idx++
     }
@@ -166,9 +170,9 @@ function FrameReferencePanel({ id, data, videoModel, characters, assets, deleteC
 
   const seedanceRow = ({ roleKey, name, thumb, onDelete }) => (
     <SeedanceRow key={roleKey} roleKey={roleKey} name={name} thumb={thumb} onDelete={onDelete}
-      roles={roles} imageIdx={charImageIdx[roleKey]} startLocked={step02HasResult}
+      roles={roles} imageIdx={charImageIdx[roleKey]} startLocked={step02HasResult} refOnly={isWanRef}
       hovered={hoveredCharId === roleKey} onHover={setHoveredCharId}
-      onRoleChange={next => updateNodeData(id, { seedanceMediaRoles: next })}
+      onRoleChange={next => updateNodeData(id, { [rolesKey]: next })}
     />
   )
 
@@ -214,10 +218,10 @@ function FrameReferencePanel({ id, data, videoModel, characters, assets, deleteC
   )
 }
 
-// 길이 슬라이더 (Seedance 4~15초, Kling 3~15초)
+// 길이 슬라이더 (범위는 모델마다 — Kling 3~15, Seedance 4~15, Happy Wan 2~45초)
 function DurationSlider({ duration, videoModel, onChange }) {
-  const minDur = videoModel === 'seedance_2_0' ? 4 : 3
-  const range = 15 - minDur
+  const { minDur, maxDur } = videoModelSpec(videoModel)
+  const range = maxDur - minDur
   const pct = ((duration - minDur) / range) * 100
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -225,11 +229,11 @@ function DurationSlider({ duration, videoModel, onChange }) {
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span style={{ fontSize: 10, fontWeight: 700, color: C.cyan }}>{duration}s</span>
-          <span style={{ fontSize: 9, color: 'var(--t5)' }}>{minDur}–15</span>
+          <span style={{ fontSize: 9, color: 'var(--t5)' }}>{minDur}–{maxDur}</span>
         </div>
         <input
           type="range"
-          min={minDur} max={15} step={1}
+          min={minDur} max={maxDur} step={1}
           value={duration}
           onChange={e => onChange(e.target.value)}
           className="nopan nodrag"
@@ -297,22 +301,25 @@ export default function VideoGenNode({ id, data, selected }) {
   const { updateNodeData } = g
 
   const duration    = Number(data.duration  ?? 5)
-  const videoModel  = VALID_VIDEO_MODELS.includes(data.videoModel) ? data.videoModel : 'kling3_0'
+  const videoModel  = videoModelId(data.videoModel)
+  const spec        = videoModelSpec(videoModel)
+  const resolution  = data.resolution ?? DEFAULT_RESOLUTION
+  const frameMode   = wanFrameMode(data)
   const videoMode   = data.videoMode    ?? 'pro'
   const sound       = data.sound       ?? 'off'
   const videoAspect = data.videoAspect ?? '1:1'
 
   const handleDuration = (v) => updateNodeData(id, { duration: String(Number(v)) })
-  const handleVideoModel = (v) => {
-    const minDur = v === 'seedance_2_0' ? 4 : 3
-    updateNodeData(id, { videoModel: v, duration: String(Math.max(duration, minDur)) })
-  }
+  const handleVideoModel = (v) => updateNodeData(id, { videoModel: v, duration: String(clampDuration(v, duration)) })
+  const handleResolution = (v) => updateNodeData(id, { resolution: v })
+  const handleFrameMode = (v) => updateNodeData(id, { wanFrameMode: v })
   const handleVideoMode = (v) => updateNodeData(id, { videoMode: v })
   const handleSound = () => updateNodeData(id, { sound: sound === 'on' ? 'off' : 'on' })
   const handleVideoAspect = (v) => updateNodeData(id, { videoAspect: v })
   const handleVideoElements = (v) => updateNodeData(id, { videoElements: v })
 
-  const showFramePanel = characters.length > 0 || (videoModel === 'seedance_2_0' && assets.length > 0)
+  const usesRefList = videoModel === 'seedance_2_0' || (videoModel === 'happy_wan' && frameMode === 'ref')
+  const showFramePanel = characters.length > 0 || (usesRefList && assets.length > 0)
 
   return (
     <div style={{ ...nodeBase, ...selectedGlow(selected) }}>
@@ -341,10 +348,19 @@ export default function VideoGenNode({ id, data, selected }) {
 
         <SelectRow label="모델" value={videoModel} onChange={handleVideoModel} options={VIDEO_MODEL_OPTIONS} />
 
+        {spec.hasFrameMode && (
+          <SelectRow label="방식" value={frameMode} onChange={handleFrameMode} options={WAN_FRAME_MODE_OPTIONS} />
+        )}
+
         <DurationSlider duration={duration} videoModel={videoModel} onChange={handleDuration} />
 
-        {videoModel === 'kling3_0' && (
+        {spec.hasMode && (
           <SelectRow label="모드" value={videoMode} onChange={handleVideoMode} options={VIDEO_MODE_OPTIONS} />
+        )}
+
+        {spec.resolutions && (
+          <SelectRow label="화질" value={resolution} onChange={handleResolution}
+            options={spec.resolutions.map(r => [r, r])} />
         )}
 
         <SelectRow label="비율" value={videoAspect} onChange={handleVideoAspect} options={VIDEO_ASPECT_OPTIONS} />

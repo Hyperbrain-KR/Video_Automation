@@ -1,5 +1,6 @@
 // ⚙ 생성 기본값 설정 창 — 열릴 때마다 현재 기본값으로 초안을 새로 만든다
 import { useState } from 'react'
+import { VIDEO_MODEL_OPTIONS, DEFAULT_RESOLUTION, videoModelSpec, clampDuration } from '../../lib/videoModels'
 
 const selectStyle = {
   flex: 1, background: 'var(--node-input,#1a1b2e)', border: '1px solid rgba(255,255,255,0.1)',
@@ -28,10 +29,11 @@ export default function DefaultsModal({ initial, onClose, onSave }) {
         : [['720','720p'],['1k','1K'],['2k','2K'],['4k','4K']] },
     { label: '비율', key: 'aspectRatio', opts: [['auto','Auto'],['1:1','1:1'],['3:4','3:4'],['4:3','4:3'],['9:16','9:16'],['16:9','16:9']] },
   ]
-  const isSeedance = draft.video.videoModel === 'seedance_2_0'
+  const videoSpec = videoModelSpec(draft.video.videoModel)
   const videoRows = [
-    { label: '모델', key: 'videoModel', opts: [['kling3_0','Kling 3.0'],['seedance_2_0','Seedance 2.0']] },
-    ...(!isSeedance ? [{ label: '모드', key: 'videoMode', opts: [['std','Standard'],['pro','Pro'],['4k','4K']] }] : []),
+    { label: '모델', key: 'videoModel', opts: VIDEO_MODEL_OPTIONS },
+    ...(videoSpec.hasMode ? [{ label: '모드', key: 'videoMode', opts: [['std','Standard'],['pro','Pro'],['4k','4K']] }] : []),
+    ...(videoSpec.resolutions ? [{ label: '화질', key: 'resolution', opts: videoSpec.resolutions.map(r => [r, r]) }] : []),
     { label: '비율', key: 'videoAspect', opts: [['16:9','16:9'],['9:16','9:16'],['1:1','1:1']] },
     { label: '오디오', key: 'sound', opts: [['off','Off'],['on','On']] },
   ]
@@ -71,14 +73,17 @@ export default function DefaultsModal({ initial, onClose, onSave }) {
         <div>
           <div style={{ fontSize: 10, fontWeight: 700, color: 'rgba(170,110,255,1)', marginBottom: 8, letterSpacing: '0.06em' }}>비디오</div>
           {videoRows.map(({ label, key, opts }) => (
-            <SelectRow key={key} label={label} opts={opts} value={draft.video[key]}
-              onChange={v => setDraft(d => ({ ...d, video: { ...d.video, [key]: v } }))}
+            <SelectRow key={key} label={label} opts={opts}
+              value={draft.video[key] ?? (key === 'resolution' ? DEFAULT_RESOLUTION : undefined)}
+              onChange={v => setDraft(d => ({ ...d, video: { ...d.video, [key]: v,
+                // 모델을 바꾸면 길이를 그 모델 범위 안으로 맞춘다 (예: Happy Wan 40초 → Kling 15초)
+                ...(key === 'videoModel' ? { duration: clampDuration(v, d.video.duration) } : {}) } }))}
             />
           ))}
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <span style={{ fontSize: 10, color: 'var(--t4)', width: 44, flexShrink: 0 }}>길이</span>
             <input
-              type="range" min={3} max={15} step={1}
+              type="range" min={videoSpec.minDur} max={videoSpec.maxDur} step={1}
               value={draft.video.duration}
               onChange={e => setDraft(d => ({ ...d, video: { ...d.video, duration: Number(e.target.value) } }))}
               style={{ flex: 1 }}

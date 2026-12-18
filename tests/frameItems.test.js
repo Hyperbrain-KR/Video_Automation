@@ -42,4 +42,15 @@ describe('비디오 연출의 프레임 목록', () => {
     expect(items[0].thumbUrl).toBeNull()
     expect(items[2].thumbUrl).toBe('data:a1')
   })
+  it('Happy Wan 첫 프레임 방식: 멘션 없음 (씬 이미지는 자동 첨부)', () => {
+    expect(videoFrameItems({ videoModel: 'happy_wan', step02Url: 'https://x/s.png' }, characters, assets)).toEqual([])
+  })
+  it('Happy Wan 레퍼런스 방식: 씬 이미지가 있으면 @image1, 없으면 캐릭터부터 @image1', () => {
+    const base = { videoModel: 'happy_wan', wanFrameMode: 'ref', wanRefRoles: { c2: 'image', 'asset-a1': 'image' },
+      seedanceMediaRoles: { c1: 'image' } }
+    expect(videoFrameItems({ ...base, step02Url: 'https://x/s.png' }, characters, assets).map(i => `${i.name}=${i.label}`))
+      .toEqual(['@image1=씬 이미지 (자동)', '@image2=준호', '@image3=텀블러'])
+    expect(videoFrameItems({ ...base, step02Url: '' }, characters, assets).map(i => `${i.name}=${i.label}`))
+      .toEqual(['@image1=준호', '@image2=텀블러'])
+  })
 })

@@ -495,9 +495,13 @@ app.post('/api/higgsfield/video', async (req, res) => {
     firstFrameMediaId,
     endFrameJobId,
     endFrameMediaId,
-    seedanceMediasPayload,
+    resolution: rawResolution,
+    mediasPayload: rawMediasPayload,
+    seedanceMediasPayload, // 예전 화면이 보내는 이름 (배포 직후 새로고침 전 탭)
   } = req.body
-  const VALID_VIDEO_MODELS = ['kling3_0', 'seedance_2_0']
+  const mediasPayload = rawMediasPayload ?? seedanceMediasPayload
+  const VALID_VIDEO_MODELS = ['kling3_0', 'seedance_2_0', 'happy_wan']
+  const resolution = ['480p', '720p', '1080p'].includes(rawResolution) ? rawResolution : '720p'
   const videoModel = VALID_VIDEO_MODELS.includes(rawVideoModel) ? rawVideoModel : 'kling3_0'
   if (!process.env.HIGGSFIELD_API_KEY) return res.status(500).json({ error: 'HIGGSFIELD_API_KEY 미설정' })
   if (!rawPrompt) return res.status(400).json({ error: 'prompt 필요' })
@@ -519,13 +523,13 @@ app.post('/api/higgsfield/video', async (req, res) => {
 
   // medias 배열 구성
   const medias = []
-  if (seedanceMediasPayload?.length > 0) {
-    // Seedance: role별 지정 medias
-    for (const { mediaId, role } of seedanceMediasPayload) {
+  if (mediasPayload?.length > 0) {
+    // Seedance·Happy Wan 레퍼런스 방식: role별 지정 medias
+    for (const { mediaId, role } of mediasPayload) {
       if (mediaId && role) medias.push({ value: mediaId, role })
     }
   } else {
-    // Kling: 첫프레임/끝프레임
+    // Kling·Happy Wan 첫 프레임 방식: 첫프레임/끝프레임
     if (firstFrameMediaId) medias.push({ value: firstFrameMediaId, role: 'start_image' })
     else if (firstFrameJobId) medias.push({ value: firstFrameJobId, role: 'start_image' })
     if (endFrameMediaId) medias.push({ value: endFrameMediaId, role: 'end_image' })
@@ -544,7 +548,9 @@ app.post('/api/higgsfield/video', async (req, res) => {
         ? { mode: videoMode, sound }
         : videoModel === 'seedance_2_0'
           ? { mode: 'fast', resolution: '720p', generate_audio: sound === 'on' }
-          : { sound }),
+          : videoModel === 'happy_wan'
+            ? { mode: 'generate', resolution, generate_audio: sound === 'on' }
+            : { sound }),
       aspect_ratio: videoAspect,
       seed: Math.floor(Math.random() * 2_147_483_647),
       ...(medias.length > 0 ? { medias } : {}),

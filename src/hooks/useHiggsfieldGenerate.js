@@ -6,6 +6,7 @@ import { apiFetch } from '../lib/config'
 import { loadImageByNodeId } from '../lib/imageDB'
 import { charImageKey } from '../lib/imageKeys'
 import { calcHiggsfieldCredits } from '../lib/higgsfieldCredits'
+import { videoModelId, wanFrameMode, DEFAULT_RESOLUTION } from '../lib/videoModels'
 import { pollJob } from '../lib/pollJob'
 import { appendResult, ownJobIdOf } from '../lib/nodeResult'
 
@@ -185,7 +186,7 @@ export function useHiggsfieldGenerate(characters, assets = [], epochRef) {
 
     let firstFrameMediaId = null
     let endFrameMediaId = null
-    let seedanceMediasPayload = null
+    let mediasPayload = null
 
     if (isVideo) {
       // 캐릭터 참조로 프레임 로드하는 헬퍼
@@ -197,11 +198,14 @@ export function useHiggsfieldGenerate(characters, assets = [], epochRef) {
 
       const loadAssetFrame = asset => importStored('제품', asset, `asset-${asset.id}`)
 
-      const videoModel = node?.data?.videoModel ?? 'kling3_0'
+      const videoModel = videoModelId(node?.data?.videoModel)
+      const isWanRef = videoModel === 'happy_wan' && wanFrameMode(node?.data) === 'ref'
 
-      if (videoModel === 'seedance_2_0') {
+      if (videoModel === 'seedance_2_0' || isWanRef) {
         // Seedance: Step02 이미지(start) → seedanceMediaRoles 순으로 medias 구성
-        const seedanceMediaRoles = node?.data?.seedanceMediaRoles ?? {}
+        // Happy Wan 레퍼런스 방식: 같은 순서로 전부 레퍼런스 (시작 프레임과 레퍼런스를 같이 못 씀)
+        const seedanceMediaRoles = (isWanRef ? node?.data?.wanRefRoles : node?.data?.seedanceMediaRoles) ?? {}
+        const roleFor = role => (isWanRef ? 'image_references' : role)
 
         // Step 02 higgsfieldImage 노드 (targetHandle: 'image' 엣지 소스)
         const step02Edge = mediaEdges.find(e => {
@@ -213,19 +217,19 @@ export function useHiggsfieldGenerate(characters, assets = [], epochRef) {
         const tasks = []
         // 1. Step 02 이미지 → start 역할로 첫 번째
         if (step02Src?.data?.resultUrl) {
-          tasks.push({ type: 'url', url: step02Src.data.resultUrl, role: 'start_image' })
+          tasks.push({ type: 'url', url: step02Src.data.resultUrl, role: roleFor('start_image') })
         }
         // 2. 사용자가 선택한 레퍼런스 이미지 → characters 배열 순서대로 (클릭 순서 무관)
         for (const char of characters) {
           const role = seedanceMediaRoles[char.id]
           if (!role) continue
-          tasks.push({ type: 'char', charId: char.id, role })
+          tasks.push({ type: 'char', charId: char.id, role: roleFor(role) })
         }
         // 3. 역할이 지정된 제품 이미지 → assets 배열 순서대로 (@imageN 번호가 화면과 같도록 캐릭터 다음)
         for (const asset of assets) {
           const role = seedanceMediaRoles[`asset-${asset.id}`]
           if (!role) continue
-          tasks.push({ type: 'asset', asset, role })
+          tasks.push({ type: 'asset', asset, role: roleFor(role) })
         }
 
         if (tasks.length > 0) {
@@ -238,7 +242,7 @@ export function useHiggsfieldGenerate(characters, assets = [], epochRef) {
                 return mediaId ? { mediaId, role: task.role } : null
               })
             )
-            seedanceMediasPayload = resolved.filter(Boolean)
+            mediasPayload = resolved.filter(Boolean)
           } catch (err) {
             console.error(`[미디어 임포트 실패] ${err.message} (${ts()})`)
             if (switched()) return
@@ -247,7 +251,7 @@ export function useHiggsfieldGenerate(characters, assets = [], epochRef) {
           }
         }
       } else {
-        // Kling: videoFrameCharIds[0] → 첫프레임, [1] → 끝프레임
+        // Kling·Happy Wan 첫 프레임 방식: videoFrameCharIds[0] → 첫프레임, [1] → 끝프레임
         const videoFrameCharIds = node?.data?.videoFrameCharIds ?? []
         // 목록에서 지워진 캐릭터는 화면에 보이지 않으므로 선택하지 않은 것으로 본다
         const existing = id => characters.some(c => c.id === id) ? id : null
@@ -299,7 +303,8 @@ export function useHiggsfieldGenerate(characters, assets = [], epochRef) {
             videoMode: node?.data?.videoMode ?? 'pro',
             sound: node?.data?.sound ?? 'off',
             videoAspect: node?.data?.videoAspect ?? '16:9',
-            ...(seedanceMediasPayload ? { seedanceMediasPayload } : {}),
+            resolution: node?.data?.resolution ?? DEFAULT_RESOLUTION,
+            ...(mediasPayload ? { mediasPayload } : {}),
             ...(firstFrameMediaId ? { firstFrameMediaId } : {}),
             ...(endFrameMediaId ? { endFrameMediaId } : {}),
           }

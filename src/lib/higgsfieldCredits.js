@@ -5,6 +5,9 @@ const SEEDANCE_CREDITS_NORMAL = [14, 18, 21, 25, 28, 32, 35, 39, 42, 46, 49, 53]
 const SEEDANCE_CREDITS_SALE   = [10, 13, 15, 18, 20, 23, 25, 28, 30, 33, 35, 38]
 const SEEDANCE_CREDITS = SEEDANCE_CREDITS_SALE
 
+// Happy Wan 1초당 크레딧 (2s~45s), 오디오 무관 — 2초 기준 480p 2 / 720p 4 / 1080p 8
+const HAPPY_WAN_PER_SEC = { '480p': 1, '720p': 2, '1080p': 4 }
+
 export function calcHiggsfieldCredits(data) {
   if (data.type === 'video') {
     const duration = Number(data.duration ?? 5)
@@ -13,6 +16,10 @@ export function calcHiggsfieldCredits(data) {
     if (videoModel === 'seedance_2_0') {
       const idx = Math.min(Math.max(duration - 4, 0), SEEDANCE_CREDITS.length - 1)
       return SEEDANCE_CREDITS[idx]
+    }
+
+    if (videoModel === 'happy_wan') {
+      return duration * (HAPPY_WAN_PER_SEC[data.resolution] ?? HAPPY_WAN_PER_SEC['720p'])
     }
 
     // Kling 3.0

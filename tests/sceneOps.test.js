@@ -67,6 +67,10 @@ describe('기본값 전체 적용', () => {
     expect(cv.data.promptType).toBe('claudeSeedance')
     expect(ci).toBe(nodes[4])
   })
+  it('Happy Wan 이면 Seedance 프롬프트를 씀', () => {
+    const out = applyDefaultsToNodes([{ id: 'c', type: 'claudeNode', data: { promptType: 'claudeVideo' } }], { image: {}, video: { videoModel: 'happy_wan' } })
+    expect(out[0].data.promptType).toBe('claudeSeedance')
+  })
   it('Kling 이면 claudeVideo 로 되돌림', () => {
     const out = applyDefaultsToNodes([{ id: 'c', type: 'claudeNode', data: { promptType: 'claudeSeedance' } }], { image: {}, video: { videoModel: 'kling3_0' } })
     expect(out[0].data.promptType).toBe('claudeVideo')

@@ -1,3 +1,5 @@
+import { promptTypeFor } from './videoModels'
+
 // ── Edge style helpers ─────────────────────────────────────────────
 export const approveLabel = {
   labelStyle: { fill: '#F4F4F4', fontWeight: 700, fontSize: 11 },
@@ -220,7 +222,7 @@ export function buildScene(sceneIdx, imgDef = {}, vidDef = {}) {
       data: { label: `비디오 연출 · 씬 ${sceneIdx}`, placeholder: '원하는 영상 연출을 설명해주세요...' } },
     { id: `claudeVideo-${u}`, type: 'claudeNode', position: { x: S03_X + X_CLAUDE, y: NODE_Y + y_off },
       data: { label: '비디오 프롬프트 생성', description: '비디오 앵커 + 연출 입력 → 비디오 생성 프롬프트',
-        promptType: vidDef.videoModel === 'seedance_2_0' ? 'claudeSeedance' : 'claudeVideo' } },
+        promptType: promptTypeFor(vidDef.videoModel) } },
     { id: `reviewVideoPrompt-${u}`, type: 'reviewGate', position: { x: S03_X + X_REVIEW, y: NODE_Y + y_off },
       data: { label: '비디오 프롬프트 리뷰', prompt: '(Claude가 생성한 비디오 프롬프트)', charLimit: 2500 } },
     { id: `higgsfieldVideo-${u}`, type: 'higgsfieldNode', position: { x: S03_X + X_HF, y: NODE_Y + y_off },
@@ -230,6 +232,7 @@ export function buildScene(sceneIdx, imgDef = {}, vidDef = {}) {
         videoAspect: vidDef.videoAspect ?? '9:16',
         sound: vidDef.sound ?? 'off',
         duration: vidDef.duration ?? 5,
+        ...(vidDef.resolution ? { resolution: vidDef.resolution } : {}),
       } },
   ]
 

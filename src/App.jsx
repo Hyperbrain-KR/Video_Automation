@@ -49,7 +49,7 @@ import ElementRegisterModal from './components/app/ElementRegisterModal'
 
 const DEFAULT_PROJ_DEFAULTS = {
   image: { model: 'nano_banana_pro', quality: '1k', aspectRatio: 'auto' },
-  video: { videoModel: 'kling3_0', videoMode: 'pro', videoAspect: '9:16', sound: 'off', duration: 5 },
+  video: { videoModel: 'kling3_0', videoMode: 'pro', videoAspect: '9:16', sound: 'off', duration: 5, resolution: '720p' },
 }
 
 const nodeTypes = {
