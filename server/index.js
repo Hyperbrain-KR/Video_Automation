@@ -400,9 +400,10 @@ async function callHiggsfieldMCP(toolName, args, timeoutMs = 180_000) {
 
 
 // ── Higgsfield: 모델 목록 조회 (디버그용) ─────────────────
+// 쿼리를 그대로 models_explore 인자로 넘긴다 (예: ?page_token=20 으로 다음 페이지)
 app.get('/api/higgsfield/models', async (req, res) => {
   try {
-    const result = await callHiggsfieldMCP('models_explore', { action: 'list' })
+    const result = await callHiggsfieldMCP('models_explore', { action: 'list', ...req.query })
     res.json({ raw: result.content?.map(c => c.text).join('\n') })
   } catch (e) {
     res.status(500).json({ error: e.message })
