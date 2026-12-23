@@ -71,7 +71,7 @@ export default function GenStatus({ id, data, isVideo, status, cfg, isLoading, e
         </div>
         {(data.creditsUsed ?? 0) > 0 && (
           <span style={{
-            fontSize: 9, color: 'var(--t1)',
+            fontSize: 10, color: 'var(--t1)',
             background: 'rgba(200,241,53,0.08)', border: '1px solid rgba(200,241,53,0.3)',
             borderRadius: 4, padding: '2px 6px',
           }}>💎 {data.creditsUsed}cr</span>
@@ -130,7 +130,7 @@ export default function GenStatus({ id, data, isVideo, status, cfg, isLoading, e
           <button
             onClick={() => updateNodeData(id, { status: resultUrl ? 'done' : 'idle', error: undefined })}
             style={{
-              flexShrink: 0, fontSize: 9, fontWeight: 700,
+              flexShrink: 0, fontSize: 10, fontWeight: 700,
               color: 'rgba(227,64,84,0.7)', background: 'rgba(227,64,84,0.08)',
               border: '1px solid rgba(227,64,84,0.25)', borderRadius: 4,
               padding: '2px 7px', cursor: 'pointer', fontFamily: 'inherit',
@@ -181,7 +181,7 @@ export default function GenStatus({ id, data, isVideo, status, cfg, isLoading, e
                   color: 'var(--accent-text)', fontFamily: 'inherit', cursor: 'pointer',
                 }}
               >✦ 프롬프트 안전하게 수정</button>
-              <div style={{ fontSize: 9, color: 'var(--t2)', marginBottom: 6 }}>수정 후에도 막히면 참조 이미지를 바꿔보세요.</div>
+              <div style={{ fontSize: 10, color: 'var(--t2)', marginBottom: 6 }}>수정 후에도 막히면 참조 이미지를 바꿔보세요.</div>
             </>
           )}
           {!blockCode && ownJobIdOf(data) && (

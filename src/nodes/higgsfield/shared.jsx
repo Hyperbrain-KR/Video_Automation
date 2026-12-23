@@ -47,9 +47,9 @@ export function RowDeleteButton({ onClick }) {
   return (
     <button className="nopan nodrag"
       onClick={e => { e.preventDefault(); onClick() }}
-      style={{ flexShrink: 0, width: 16, height: 16, padding: 0,
+      style={{ flexShrink: 0, width: 18, height: 18, padding: 0,
         background: 'rgba(227,64,84,0.1)', border: '1px solid rgba(227,64,84,0.3)',
-        borderRadius: 3, fontSize: 9, color: '#E34054',
+        borderRadius: 3, fontSize: 10, color: '#E34054',
         cursor: 'pointer', lineHeight: 1, fontFamily: 'inherit' }}
     >✕</button>
   )
@@ -63,7 +63,7 @@ export function CharDeleteConfirm({ onCancel, onConfirm, children }) {
       background: 'rgba(227,64,84,0.07)',
       border: '1px solid rgba(227,64,84,0.22)',
     }}>
-      <div style={{ fontSize: 9, color: '#E34054', marginBottom: 5, lineHeight: 1.4 }}>
+      <div style={{ fontSize: 10, color: '#E34054', marginBottom: 5, lineHeight: 1.4 }}>
         {children}
       </div>
       <div style={{ display: 'flex', gap: 4 }}>
@@ -89,7 +89,7 @@ export function NodeHeader({ label, description }) {
     <>
       <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 6 }}>
         <span style={{
-          fontSize: 9, fontWeight: 800, letterSpacing: '0.1em',
+          fontSize: 10, fontWeight: 800, letterSpacing: '0.1em',
           color: '#1A1A0A', background: C.lime,
           borderRadius: 4, padding: '2px 6px', textTransform: 'uppercase',
         }}>Higgsfield</span>
@@ -107,7 +107,7 @@ export function InputBadge({ handle, icon, label, color, connected, onFlash }) {
     <span
       onClick={() => isActive && onFlash(handle)}
       style={{
-        fontSize: 9, fontWeight: 700,
+        fontSize: 10, fontWeight: 700,
         borderRadius: 3, padding: '2px 6px',
         transition: 'all 0.2s',
         cursor: isActive ? 'pointer' : 'default',
