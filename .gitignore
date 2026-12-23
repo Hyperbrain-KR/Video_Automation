@@ -30,3 +30,6 @@ server/usage.json
 # desktop app
 desktop/node_modules
 desktop/release
+
+# Archify 다이어그램
+.archify/

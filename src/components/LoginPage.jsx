@@ -21,7 +21,7 @@ export default function LoginPage() {
         <div style={{ fontSize: 28, fontWeight: 800, color: '#F4F4F4', letterSpacing: '-0.02em' }}>
           Canvas
         </div>
-        <div style={{ fontSize: 13, color: 'rgba(244,244,244,0.4)', marginTop: 6 }}>
+        <div style={{ fontSize: 13, color: 'rgba(244,244,244,0.6)', marginTop: 6 }}>
           AI 콘텐츠 생성 파이프라인
         </div>
       </div>

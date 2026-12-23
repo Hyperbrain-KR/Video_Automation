@@ -106,7 +106,7 @@ export const STYLES = `
     width: 94px;
     height: 54px;
     position: relative;
-    transition: width 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .scene-card-wrap:hover { width: 110px; }
 
@@ -121,7 +121,7 @@ export const STYLES = `
     overflow: hidden;
     z-index: 1;
     transition:
-      height       0.24s cubic-bezier(0.34, 1.56, 0.64, 1),
+      height       0.24s cubic-bezier(0.22, 1, 0.36, 1),
       box-shadow   0.22s ease,
       border-color 0.15s ease;
   }
@@ -211,7 +211,7 @@ export const STYLES = `
     letter-spacing: 0.03em; color: #29D9D9;
     display: flex; align-items: center; gap: 5px;
     transition:
-      height       0.24s cubic-bezier(0.34, 1.56, 0.64, 1),
+      height       0.24s cubic-bezier(0.22, 1, 0.36, 1),
       box-shadow   0.18s ease,
       background   0.15s ease,
       border-color 0.15s ease;

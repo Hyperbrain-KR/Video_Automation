@@ -79,7 +79,7 @@ html.theme-transitioning *::after {
   --t1: #1E2456;
   --t2: rgba(30,36,86,0.78);
   --t3: rgba(30,36,86,0.50);
-  --t4: rgba(30,36,86,0.52);
+  --t4: rgba(30,36,86,0.44);
   --t5: rgba(30,36,86,0.38);
   /* Node surfaces */
   /* Done/secondary button */
