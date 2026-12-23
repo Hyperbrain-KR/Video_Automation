@@ -374,7 +374,7 @@ export default function ElementsPicker({ value, onChange }) {
   return (
     <div style={{ position: 'relative' }} ref={elemPickerRef}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <span style={{ fontSize: 9, color: 'var(--t4)', width: 36, flexShrink: 0 }}>Elements</span>
+        <span style={{ fontSize: 10, color: 'var(--t3)', width: 36, flexShrink: 0 }}>Elements</span>
         <div style={{ flex: 1, display: 'flex', flexWrap: 'wrap', gap: 4, alignItems: 'center' }}>
           {selectedElemNames.map(name => (
             <span key={name} style={{
