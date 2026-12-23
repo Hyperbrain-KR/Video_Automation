@@ -120,17 +120,17 @@ export default function SceneCard({ scene, onClick, onDelete }) {
         {/* 삭제 확인 오버레이 */}
         {confirm && (
           <div className="scene-confirm-overlay" onClick={e => e.stopPropagation()}>
-            <span style={{ fontSize: 9, fontWeight: 700, color: 'var(--t3)', letterSpacing: '0.04em' }}>씬 삭제?</span>
+            <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--t3)', letterSpacing: '0.04em' }}>씬 삭제?</span>
             <div style={{ display: 'flex', gap: 4 }}>
               <button
                 onClick={e => { e.stopPropagation(); setConfirm(false) }}
-                style={{ fontSize: 9, fontWeight: 700, padding: '3px 7px', borderRadius: 4,
+                style={{ fontSize: 10, fontWeight: 700, padding: '3px 7px', borderRadius: 4,
                   border: '1px solid var(--sep2)', background: 'var(--node-section)',
                   color: 'var(--t3)', cursor: 'pointer', fontFamily: 'inherit' }}
               >취소</button>
               <button
                 onClick={e => { e.stopPropagation(); onDelete(scene.uid) }}
-                style={{ fontSize: 9, fontWeight: 700, padding: '3px 7px', borderRadius: 4,
+                style={{ fontSize: 10, fontWeight: 700, padding: '3px 7px', borderRadius: 4,
                   border: '1px solid rgba(227,64,84,0.4)', background: 'rgba(227,64,84,0.15)',
                   color: '#E34054', cursor: 'pointer', fontFamily: 'inherit' }}
               >삭제</button>
