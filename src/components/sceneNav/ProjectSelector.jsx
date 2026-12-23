@@ -168,13 +168,13 @@ export default function ProjectSelector({ projects, activeProject, saveState, sa
         <div className="proj-row-wrap">
           <button className={`proj-item${isActive ? ' active' : ''}`} style={{ flex: 1 }}
             onClick={() => { if (!isActive && !isSwitching) onSwitch(p.id); setOpen(false) }}>
-            <span style={{ width: 12, fontSize: 9, color: '#29D9D9', flexShrink: 0 }}>{isActive ? '✓' : ''}</span>
+            <span style={{ width: 12, fontSize: 10, color: '#29D9D9', flexShrink: 0 }}>{isActive ? '✓' : ''}</span>
             <span style={{ fontSize: 12, fontWeight: isActive ? 700 : 500, color: 'var(--t1)', flex: 1,
               overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</span>
             {projCredits > 0 && (
-              <span style={{ fontSize: 9, color: '#29D9D9', fontWeight: 700, flexShrink: 0, marginLeft: 5 }}>💎{projCredits}</span>
+              <span style={{ fontSize: 10, color: '#29D9D9', fontWeight: 700, flexShrink: 0, marginLeft: 5 }}>💎{projCredits}</span>
             )}
-            <span style={{ fontSize: 9, color: 'var(--t3)', flexShrink: 0, marginLeft: 4 }}>{fmtDate(p.updatedAt)}</span>
+            <span style={{ fontSize: 10, color: 'var(--t3)', flexShrink: 0, marginLeft: 4 }}>{fmtDate(p.updatedAt)}</span>
           </button>
           <div className="proj-row-actions">
             <button title="폴더로 이동" onClick={e => { e.stopPropagation(); setMovingId(isMoving ? null : p.id) }}
@@ -198,7 +198,7 @@ export default function ProjectSelector({ projects, activeProject, saveState, sa
         {/* 폴더 이동 피커 */}
         {isMoving && (
           <div className="proj-move-picker">
-            <div style={{ padding: '3px 10px 4px', fontSize: 9, fontWeight: 700, color: 'var(--t3)', letterSpacing: '0.06em' }}>MOVE TO</div>
+            <div style={{ padding: '3px 10px 4px', fontSize: 10, fontWeight: 700, color: 'var(--t3)', letterSpacing: '0.06em' }}>MOVE TO</div>
             {renderProjectFolderPicker(null, p.id, 0)}
             {folders.length === 0 && (
               <div style={{ padding: '4px 10px', fontSize: 11, color: 'var(--t3)' }}>폴더 없음</div>
@@ -224,7 +224,7 @@ export default function ProjectSelector({ projects, activeProject, saveState, sa
           onClick={() => assignFolder(projId, f.id)}>
           <span>📂</span>
           <span style={{ flex: 1 }}>{f.name}</span>
-          {assignments[projId] === f.id && <span style={{ color: '#29D9D9', fontSize: 9 }}>✓</span>}
+          {assignments[projId] === f.id && <span style={{ color: '#29D9D9', fontSize: 10 }}>✓</span>}
         </button>,
         ...renderProjectFolderPicker(f.id, projId, depth + 1),
       ])
@@ -301,9 +301,9 @@ export default function ProjectSelector({ projects, activeProject, saveState, sa
             <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--t1)', flex: 1,
               overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.name}</span>
             {treeCredits > 0 && (
-              <span style={{ fontSize: 9, color: '#29D9D9', fontWeight: 700, marginRight: 5 }}>💎{treeCredits}</span>
+              <span style={{ fontSize: 10, color: '#29D9D9', fontWeight: 700, marginRight: 5 }}>💎{treeCredits}</span>
             )}
-            <span style={{ fontSize: 9, color: 'var(--t3)', marginRight: 4 }}>{treeProjects.length}</span>
+            <span style={{ fontSize: 10, color: 'var(--t3)', marginRight: 4 }}>{treeProjects.length}</span>
             <span style={{ fontSize: 10, color: 'var(--t3)', transition: 'transform 0.15s',
               transform: collapsed ? 'rotate(-90deg)' : 'none' }}>▾</span>
           </button>
@@ -326,7 +326,7 @@ export default function ProjectSelector({ projects, activeProject, saveState, sa
 
         {isMovingThis && (
           <div className="proj-move-picker">
-            <div style={{ padding: '3px 10px 4px', fontSize: 9, fontWeight: 700, color: 'var(--t3)', letterSpacing: '0.06em' }}>이동할 위치</div>
+            <div style={{ padding: '3px 10px 4px', fontSize: 10, fontWeight: 700, color: 'var(--t3)', letterSpacing: '0.06em' }}>이동할 위치</div>
             <button className="proj-move-opt" onClick={() => moveFolderToParent(f.id, null)}>
               <span>🗂</span><span style={{ flex: 1 }}>루트로 이동</span>
             </button>
@@ -379,7 +379,7 @@ export default function ProjectSelector({ projects, activeProject, saveState, sa
                 : (activeProject?.name ?? '새 프로젝트')}
             </span>
             {isSwitching
-              ? <span style={{ fontSize: 9, color: '#29D9D9', flexShrink: 0, animation: 'spin 1s linear infinite' }}>⟳</span>
+              ? <span style={{ fontSize: 10, color: '#29D9D9', flexShrink: 0, animation: 'spin 1s linear infinite' }}>⟳</span>
               : <span style={{ fontSize: 10, color: 'var(--t3)', flexShrink: 0 }}>▾</span>
             }
           </button>
@@ -387,14 +387,14 @@ export default function ProjectSelector({ projects, activeProject, saveState, sa
 
         {/* 저장 상태 + 크레딧 */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, paddingLeft: 7, marginTop: 1 }}>
-          <span style={{ fontSize: 9, color: isSwitching ? '#29D9D9' : 'var(--t5)' }}>
+          <span style={{ fontSize: 10, color: isSwitching ? '#29D9D9' : 'var(--t3)' }}>
             {isSwitching && '전환 중...'}
             {!isSwitching && saveState === 'pending' && '저장 중…'}
             {!isSwitching && saveState === 'conflict' && '저장 멈춤 — 다른 창과 겹침'}
             {!isSwitching && saveState === 'saved' && savedAt && `저장됨 ${fmtTime(savedAt)}`}
           </span>
           {totalCredits > 0 && (
-            <span style={{ fontSize: 9, color: 'var(--t2)', fontWeight: 700 }}>💎 {totalCredits}cr</span>
+            <span style={{ fontSize: 10, color: 'var(--t2)', fontWeight: 700 }}>💎 {totalCredits}cr</span>
           )}
         </div>
       </div>
