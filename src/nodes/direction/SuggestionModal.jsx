@@ -120,7 +120,7 @@ Output ONLY the Korean direction — no labels, no explanations.`
             display: 'flex', alignItems: 'center', gap: 6 }}>
             의도
             <span style={{
-              fontSize: 9, fontWeight: 600, color: 'var(--t3)',
+              fontSize: 10, fontWeight: 600, color: 'var(--t3)',
               background: 'var(--node-section)', border: '1px solid var(--sep)',
               borderRadius: 3, padding: '1px 5px',
             }}>선택</span>
@@ -151,7 +151,7 @@ Output ONLY the Korean direction — no labels, no explanations.`
           </div>
         )}
 
-        <div style={{ fontSize: 9, color: 'var(--t4)', textAlign: 'right', marginBottom: 12 }}>
+        <div style={{ fontSize: 10, color: 'var(--t4)', textAlign: 'right', marginBottom: 12 }}>
           ⌘↵ 로 제안 받기
         </div>
 

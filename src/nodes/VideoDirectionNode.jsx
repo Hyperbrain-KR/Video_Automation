@@ -26,8 +26,8 @@ function DialogueInput({ label, value, onChange, placeholder }) {
   return (
     <div style={{ marginTop: 8 }}>
       <div style={{
-        fontSize: 9, fontWeight: 700, letterSpacing: '0.07em',
-        textTransform: 'uppercase', color: value ? 'var(--t2)' : 'var(--t4)', marginBottom: 4,
+        fontSize: 10, fontWeight: 700, letterSpacing: '0.07em',
+        textTransform: 'uppercase', color: value ? 'var(--t2)' : 'var(--t3)', marginBottom: 4,
         transition: 'color 0.15s',
       }}>
         {label}
@@ -153,7 +153,7 @@ export default function VideoDirectionNode({ id, data, selected }) {
 
       {/* 구분선 + 대사 섹션 */}
       <div style={{ margin: '10px 0 6px', borderTop: '1px solid var(--sep)', paddingTop: 8 }}>
-        <div style={{ fontSize: 9, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: 'var(--t3)' }}>
+        <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: 'var(--t3)' }}>
           대사
         </div>
       </div>

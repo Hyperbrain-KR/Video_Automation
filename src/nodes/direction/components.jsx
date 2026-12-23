@@ -10,7 +10,7 @@ export function SuggestButton({ onClick }) {
       onClick={onClick}
       className="nopan nodrag"
       style={{
-        fontSize: 9, fontWeight: 700, letterSpacing: '0.04em',
+        fontSize: 10, fontWeight: 700, letterSpacing: '0.04em',
         color: C.cyan, background: 'rgba(41,217,217,0.08)',
         border: '1px solid rgba(41,217,217,0.3)',
         borderRadius: 5, padding: '2px 7px',
@@ -112,7 +112,7 @@ export function MentionEditorBox({ value, placeholder, mention, onKeyDown }) {
                     <span style={{ flex: 1, fontSize: 11, fontWeight: 600, color: 'var(--drop-accent)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {el.name}
                     </span>
-                    <span style={{ fontSize: 9, color: 'var(--t3)' }}>
+                    <span style={{ fontSize: 10, color: 'var(--t3)' }}>
                       {el.isFrame ? el.label : el.category}
                     </span>
                   </div>
@@ -146,7 +146,7 @@ export function DirectionImageAttach({ image, compact = false }) {
             style={{
               position: 'absolute', top: 4, right: 4, width: 18, height: 18,
               background: 'rgba(0,0,0,0.65)', border: '1px solid rgba(255,255,255,0.2)',
-              borderRadius: '50%', cursor: 'pointer', color: '#fff', fontSize: 9, lineHeight: '18px',
+              borderRadius: '50%', cursor: 'pointer', color: '#fff', fontSize: 10, lineHeight: '18px',
               display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0,
             }}
           >✕</button>

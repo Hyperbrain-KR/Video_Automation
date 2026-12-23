@@ -394,8 +394,8 @@ export default function ReviewGateNode({ id, data, selected }) {
                 className="nopan nodrag"
                 onClick={handleCopy}
                 style={{
-                  fontSize: 9, fontWeight: 700,
-                  color: copied ? '#22c55e' : 'var(--t4)',
+                  fontSize: 10, fontWeight: 700,
+                  color: copied ? '#22c55e' : 'var(--t3)',
                   background: copied ? 'rgba(34,197,94,0.1)' : 'var(--node-section)',
                   border: `1px solid ${copied ? 'rgba(34,197,94,0.3)' : 'var(--sep)'}`,
                   borderRadius: 3, padding: '2px 7px',
@@ -425,7 +425,7 @@ export default function ReviewGateNode({ id, data, selected }) {
               userSelect: 'none',
             }}>
               <span style={{
-                position: 'absolute', top: 5, right: 7, fontSize: 9,
+                position: 'absolute', top: 5, right: 7, fontSize: 10,
                 color: 'var(--t3)', background: 'var(--node-section)',
                 border: '1px solid var(--sep)', borderRadius: 3, padding: '1px 5px',
               }}>원본</span>
@@ -512,7 +512,7 @@ export default function ReviewGateNode({ id, data, selected }) {
             </div>
             </div>{/* drop zone end */}
 
-            <div style={{ fontSize: 9, color: 'var(--t4)', marginBottom: 8, marginTop: 4, textAlign: 'right' }}>
+            <div style={{ fontSize: 10, color: 'var(--t4)', marginBottom: 8, marginTop: 4, textAlign: 'right' }}>
               ⌘↵ 로 재생성
             </div>
 
@@ -547,8 +547,8 @@ export default function ReviewGateNode({ id, data, selected }) {
           onClick={handleCopy}
           title="영어 원본 복사"
           style={{
-            fontSize: 9, fontWeight: 700,
-            color: copied ? '#22c55e' : 'var(--t4)',
+            fontSize: 10, fontWeight: 700,
+            color: copied ? '#22c55e' : 'var(--t3)',
             background: copied ? 'rgba(34,197,94,0.1)' : 'var(--node-section)',
             border: `1px solid ${copied ? 'rgba(34,197,94,0.3)' : 'var(--sep)'}`,
             borderRadius: 4, padding: '3px 8px',
@@ -576,8 +576,8 @@ export default function ReviewGateNode({ id, data, selected }) {
         }
         <span style={{
           position: 'absolute', bottom: 6, right: 8,
-          fontSize: 9, fontWeight: 700, letterSpacing: '0.06em',
-          color: showKo ? C.cyan : 'var(--t4)',
+          fontSize: 10, fontWeight: 700, letterSpacing: '0.06em',
+          color: showKo ? C.cyan : 'var(--t3)',
           background: showKo ? 'rgba(41,217,217,0.1)' : 'var(--node-section)',
           border: `1px solid ${showKo ? 'rgba(41,217,217,0.3)' : 'var(--sep)'}`,
           borderRadius: 3, padding: '1px 5px',
