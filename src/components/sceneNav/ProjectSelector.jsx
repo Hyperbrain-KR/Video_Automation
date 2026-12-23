@@ -304,7 +304,7 @@ export default function ProjectSelector({ projects, activeProject, saveState, sa
               <span style={{ fontSize: 9, color: '#29D9D9', fontWeight: 700, marginRight: 5 }}>💎{treeCredits}</span>
             )}
             <span style={{ fontSize: 9, color: 'var(--t5)', marginRight: 4 }}>{treeProjects.length}</span>
-            <span style={{ fontSize: 8, color: 'var(--t4)', transition: 'transform 0.15s',
+            <span style={{ fontSize: 10, color: 'var(--t3)', transition: 'transform 0.15s',
               transform: collapsed ? 'rotate(-90deg)' : 'none' }}>▾</span>
           </button>
           <div className="proj-row-actions">
@@ -380,7 +380,7 @@ export default function ProjectSelector({ projects, activeProject, saveState, sa
             </span>
             {isSwitching
               ? <span style={{ fontSize: 9, color: '#29D9D9', flexShrink: 0, animation: 'spin 1s linear infinite' }}>⟳</span>
-              : <span style={{ fontSize: 8, color: 'var(--t4)', flexShrink: 0 }}>▾</span>
+              : <span style={{ fontSize: 10, color: 'var(--t3)', flexShrink: 0 }}>▾</span>
             }
           </button>
         )}

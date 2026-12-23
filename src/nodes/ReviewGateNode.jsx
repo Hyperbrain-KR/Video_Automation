@@ -481,10 +481,10 @@ export default function ReviewGateNode({ id, data, selected }) {
                     className="nopan nodrag"
                     onClick={() => setFeedbackImages(prev => prev.filter((_, j) => j !== i))}
                     style={{
-                      position: 'absolute', top: -5, right: -5,
-                      width: 14, height: 14, borderRadius: '50%',
+                      position: 'absolute', top: -6, right: -6,
+                      width: 18, height: 18, borderRadius: '50%',
                       background: '#E34054', border: 'none', cursor: 'pointer',
-                      fontSize: 8, color: '#fff', display: 'flex',
+                      fontSize: 10, color: '#fff', display: 'flex',
                       alignItems: 'center', justifyContent: 'center', padding: 0,
                     }}
                   >✕</button>

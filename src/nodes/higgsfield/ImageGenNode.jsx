@@ -71,19 +71,19 @@ function AssetThumb({ asset, checked, onToggle, onDelete }) {
       }
       {checked && (
         <div style={{
-          position: 'absolute', top: 2, right: 2, width: 14, height: 14,
+          position: 'absolute', top: 2, right: 2, width: 16, height: 16,
           background: '#29D9D9', borderRadius: '50%', display: 'flex',
           alignItems: 'center', justifyContent: 'center',
-          fontSize: 8, color: '#000', fontWeight: 700, lineHeight: 1,
+          fontSize: 10, color: '#000', fontWeight: 700, lineHeight: 1,
         }}>✓</div>
       )}
       {hovered && (
         <button className="nopan nodrag"
           onClick={e => { e.stopPropagation(); onDelete() }}
           style={{
-            position: 'absolute', top: 2, left: 2, width: 14, height: 14, padding: 0,
+            position: 'absolute', top: 2, left: 2, width: 18, height: 18, padding: 0,
             background: 'rgba(227,64,84,0.85)', border: 'none', borderRadius: '50%',
-            fontSize: 8, color: '#fff', cursor: 'pointer',
+            fontSize: 10, color: '#fff', cursor: 'pointer',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}
         >✕</button>

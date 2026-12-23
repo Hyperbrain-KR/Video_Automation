@@ -40,7 +40,7 @@ function ElemImgCell({ item, selected, onSelect }) {
       )}
       <div style={{
         position: 'absolute', top: 4, left: 4,
-        fontSize: 8, fontWeight: 800, letterSpacing: '0.04em',
+        fontSize: 10, fontWeight: 800, letterSpacing: '0.04em',
         padding: '2px 6px', borderRadius: 10,
         background: item.tag === '캐릭터' ? 'rgba(200,241,53,0.85)' : 'rgba(100,160,255,0.85)',
         color: '#000',

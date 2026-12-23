@@ -24,12 +24,12 @@ function AssetPanelThumb({ asset, onDelete }) {
         <>
           <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.35)' }} />
           <div style={{ position: 'absolute', bottom: 2, left: 2, right: 2,
-            fontSize: 8, color: '#fff', textAlign: 'center',
+            fontSize: 10, color: '#fff', textAlign: 'center',
             overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{asset.name}</div>
           <button onClick={onDelete}
-            style={{ position: 'absolute', top: 2, right: 2, width: 14, height: 14, padding: 0,
+            style={{ position: 'absolute', top: 2, right: 2, width: 18, height: 18, padding: 0,
               background: 'rgba(227,64,84,0.85)', border: 'none', borderRadius: '50%',
-              fontSize: 8, color: '#fff', cursor: 'pointer',
+              fontSize: 10, color: '#fff', cursor: 'pointer',
               display: 'flex', alignItems: 'center', justifyContent: 'center' }}
           >✕</button>
         </>

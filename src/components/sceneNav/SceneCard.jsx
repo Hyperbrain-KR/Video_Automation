@@ -100,11 +100,11 @@ export default function SceneCard({ scene, onClick, onDelete }) {
         {vidApproved && (
           <div style={{
             position: 'absolute', top: 4, right: 4, zIndex: 10,
-            width: 14, height: 14, borderRadius: '50%',
+            width: 16, height: 16, borderRadius: '50%',
             background: '#22c55e',
             boxShadow: '0 0 6px rgba(34,197,94,0.7)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: 8, fontWeight: 900, color: '#fff', lineHeight: 1,
+            fontSize: 10, fontWeight: 900, color: '#fff', lineHeight: 1,
           }}>✓</div>
         )}
 

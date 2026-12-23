@@ -29,20 +29,20 @@ function ProjectImgCell({ item, selected, onSelect }) {
       }
       <div style={{
         position: 'absolute', top: 4, left: 4, padding: '1px 5px', borderRadius: 3,
-        fontSize: 8, fontWeight: 700,
+        fontSize: 10, fontWeight: 700,
         background: item.tag === '캐릭터' ? 'rgba(200,241,53,0.85)' : 'rgba(100,160,255,0.85)',
         color: '#111',
       }}>{item.tag}</div>
       <div style={{
         position: 'absolute', bottom: 0, left: 0, right: 0,
         background: 'linear-gradient(transparent,rgba(0,0,0,0.75))',
-        padding: '10px 4px 3px', fontSize: 8, color: 'rgba(255,255,255,0.8)',
+        padding: '10px 4px 3px', fontSize: 10, color: 'rgba(255,255,255,0.8)',
         whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
       }}>{item.label}</div>
       {selected && (
         <div style={{
-          position: 'absolute', top: 4, right: 4, width: 15, height: 15, borderRadius: '50%',
-          background: '#C8F135', color: '#1a1a00', fontSize: 8, fontWeight: 900,
+          position: 'absolute', top: 4, right: 4, width: 16, height: 16, borderRadius: '50%',
+          background: '#C8F135', color: '#1a1a00', fontSize: 10, fontWeight: 900,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
         }}>✓</div>
       )}

@@ -35,7 +35,7 @@ function DialogueInput({ label, value, onChange, placeholder }) {
           <span style={{ marginLeft: 5, fontSize: 7, color: '#4ade80', lineHeight: 1 }}>●</span>
         ) : (
           <span style={{
-            marginLeft: 5, fontSize: 8, fontWeight: 600, color: 'var(--t5)',
+            marginLeft: 5, fontSize: 10, fontWeight: 600, color: 'var(--t3)',
             background: 'var(--node-section)', border: '1px solid var(--sep)',
             borderRadius: 3, padding: '1px 4px',
           }}>선택</span>
