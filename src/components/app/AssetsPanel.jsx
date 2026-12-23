@@ -69,9 +69,9 @@ export default function AssetsPanel({ assets, onAdd, onDelete }) {
         </label>
       </div>
       {assets.length === 0 ? (
-        <div style={{ fontSize: 11, color: 'var(--t5)', textAlign: 'center', padding: '12px 0' }}>
+        <div style={{ fontSize: 11, color: 'var(--t3)', textAlign: 'center', padding: '12px 0' }}>
           + 버튼으로 제품 이미지 추가<br/>
-          <span style={{ fontSize: 10, opacity: 0.6 }}>모든 프로젝트에서 공유됩니다</span>
+          <span style={{ fontSize: 10, opacity: 0.8 }}>모든 프로젝트에서 공유됩니다</span>
         </div>
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 6 }}>

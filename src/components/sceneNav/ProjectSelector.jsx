@@ -174,7 +174,7 @@ export default function ProjectSelector({ projects, activeProject, saveState, sa
             {projCredits > 0 && (
               <span style={{ fontSize: 9, color: '#29D9D9', fontWeight: 700, flexShrink: 0, marginLeft: 5 }}>💎{projCredits}</span>
             )}
-            <span style={{ fontSize: 9, color: 'var(--t5)', flexShrink: 0, marginLeft: 4 }}>{fmtDate(p.updatedAt)}</span>
+            <span style={{ fontSize: 9, color: 'var(--t3)', flexShrink: 0, marginLeft: 4 }}>{fmtDate(p.updatedAt)}</span>
           </button>
           <div className="proj-row-actions">
             <button title="폴더로 이동" onClick={e => { e.stopPropagation(); setMovingId(isMoving ? null : p.id) }}
@@ -198,10 +198,10 @@ export default function ProjectSelector({ projects, activeProject, saveState, sa
         {/* 폴더 이동 피커 */}
         {isMoving && (
           <div className="proj-move-picker">
-            <div style={{ padding: '3px 10px 4px', fontSize: 9, fontWeight: 700, color: 'var(--t5)', letterSpacing: '0.06em' }}>MOVE TO</div>
+            <div style={{ padding: '3px 10px 4px', fontSize: 9, fontWeight: 700, color: 'var(--t3)', letterSpacing: '0.06em' }}>MOVE TO</div>
             {renderProjectFolderPicker(null, p.id, 0)}
             {folders.length === 0 && (
-              <div style={{ padding: '4px 10px', fontSize: 11, color: 'var(--t5)' }}>폴더 없음</div>
+              <div style={{ padding: '4px 10px', fontSize: 11, color: 'var(--t3)' }}>폴더 없음</div>
             )}
             {assignments[p.id] && (
               <button className="proj-move-opt" onClick={() => assignFolder(p.id, null)}>
@@ -303,7 +303,7 @@ export default function ProjectSelector({ projects, activeProject, saveState, sa
             {treeCredits > 0 && (
               <span style={{ fontSize: 9, color: '#29D9D9', fontWeight: 700, marginRight: 5 }}>💎{treeCredits}</span>
             )}
-            <span style={{ fontSize: 9, color: 'var(--t5)', marginRight: 4 }}>{treeProjects.length}</span>
+            <span style={{ fontSize: 9, color: 'var(--t3)', marginRight: 4 }}>{treeProjects.length}</span>
             <span style={{ fontSize: 10, color: 'var(--t3)', transition: 'transform 0.15s',
               transform: collapsed ? 'rotate(-90deg)' : 'none' }}>▾</span>
           </button>
@@ -326,13 +326,13 @@ export default function ProjectSelector({ projects, activeProject, saveState, sa
 
         {isMovingThis && (
           <div className="proj-move-picker">
-            <div style={{ padding: '3px 10px 4px', fontSize: 9, fontWeight: 700, color: 'var(--t5)', letterSpacing: '0.06em' }}>이동할 위치</div>
+            <div style={{ padding: '3px 10px 4px', fontSize: 9, fontWeight: 700, color: 'var(--t3)', letterSpacing: '0.06em' }}>이동할 위치</div>
             <button className="proj-move-opt" onClick={() => moveFolderToParent(f.id, null)}>
               <span>🗂</span><span style={{ flex: 1 }}>루트로 이동</span>
             </button>
             {validTargets}
             {validTargets.length === 0 && (
-              <div style={{ padding: '4px 10px', fontSize: 11, color: 'var(--t5)' }}>이동 가능한 폴더 없음</div>
+              <div style={{ padding: '4px 10px', fontSize: 11, color: 'var(--t3)' }}>이동 가능한 폴더 없음</div>
             )}
           </div>
         )}
@@ -342,7 +342,7 @@ export default function ProjectSelector({ projects, activeProject, saveState, sa
             {f.children.map(child => renderFolderTree(child, depth + 1))}
             {fProjects.map(renderProject)}
             {fProjects.length === 0 && f.children.length === 0 && (
-              <div style={{ padding: '4px 12px', fontSize: 10, color: 'var(--t5)' }}>비어있음</div>
+              <div style={{ padding: '4px 12px', fontSize: 10, color: 'var(--t3)' }}>비어있음</div>
             )}
           </div>
         )}
@@ -413,7 +413,7 @@ export default function ProjectSelector({ projects, activeProject, saveState, sa
 
           {/* ── 날짜 그룹 섹션 ── */}
           {projects.length === 0 && (
-            <div style={{ padding: '9px 14px', fontSize: 11, color: 'var(--t5)' }}>저장된 프로젝트 없음</div>
+            <div style={{ padding: '9px 14px', fontSize: 11, color: 'var(--t3)' }}>저장된 프로젝트 없음</div>
           )}
           {dateGroups.map(({ label, projects: gProjects }) => (
             <div key={label}>

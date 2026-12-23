@@ -60,7 +60,7 @@ export default function ResultPreview({
               color: resultIndex === 0 ? 'var(--t5)' : 'var(--t2)',
             }}
           >‹</button>
-          <span style={{ fontSize: 10, color: 'var(--t4)', fontWeight: 600, minWidth: 30, textAlign: 'center' }}>
+          <span style={{ fontSize: 10, color: 'var(--t3)', fontWeight: 600, minWidth: 30, textAlign: 'center' }}>
             {resultIndex + 1} / {resultHistory.length}
           </span>
           <button

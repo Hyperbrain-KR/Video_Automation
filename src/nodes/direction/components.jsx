@@ -68,7 +68,7 @@ export function MentionEditorBox({ value, placeholder, mention, onKeyDown }) {
         <div style={{
           position: 'absolute', top: 0, left: 0, pointerEvents: 'none',
           padding: '8px 10px', fontSize: 12, lineHeight: 1.6,
-          color: 'var(--t5)', userSelect: 'none',
+          color: 'var(--t4)', userSelect: 'none',
         }}>
           {placeholder}
         </div>
@@ -112,7 +112,7 @@ export function MentionEditorBox({ value, placeholder, mention, onKeyDown }) {
                     <span style={{ flex: 1, fontSize: 11, fontWeight: 600, color: 'var(--drop-accent)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {el.name}
                     </span>
-                    <span style={{ fontSize: 9, color: 'var(--t5)' }}>
+                    <span style={{ fontSize: 9, color: 'var(--t3)' }}>
                       {el.isFrame ? el.label : el.category}
                     </span>
                   </div>

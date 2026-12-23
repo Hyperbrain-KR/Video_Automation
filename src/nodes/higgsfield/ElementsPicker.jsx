@@ -395,7 +395,7 @@ export default function ElementsPicker({ value, onChange }) {
               background: elemPickerOpen ? 'rgba(200,241,53,0.1)' : 'var(--node-input)',
               border: `1px ${elemPickerOpen ? 'solid rgba(200,241,53,0.5)' : 'dashed var(--sep2)'}`,
               borderRadius: 4, padding: '2px 8px', fontSize: 10,
-              color: 'var(--t4)', cursor: 'pointer', fontFamily: 'inherit',
+              color: 'var(--t3)', cursor: 'pointer', fontFamily: 'inherit',
             }}>+ 추가</button>
         </div>
       </div>
@@ -410,11 +410,11 @@ export default function ElementsPicker({ value, onChange }) {
         }}>
           {/* Higgsfield 실시간 목록 */}
           {hfElemLoading && (
-            <div style={{ padding: '6px 10px', fontSize: 10, color: 'var(--t5)' }}>Higgsfield 불러오는 중…</div>
+            <div style={{ padding: '6px 10px', fontSize: 10, color: 'var(--t3)' }}>Higgsfield 불러오는 중…</div>
           )}
           {!hfElemLoading && hfElements.length > 0 && (
             <>
-              <div style={{ padding: '3px 10px 2px', fontSize: 9, fontWeight: 700, color: 'var(--t5)', letterSpacing: '0.06em' }}>HIGGSFIELD</div>
+              <div style={{ padding: '3px 10px 2px', fontSize: 9, fontWeight: 700, color: 'var(--t3)', letterSpacing: '0.06em' }}>HIGGSFIELD</div>
               {hfElements.map(el => {
                 const isSelected = selectedElemNames.includes(el.name)
                 return (
@@ -432,7 +432,7 @@ export default function ElementsPicker({ value, onChange }) {
                       : <span style={{ fontSize: 18 }}>{CATEGORY_ICON[el.category] ?? '✨'}</span>
                     }
                     <span style={{ flex: 1, fontSize: 12, fontWeight: 700, color: isSelected ? '#C8F135' : 'var(--t1)' }}>{el.name}</span>
-                    <span style={{ fontSize: 10, color: 'var(--t5)' }}>{el.category}</span>
+                    <span style={{ fontSize: 10, color: 'var(--t3)' }}>{el.category}</span>
                     {isSelected && <span style={{ fontSize: 10, color: '#C8F135', fontWeight: 700 }}>✓</span>}
                   </div>
                 )
@@ -442,7 +442,7 @@ export default function ElementsPicker({ value, onChange }) {
           )}
 
           {!hfElemLoading && hfElements.length === 0 && (
-            <div style={{ padding: '8px 14px 4px', fontSize: 11, color: 'var(--t5)' }}>
+            <div style={{ padding: '8px 14px 4px', fontSize: 11, color: 'var(--t3)' }}>
               등록된 Element가 없습니다
             </div>
           )}
@@ -453,7 +453,7 @@ export default function ElementsPicker({ value, onChange }) {
               style={{
                 width: '100%', background: 'transparent',
                 border: '1px dashed rgba(200,241,53,0.25)',
-                borderRadius: 6, padding: '5px', fontSize: 10, color: 'var(--t4)',
+                borderRadius: 6, padding: '5px', fontSize: 10, color: 'var(--t3)',
                 cursor: 'pointer', fontFamily: 'inherit', textAlign: 'center',
               }}>
               + 새 Element 등록

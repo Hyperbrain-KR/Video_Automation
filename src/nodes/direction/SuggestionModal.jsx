@@ -78,7 +78,7 @@ Output ONLY the Korean direction — no labels, no explanations.`
             <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--t1)' }}>
               ✦ 연출 제안 받기
             </div>
-            <div style={{ fontSize: 10, color: 'var(--t4)', marginTop: 2 }}>
+            <div style={{ fontSize: 10, color: 'var(--t3)', marginTop: 2 }}>
               {isVideo ? '비디오 연출' : '이미지 연출'} · Claude가 제안
             </div>
           </div>
@@ -120,7 +120,7 @@ Output ONLY the Korean direction — no labels, no explanations.`
             display: 'flex', alignItems: 'center', gap: 6 }}>
             의도
             <span style={{
-              fontSize: 9, fontWeight: 600, color: 'var(--t5)',
+              fontSize: 9, fontWeight: 600, color: 'var(--t3)',
               background: 'var(--node-section)', border: '1px solid var(--sep)',
               borderRadius: 3, padding: '1px 5px',
             }}>선택</span>
@@ -151,7 +151,7 @@ Output ONLY the Korean direction — no labels, no explanations.`
           </div>
         )}
 
-        <div style={{ fontSize: 9, color: 'var(--t5)', textAlign: 'right', marginBottom: 12 }}>
+        <div style={{ fontSize: 9, color: 'var(--t4)', textAlign: 'right', marginBottom: 12 }}>
           ⌘↵ 로 제안 받기
         </div>
 

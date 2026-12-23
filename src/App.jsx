@@ -390,7 +390,7 @@ function FlowCanvas() {
             background: 'var(--controls-bg)',
             backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)',
             cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5,
-            fontSize: 11, fontWeight: 700, color: 'var(--t4)',
+            fontSize: 11, fontWeight: 700, color: 'var(--t3)',
             boxShadow: '0 2px 8px rgba(0,0,0,0.2)',
           }}
         >⚙ 생성 기본값</button>

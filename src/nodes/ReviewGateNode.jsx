@@ -420,20 +420,20 @@ export default function ReviewGateNode({ id, data, selected }) {
           <>
             {/* 원본 프롬프트 (읽기 전용) */}
             <div style={{
-              ...styles.prompt, fontSize: 10, color: 'var(--t4)',
+              ...styles.prompt, fontSize: 10, color: 'var(--t3)',
               maxHeight: 72, overflow: 'hidden', position: 'relative', marginBottom: 8,
               userSelect: 'none',
             }}>
               <span style={{
                 position: 'absolute', top: 5, right: 7, fontSize: 9,
-                color: 'var(--t5)', background: 'var(--node-section)',
+                color: 'var(--t3)', background: 'var(--node-section)',
                 border: '1px solid var(--sep)', borderRadius: 3, padding: '1px 5px',
               }}>원본</span>
               {prompt}
             </div>
 
             {/* 피드백 입력 */}
-            <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--t4)', marginBottom: 5 }}>
+            <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--t3)', marginBottom: 5 }}>
               수정 요청
             </div>
             <div
@@ -512,7 +512,7 @@ export default function ReviewGateNode({ id, data, selected }) {
             </div>
             </div>{/* drop zone end */}
 
-            <div style={{ fontSize: 9, color: 'var(--t5)', marginBottom: 8, marginTop: 4, textAlign: 'right' }}>
+            <div style={{ fontSize: 9, color: 'var(--t4)', marginBottom: 8, marginTop: 4, textAlign: 'right' }}>
               ⌘↵ 로 재생성
             </div>
 
@@ -571,7 +571,7 @@ export default function ReviewGateNode({ id, data, selected }) {
         }}
       >
         {translating
-          ? <span style={{ color: 'var(--t4)' }}>번역 중…</span>
+          ? <span style={{ color: 'var(--t3)' }}>번역 중…</span>
           : (showKo ? koText : prompt)
         }
         <span style={{

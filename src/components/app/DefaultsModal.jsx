@@ -10,7 +10,7 @@ const selectStyle = {
 function SelectRow({ label, value, opts, onChange }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-      <span style={{ fontSize: 10, color: 'var(--t4)', width: 44, flexShrink: 0 }}>{label}</span>
+      <span style={{ fontSize: 10, color: 'var(--t3)', width: 44, flexShrink: 0 }}>{label}</span>
       <select value={value} onChange={e => onChange(e.target.value)} style={selectStyle}>
         {opts.map(([v, l]) => <option key={v} value={v} style={{ background: '#0d1020' }}>{l}</option>)}
       </select>
@@ -81,7 +81,7 @@ export default function DefaultsModal({ initial, onClose, onSave }) {
             />
           ))}
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ fontSize: 10, color: 'var(--t4)', width: 44, flexShrink: 0 }}>길이</span>
+            <span style={{ fontSize: 10, color: 'var(--t3)', width: 44, flexShrink: 0 }}>길이</span>
             <input
               type="range" min={videoSpec.minDur} max={videoSpec.maxDur} step={1}
               value={draft.video.duration}

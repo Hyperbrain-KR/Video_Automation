@@ -128,7 +128,7 @@ function CharacterRefPanel({ id, data, characters, deleteCharacter, updateNodeDa
       )}
 
       {characters.length === 0 ? (
-        <div style={{ fontSize: 10, color: 'var(--t5)' }}>캐릭터 없음</div>
+        <div style={{ fontSize: 10, color: 'var(--t3)' }}>캐릭터 없음</div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
           {characters.map(c => {

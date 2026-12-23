@@ -153,7 +153,7 @@ export default function VideoDirectionNode({ id, data, selected }) {
 
       {/* 구분선 + 대사 섹션 */}
       <div style={{ margin: '10px 0 6px', borderTop: '1px solid var(--sep)', paddingTop: 8 }}>
-        <div style={{ fontSize: 9, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: 'var(--t4)' }}>
+        <div style={{ fontSize: 9, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: 'var(--t3)' }}>
           대사
         </div>
       </div>

@@ -119,7 +119,7 @@ export function InputBadge({ handle, icon, label, color, connected, onFlash }) {
           border: `1px solid ${color}55`,
           animation: 'badge-pulse 1.6s ease-in-out infinite',
         } : {
-          color: 'var(--t5)',
+          color: 'var(--t4)',
           background: 'var(--node-bg)',
           border: '1px solid var(--sep2)',
         }),
