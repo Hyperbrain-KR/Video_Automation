@@ -386,7 +386,7 @@ export default function ElementsPicker({ value, onChange }) {
               {name}
               <button className="nopan nodrag" onClick={() => removeElement(name)}
                 style={{ background: 'none', border: 'none', cursor: 'pointer',
-                  color: 'rgba(200,241,53,0.5)', fontSize: 9, padding: 0, lineHeight: 1,
+                  color: 'rgba(200,241,53,0.5)', fontSize: 10, padding: 0, lineHeight: 1,
                   display: 'flex', alignItems: 'center' }}>✕</button>
             </span>
           ))}
@@ -414,7 +414,7 @@ export default function ElementsPicker({ value, onChange }) {
           )}
           {!hfElemLoading && hfElements.length > 0 && (
             <>
-              <div style={{ padding: '3px 10px 2px', fontSize: 9, fontWeight: 700, color: 'var(--t3)', letterSpacing: '0.06em' }}>HIGGSFIELD</div>
+              <div style={{ padding: '3px 10px 2px', fontSize: 10, fontWeight: 700, color: 'var(--t3)', letterSpacing: '0.06em' }}>HIGGSFIELD</div>
               {hfElements.map(el => {
                 const isSelected = selectedElemNames.includes(el.name)
                 return (

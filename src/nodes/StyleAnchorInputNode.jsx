@@ -99,7 +99,7 @@ export default function StyleAnchorInputNode({ id, data, selected }) {
         <div style={{ fontSize: 11, color: C.muted, marginBottom: 5, fontWeight: 600,
           display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <span>🖼 이미지 앵커</span>
-          <span style={{ fontSize: 9, color: 'rgba(41,217,217,0.6)', fontWeight: 700,
+          <span style={{ fontSize: 10, color: 'rgba(41,217,217,0.6)', fontWeight: 700,
             letterSpacing: '0.06em' }}>IMAGE</span>
         </div>
         <textarea
@@ -119,7 +119,7 @@ export default function StyleAnchorInputNode({ id, data, selected }) {
         <div style={{ fontSize: 11, color: C.muted, marginBottom: 5, fontWeight: 600,
           display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <span>🎬 비디오 앵커</span>
-          <span style={{ fontSize: 9, color: 'rgba(41,217,217,0.6)', fontWeight: 700,
+          <span style={{ fontSize: 10, color: 'rgba(41,217,217,0.6)', fontWeight: 700,
             letterSpacing: '0.06em' }}>VIDEO</span>
         </div>
         <textarea

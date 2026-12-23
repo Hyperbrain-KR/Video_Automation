@@ -34,8 +34,8 @@ export default function ContextMenu({ x, y, mode = 'pane', onSelect, onClose }) 
         boxShadow: '0 16px 40px rgba(0,0,0,0.7), 0 0 0 1px rgba(41,217,217,0.04)',
       }}>
         <div style={{
-          fontSize: 9, fontWeight: 800, letterSpacing: '0.14em', textTransform: 'uppercase',
-          color: mode === 'pane' ? 'rgba(41,217,217,0.45)' : 'rgba(244,244,244,0.25)',
+          fontSize: 10, fontWeight: 800, letterSpacing: '0.14em', textTransform: 'uppercase',
+          color: mode === 'pane' ? 'rgba(41,217,217,0.7)' : 'rgba(244,244,244,0.5)',
           padding: '5px 10px 8px',
           borderBottom: '1px solid rgba(255,255,255,0.05)', marginBottom: 4,
         }}>

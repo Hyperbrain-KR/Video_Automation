@@ -45,7 +45,7 @@ function EntryItems({ items, showNewBadge }) {
           }}>
             <div style={{ flex: 1, height: 1, background: 'rgba(139,92,246,0.35)' }} />
             <span style={{
-              fontSize: 9, fontWeight: 800, letterSpacing: '0.08em',
+              fontSize: 10, fontWeight: 800, letterSpacing: '0.08em',
               padding: '2px 8px', borderRadius: 10,
               color: '#a78bfa', border: '1px solid rgba(139,92,246,0.4)',
               background: 'rgba(139,92,246,0.08)',
@@ -55,7 +55,7 @@ function EntryItems({ items, showNewBadge }) {
         )}
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 6 }}>
           {tag
-            ? <span style={{ ...tagStyleOf(tag), fontSize: 9, fontWeight: 800, letterSpacing: '0.06em', padding: '2px 5px', borderRadius: 3, flexShrink: 0, marginTop: 1 }}>{tag}</span>
+            ? <span style={{ ...tagStyleOf(tag), fontSize: 10, fontWeight: 800, letterSpacing: '0.06em', padding: '2px 5px', borderRadius: 3, flexShrink: 0, marginTop: 1 }}>{tag}</span>
             : <span style={{ color: 'var(--t4)', fontSize: 10, flexShrink: 0, marginTop: 1 }}>•</span>
           }
           <span style={{ fontSize: 12, color: isNew ? 'var(--t1)' : 'var(--t3)', fontWeight: isNew ? 600 : 400, lineHeight: 1.55 }}>{text}</span>
@@ -130,7 +130,7 @@ export default function ChangelogModal({ changelog, showNewBadge, onClose }) {
           }}>
             {TAG_LEGEND.map(({ tag, label, style }) => (
               <div key={tag} style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-                <span style={{ ...style, padding: '1px 6px', borderRadius: 4, fontSize: 9, fontWeight: 800, letterSpacing: '0.05em', flexShrink: 0 }}>{tag}</span>
+                <span style={{ ...style, padding: '1px 6px', borderRadius: 4, fontSize: 10, fontWeight: 800, letterSpacing: '0.05em', flexShrink: 0 }}>{tag}</span>
                 <span style={{ fontSize: 10, color: 'var(--t3)' }}>{label}</span>
               </div>
             ))}
@@ -177,7 +177,7 @@ export default function ChangelogModal({ changelog, showNewBadge, onClose }) {
                             }}
                           >
                             <span>{dateLabel}</span>
-                            <span style={{ fontSize: 9, opacity: 0.5 }}>{isDateOpen ? '▾' : '▸'}</span>
+                            <span style={{ fontSize: 10, opacity: 0.5 }}>{isDateOpen ? '▾' : '▸'}</span>
                           </button>
                           {isDateOpen && (
                             <div style={{ margin: '2px 0 6px', paddingLeft: 10, display: 'flex', flexDirection: 'column', gap: 4 }}>

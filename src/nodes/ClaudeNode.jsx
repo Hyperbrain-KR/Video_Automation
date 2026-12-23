@@ -134,7 +134,7 @@ export default function ClaudeNode({ id, data, selected }) {
       {/* 헤더 */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 8 }}>
         <span style={{
-          fontSize: 9, fontWeight: 800, letterSpacing: '0.1em',
+          fontSize: 10, fontWeight: 800, letterSpacing: '0.1em',
           color: C.orange, background: 'rgba(212,98,42,0.15)',
           border: '1px solid rgba(212,98,42,0.35)',
           borderRadius: 4, padding: '2px 6px', textTransform: 'uppercase',
@@ -194,7 +194,7 @@ export default function ClaudeNode({ id, data, selected }) {
         const SHOT_OPTIONS = [null, 1, 2, 3, 4, 5]
         return (
           <div className="nopan nodrag" style={{ marginBottom: 10 }}>
-            <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: '0.08em', color: 'var(--t3)', textTransform: 'uppercase', display: 'block', marginBottom: 5 }}>샷 수</span>
+            <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', color: 'var(--t3)', textTransform: 'uppercase', display: 'block', marginBottom: 5 }}>샷 수</span>
             <div style={{ display: 'flex', gap: 4 }}>
               {SHOT_OPTIONS.map(opt => {
                 const active = opt === null ? isFree : shotCount === opt

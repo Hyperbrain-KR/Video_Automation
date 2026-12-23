@@ -23,7 +23,7 @@ export default function SectionBackgroundNode({ id, data }) {
         }}
       >
         <span style={{
-          fontSize: 9, fontWeight: 900, letterSpacing: '0.18em',
+          fontSize: 10, fontWeight: 900, letterSpacing: '0.18em',
           textTransform: 'uppercase', color: data.accent, opacity: 0.55,
         }}>
           {data.step}
