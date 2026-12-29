@@ -49,12 +49,12 @@ function SeedanceRow({ roleKey, name, thumb, onDelete, roles, imageIdx, startLoc
       {thumb}
       {/* 이름 아래 줄에 @imageN — 한 줄에 두면 이름 자리가 거의 안 남는다 */}
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-        <span style={{ fontSize: 11, color: curRole ? 'var(--t1)' : 'var(--t3)',
+        <span style={{ fontSize: 'var(--fs-sm)', color: curRole ? 'var(--t1)' : 'var(--t3)',
           overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {name}
         </span>
         {curRole && imageIdx && (
-          <span style={{ fontSize: 10, color: 'var(--t3)', fontWeight: 600, letterSpacing: '0.02em' }}>
+          <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--t3)', fontWeight: 600, letterSpacing: '0.02em' }}>
             @image{imageIdx}
           </span>
         )}
@@ -74,7 +74,7 @@ function SeedanceRow({ roleKey, name, thumb, onDelete, roles, imageIdx, startLoc
                 onRoleChange(next)
               }}
               style={{
-                padding: '2px 5px', fontSize: 10, fontWeight: 700,
+                padding: '2px 5px', fontSize: 'var(--fs-xs)', fontWeight: 700,
                 borderRadius: 3, fontFamily: 'inherit',
                 cursor: locked && !active ? 'not-allowed' : 'pointer',
                 color: locked && !active ? 'var(--t5)' : active ? color : 'var(--t4)',
@@ -126,12 +126,12 @@ function KlingFrameRow({ c, frameIds, hovered, onHover, onChange, onDelete }) {
           onChange(next)
         }}
       />
-      <span style={{ fontSize: 11, flex: 1, color: isChecked ? 'var(--t1)' : 'var(--t3)',
+      <span style={{ fontSize: 'var(--fs-sm)', flex: 1, color: isChecked ? 'var(--t1)' : 'var(--t3)',
         overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
         {c.name}
       </span>
-      {isFirst && <span style={{ fontSize: 10, color: '#22c55e', fontWeight: 700, flexShrink: 0 }}>첫프레임</span>}
-      {isEnd  && <span style={{ fontSize: 10, color: '#e040a0', fontWeight: 700, flexShrink: 0 }}>끝프레임</span>}
+      {isFirst && <span style={{ fontSize: 'var(--fs-xs)', color: '#22c55e', fontWeight: 700, flexShrink: 0 }}>첫프레임</span>}
+      {isEnd  && <span style={{ fontSize: 'var(--fs-xs)', color: '#e040a0', fontWeight: 700, flexShrink: 0 }}>끝프레임</span>}
       <CharacterThumb char={c} />
       {hovered && !isChecked && (
         <RowDeleteButton onClick={onDelete} />
@@ -227,11 +227,11 @@ function DurationSlider({ duration, videoModel, onChange }) {
   const pct = ((duration - minDur) / range) * 100
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-      <span style={{ fontSize: 10, color: 'var(--t3)', width: 36, flexShrink: 0 }}>길이</span>
+      <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--t3)', width: 36, flexShrink: 0 }}>길이</span>
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span style={{ fontSize: 11, fontWeight: 700, color: C.cyan }}>{duration}s</span>
-          <span style={{ fontSize: 10, color: 'var(--t3)' }}>{minDur}–{maxDur}</span>
+          <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: C.cyan }}>{duration}s</span>
+          <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--t3)' }}>{minDur}–{maxDur}</span>
         </div>
         <input
           type="range"
@@ -255,7 +255,7 @@ function DurationSlider({ duration, videoModel, onChange }) {
 function SoundToggle({ sound, onToggle }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-      <span style={{ fontSize: 10, color: 'var(--t3)', width: 36, flexShrink: 0 }}>오디오</span>
+      <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--t3)', width: 36, flexShrink: 0 }}>오디오</span>
       <button
         onClick={onToggle}
         className="nopan"
@@ -286,7 +286,7 @@ function SoundToggle({ sound, onToggle }) {
           transition: 'all 0.2s',
         }} />
         <span style={{
-          fontSize: 11, fontWeight: 700,
+          fontSize: 'var(--fs-sm)', fontWeight: 700,
           color: sound === 'on' ? 'rgba(74,222,128,0.9)' : 'rgba(180,140,0,1)',
         }}>
           {sound === 'on' ? 'ON' : 'OFF'}
@@ -345,7 +345,7 @@ export default function VideoGenNode({ id, data, selected }) {
       {/* 모델 컨트롤 */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 5, marginBottom: 10,
         padding: '8px 9px', ...panelStyle }}>
-        <div style={{ fontSize: 10, fontWeight: 700, color: 'rgba(41,217,217,0.6)',
+        <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'rgba(41,217,217,0.6)',
           letterSpacing: '0.08em', marginBottom: 4 }}>VIDEO</div>
 
         <SelectRow label="모델" value={videoModel} onChange={handleVideoModel} options={VIDEO_MODEL_OPTIONS} />

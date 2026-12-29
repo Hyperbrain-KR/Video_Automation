@@ -41,7 +41,7 @@ export default function DesktopUpdateBanner() {
       border: '1px solid rgba(74,222,128,0.4)',
       borderRadius: 12, padding: '10px 16px',
       boxShadow: '0 4px 24px rgba(0,0,0,0.4)',
-      color: '#e2e8f0', fontSize: 13, fontWeight: 500,
+      color: '#e2e8f0', fontSize: 'var(--fs-lg)', fontWeight: 500,
     }}>
       <span style={{ fontSize: 16 }}>🖥</span>
       {ready
@@ -49,7 +49,7 @@ export default function DesktopUpdateBanner() {
         : <span>데스크톱 앱 새 버전({available.version})이 있어요</span>}
       <button
         onClick={dismiss}
-        style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', fontSize: 13, padding: 0 }}
+        style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', fontSize: 'var(--fs-lg)', padding: 0 }}
       >나중에</button>
       <button
         onClick={() => {
@@ -59,7 +59,7 @@ export default function DesktopUpdateBanner() {
         }}
         style={{
           background: '#22c55e', border: 'none', color: '#fff',
-          borderRadius: 7, padding: '4px 12px', fontSize: 13,
+          borderRadius: 7, padding: '4px 12px', fontSize: 'var(--fs-lg)',
           fontWeight: 700, cursor: 'pointer',
         }}
       >{ready ? '다시 시작' : '받기'}</button>

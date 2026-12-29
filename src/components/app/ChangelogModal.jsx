@@ -45,7 +45,7 @@ function EntryItems({ items, showNewBadge }) {
           }}>
             <div style={{ flex: 1, height: 1, background: 'rgba(139,92,246,0.35)' }} />
             <span style={{
-              fontSize: 10, fontWeight: 800, letterSpacing: '0.08em',
+              fontSize: 'var(--fs-xs)', fontWeight: 800, letterSpacing: '0.08em',
               padding: '2px 8px', borderRadius: 10,
               color: '#a78bfa', border: '1px solid rgba(139,92,246,0.4)',
               background: 'rgba(139,92,246,0.08)',
@@ -55,10 +55,10 @@ function EntryItems({ items, showNewBadge }) {
         )}
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 6 }}>
           {tag
-            ? <span style={{ ...tagStyleOf(tag), fontSize: 10, fontWeight: 800, letterSpacing: '0.06em', padding: '2px 5px', borderRadius: 3, flexShrink: 0, marginTop: 1 }}>{tag}</span>
-            : <span style={{ color: 'var(--t4)', fontSize: 10, flexShrink: 0, marginTop: 1 }}>•</span>
+            ? <span style={{ ...tagStyleOf(tag), fontSize: 'var(--fs-xs)', fontWeight: 800, letterSpacing: '0.06em', padding: '2px 5px', borderRadius: 3, flexShrink: 0, marginTop: 1 }}>{tag}</span>
+            : <span style={{ color: 'var(--t4)', fontSize: 'var(--fs-xs)', flexShrink: 0, marginTop: 1 }}>•</span>
           }
-          <span style={{ fontSize: 12, color: isNew ? 'var(--t1)' : 'var(--t3)', fontWeight: isNew ? 600 : 400, lineHeight: 1.55 }}>{text}</span>
+          <span style={{ fontSize: 'var(--fs-md)', color: isNew ? 'var(--t1)' : 'var(--t3)', fontWeight: isNew ? 600 : 400, lineHeight: 1.55 }}>{text}</span>
         </div>
       </div>
     )
@@ -111,7 +111,7 @@ export default function ChangelogModal({ changelog, showNewBadge, onClose }) {
                 width: 20, height: 20, borderRadius: '50%', border: `1px solid ${showTagLegend ? 'rgba(100,140,255,0.6)' : 'var(--sep2)'}`,
                 background: showTagLegend ? 'rgba(100,140,255,0.15)' : 'transparent',
                 color: showTagLegend ? 'rgba(100,140,255,0.9)' : 'var(--t4)',
-                cursor: 'pointer', fontSize: 11, fontWeight: 700, lineHeight: 1,
+                cursor: 'pointer', fontSize: 'var(--fs-sm)', fontWeight: 700, lineHeight: 1,
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 transition: 'all 0.15s',
               }}
@@ -130,8 +130,8 @@ export default function ChangelogModal({ changelog, showNewBadge, onClose }) {
           }}>
             {TAG_LEGEND.map(({ tag, label, style }) => (
               <div key={tag} style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-                <span style={{ ...style, padding: '1px 6px', borderRadius: 4, fontSize: 10, fontWeight: 800, letterSpacing: '0.05em', flexShrink: 0 }}>{tag}</span>
-                <span style={{ fontSize: 10, color: 'var(--t3)' }}>{label}</span>
+                <span style={{ ...style, padding: '1px 6px', borderRadius: 4, fontSize: 'var(--fs-xs)', fontWeight: 800, letterSpacing: '0.05em', flexShrink: 0 }}>{tag}</span>
+                <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--t3)' }}>{label}</span>
               </div>
             ))}
           </div>
@@ -150,12 +150,12 @@ export default function ChangelogModal({ changelog, showNewBadge, onClose }) {
                     justifyContent: 'space-between',
                     background: 'rgba(255,255,255,0.05)', border: 'none',
                     borderRadius: 8, padding: '8px 12px', cursor: 'pointer',
-                    color: 'var(--t1)', fontSize: 13, fontWeight: 700,
+                    color: 'var(--t1)', fontSize: 'var(--fs-lg)', fontWeight: 700,
                     textAlign: 'left',
                   }}
                 >
                   <span>{label}</span>
-                  <span style={{ fontSize: 10, opacity: 0.5 }}>{isMonthOpen ? '▾' : '▸'}</span>
+                  <span style={{ fontSize: 'var(--fs-xs)', opacity: 0.5 }}>{isMonthOpen ? '▾' : '▸'}</span>
                 </button>
                 {isMonthOpen && (
                   <div style={{ paddingLeft: 8, marginTop: 4 }}>
@@ -172,12 +172,12 @@ export default function ChangelogModal({ changelog, showNewBadge, onClose }) {
                               justifyContent: 'space-between',
                               background: 'none', border: 'none',
                               borderRadius: 6, padding: '5px 10px', cursor: 'pointer',
-                              color: 'var(--t3)', fontSize: 11, fontWeight: 600,
+                              color: 'var(--t3)', fontSize: 'var(--fs-sm)', fontWeight: 600,
                               textAlign: 'left', letterSpacing: '0.04em',
                             }}
                           >
                             <span>{dateLabel}</span>
-                            <span style={{ fontSize: 10, opacity: 0.5 }}>{isDateOpen ? '▾' : '▸'}</span>
+                            <span style={{ fontSize: 'var(--fs-xs)', opacity: 0.5 }}>{isDateOpen ? '▾' : '▸'}</span>
                           </button>
                           {isDateOpen && (
                             <div style={{ margin: '2px 0 6px', paddingLeft: 10, display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -198,7 +198,7 @@ export default function ChangelogModal({ changelog, showNewBadge, onClose }) {
           style={{
             width: '100%', padding: '10px 0', flexShrink: 0,
             background: '#3b82f6', border: 'none', borderRadius: 9,
-            color: '#fff', fontSize: 14, fontWeight: 700, cursor: 'pointer',
+            color: '#fff', fontSize: 'var(--fs-xl)', fontWeight: 700, cursor: 'pointer',
           }}
         >새로고침하여 적용</button>
       </div>

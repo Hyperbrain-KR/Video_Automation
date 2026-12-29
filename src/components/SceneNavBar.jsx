@@ -197,7 +197,7 @@ export default function SceneNavBar({
             title="현재 프로젝트 생성 결과 초기화"
             style={{
               background: 'none', border: '1px solid rgba(227,64,84,0.3)',
-              borderRadius: 5, padding: '3px 9px', fontSize: 10,
+              borderRadius: 5, padding: '3px 9px', fontSize: 'var(--fs-xs)',
               color: 'rgba(227,64,84,0.65)', cursor: 'pointer', fontFamily: 'inherit',
               whiteSpace: 'nowrap',
             }}
@@ -220,10 +220,10 @@ export default function SceneNavBar({
             borderRadius: 12, padding: '24px 28px', maxWidth: 360, width: '90%',
             boxShadow: '0 8px 32px rgba(0,0,0,0.45)',
           }} onClick={e => e.stopPropagation()}>
-            <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--t1)', marginBottom: 10 }}>
+            <div style={{ fontSize: 'var(--fs-xl)', fontWeight: 700, color: 'var(--t1)', marginBottom: 10 }}>
               생성 결과 초기화
             </div>
-            <div style={{ fontSize: 12, color: 'var(--t3)', lineHeight: 1.7, marginBottom: 22 }}>
+            <div style={{ fontSize: 'var(--fs-md)', color: 'var(--t3)', lineHeight: 1.7, marginBottom: 22 }}>
               <strong style={{ color: 'var(--t2)' }}>「{activeProject?.name ?? '현재 프로젝트'}」</strong>의 모든 Higgsfield 생성 결과(이미지·비디오)를 삭제합니다.<br />
               프롬프트·설정은 유지되며, 이 작업은 되돌릴 수 없습니다.
             </div>
@@ -232,7 +232,7 @@ export default function SceneNavBar({
                 onClick={() => setResetConfirm(false)}
                 style={{
                   background: 'none', border: '1px solid var(--sep)',
-                  borderRadius: 6, padding: '6px 16px', fontSize: 12,
+                  borderRadius: 6, padding: '6px 16px', fontSize: 'var(--fs-md)',
                   color: 'var(--t3)', cursor: 'pointer', fontFamily: 'inherit',
                 }}
               >
@@ -242,7 +242,7 @@ export default function SceneNavBar({
                 onClick={() => { onResetProject?.(); setResetConfirm(false) }}
                 style={{
                   background: 'rgba(227,64,84,0.15)', border: '1px solid rgba(227,64,84,0.5)',
-                  borderRadius: 6, padding: '6px 16px', fontSize: 12,
+                  borderRadius: 6, padding: '6px 16px', fontSize: 'var(--fs-md)',
                   color: '#E34054', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit',
                 }}
               >

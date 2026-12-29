@@ -6,11 +6,11 @@ import {
 
 const linkBtn = {
   background: 'none', border: 'none', color: '#63b3ed', cursor: 'pointer',
-  fontSize: 12, padding: 0, textDecoration: 'underline', whiteSpace: 'nowrap',
+  fontSize: 'var(--fs-md)', padding: 0, textDecoration: 'underline', whiteSpace: 'nowrap',
 }
 const closeBtn = {
   background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer',
-  fontSize: 14, padding: '0 2px', lineHeight: 1,
+  fontSize: 'var(--fs-xl)', padding: '0 2px', lineHeight: 1,
 }
 
 function Toast({ d }) {
@@ -29,7 +29,7 @@ function Toast({ d }) {
       width: 280, background: 'rgba(30,40,60,0.96)', backdropFilter: 'blur(16px)',
       border: `1px solid ${failed ? 'rgba(248,113,113,0.45)' : 'rgba(99,179,237,0.35)'}`,
       borderRadius: 10, padding: '9px 12px', boxShadow: '0 4px 20px rgba(0,0,0,0.35)',
-      color: '#e2e8f0', fontSize: 12, fontWeight: 500,
+      color: '#e2e8f0', fontSize: 'var(--fs-md)', fontWeight: 500,
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <span style={{ color: iconColor, fontWeight: 700, width: 12, textAlign: 'center' }}>{icon}</span>

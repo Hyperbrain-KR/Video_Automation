@@ -26,7 +26,7 @@ function Words({ parts, skip, style }) {
 
 // 바뀐 곳만 모아 보여준다 (앞뒤 문맥 + 이유)
 export function SafetyChanges({ segments }) {
-  const line = { fontSize: 11, lineHeight: 1.6, color: 'var(--t1)', whiteSpace: 'pre-wrap', wordBreak: 'break-word', display: 'flex', gap: 6 }
+  const line = { fontSize: 'var(--fs-sm)', lineHeight: 1.6, color: 'var(--t1)', whiteSpace: 'pre-wrap', wordBreak: 'break-word', display: 'flex', gap: 6 }
   let n = 0
   return segments.map((g, i) => {
     if (g.same !== undefined) return null
@@ -37,7 +37,7 @@ export function SafetyChanges({ segments }) {
     const after = head(segments[i + 1]?.same ?? '')
     return (
       <div key={i} style={{ padding: '9px 11px', marginBottom: 8, background: 'var(--node-prompt)', border: '1px solid var(--sep2)', borderRadius: 8 }}>
-        <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--t1)', marginBottom: 5 }}>
+        <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--t1)', marginBottom: 5 }}>
           {n}. {g.reason || '안전 기준에 맞게 수정'}
         </div>
         <div style={line}>
@@ -79,7 +79,7 @@ function FullText({ segments, projectId }) {
       .finally(() => setLoading(false))
   }
   const tab = on => ({
-    padding: '3px 10px', borderRadius: 5, fontSize: 11, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer',
+    padding: '3px 10px', borderRadius: 5, fontSize: 'var(--fs-sm)', fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer',
     color: on ? 'var(--accent-text)' : 'var(--t2)', background: on ? 'var(--btn-done-bg)' : 'transparent',
     border: `1px solid ${on ? 'var(--btn-done-border)' : 'var(--sep2)'}`,
   })
@@ -89,9 +89,9 @@ function FullText({ segments, projectId }) {
     <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
       <button onClick={() => setLang('en')} style={tab(lang === 'en')}>영어 원문</button>
       <button onClick={showKo} style={tab(lang === 'ko')}>한글 번역</button>
-      {error && <span style={{ fontSize: 11, color: 'var(--error-text)' }}>⚠ {error}</span>}
+      {error && <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--error-text)' }}>⚠ {error}</span>}
     </div>
-    <div style={{ fontSize: 11, lineHeight: 1.65, color: 'var(--t1)', whiteSpace: 'pre-wrap', wordBreak: 'break-word',
+    <div style={{ fontSize: 'var(--fs-sm)', lineHeight: 1.65, color: 'var(--t1)', whiteSpace: 'pre-wrap', wordBreak: 'break-word',
       padding: '10px 12px', background: 'var(--node-prompt)', border: '1px solid var(--sep2)', borderRadius: 8 }}>
       {lang === 'ko'
         ? (ko ? ko.map((p, i) => <span key={i} style={p.changed ? add : undefined}>{p.text}</span>) : '번역 중…')
@@ -104,7 +104,7 @@ function FullText({ segments, projectId }) {
 }
 
 const btn = (primary, disabled) => ({
-  flex: primary ? 1.4 : 1, padding: '9px 0', borderRadius: 8, fontSize: 12, fontWeight: 700, fontFamily: 'inherit',
+  flex: primary ? 1.4 : 1, padding: '9px 0', borderRadius: 8, fontSize: 'var(--fs-md)', fontWeight: 700, fontFamily: 'inherit',
   cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.5 : 1,
   color: primary ? 'var(--accent-text)' : 'var(--t1)',
   background: primary ? 'var(--btn-done-bg)' : 'var(--node-section)',
@@ -156,7 +156,7 @@ export default function SafetyFixModal({ prompt, code, isVideo, limit, projectId
         boxShadow: '0 24px 64px rgba(0,0,0,0.5)', color: 'var(--t1)', fontFamily: 'inherit',
       }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-          <span style={{ fontSize: 14, fontWeight: 800 }}>
+          <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 800 }}>
             ✦ 프롬프트 안전하게 수정{fix?.count ? ` · ${fix.count}곳 변경` : ''}
           </span>
           <button onClick={onClose} aria-label="닫기" style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--t2)', fontSize: 15 }}>✕</button>
@@ -164,18 +164,18 @@ export default function SafetyFixModal({ prompt, code, isVideo, limit, projectId
 
         <div style={{ overflowY: 'auto', flex: 1, minHeight: 60 }}>
           {job.request && (
-            <div style={{ fontSize: 11, lineHeight: 1.6, color: 'var(--t1)', background: 'var(--btn-done-bg)', border: '1px solid var(--btn-done-border)', borderRadius: 8, padding: '7px 11px', marginBottom: 8, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+            <div style={{ fontSize: 'var(--fs-sm)', lineHeight: 1.6, color: 'var(--t1)', background: 'var(--btn-done-bg)', border: '1px solid var(--btn-done-border)', borderRadius: 8, padding: '7px 11px', marginBottom: 8, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
               <b style={{ color: 'var(--accent-text)' }}>반영한 요청</b> {job.request}
             </div>
           )}
-          {!fix && !error && <div style={{ fontSize: 12, color: 'var(--t2)', padding: '18px 0' }}>⚙ {job.request ? '요청을 반영해 다시 고치는 중…' : '막혔을 만한 표현을 찾아 고치는 중…'}</div>}
+          {!fix && !error && <div style={{ fontSize: 'var(--fs-md)', color: 'var(--t2)', padding: '18px 0' }}>⚙ {job.request ? '요청을 반영해 다시 고치는 중…' : '막혔을 만한 표현을 찾아 고치는 중…'}</div>}
           {error && (
-            <div role="alert" style={{ fontSize: 12, lineHeight: 1.6, color: 'var(--diff-del-text)', background: 'var(--diff-del-bg)', borderRadius: 8, padding: '9px 11px', marginBottom: 8 }}>
+            <div role="alert" style={{ fontSize: 'var(--fs-md)', lineHeight: 1.6, color: 'var(--diff-del-text)', background: 'var(--diff-del-bg)', borderRadius: 8, padding: '9px 11px', marginBottom: 8 }}>
               ⚠ {error}
             </div>
           )}
           {fix?.count === 0 && (
-            <div style={{ fontSize: 12, lineHeight: 1.7, color: 'var(--t1)', padding: '8px 0' }}>
+            <div style={{ fontSize: 'var(--fs-md)', lineHeight: 1.7, color: 'var(--t1)', padding: '8px 0' }}>
               {job.request
                 ? '요청을 지키면서 고칠 만한 표현을 찾지 못했습니다. 요청을 바꿔보거나, 참조 이미지나 첫 프레임을 바꿔보세요.'
                 : '프롬프트에서 막힐 만한 표현을 찾지 못했습니다. 참조 이미지나 첫 프레임이 원인일 수 있으니 이미지를 바꿔보세요.'}
@@ -184,11 +184,11 @@ export default function SafetyFixModal({ prompt, code, isVideo, limit, projectId
           {fix?.count > 0 && (
             <>
               <SafetyChanges segments={fix.segments} />
-              <button onClick={() => setShowFull(v => !v)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--t2)', fontSize: 11, fontWeight: 700, padding: '4px 0 8px', fontFamily: 'inherit' }}>
+              <button onClick={() => setShowFull(v => !v)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--t2)', fontSize: 'var(--fs-sm)', fontWeight: 700, padding: '4px 0 8px', fontFamily: 'inherit' }}>
                 {showFull ? '▾' : '▸'} 전체 프롬프트 보기 (바뀐 곳 강조)
               </button>
               {showFull && <FullText segments={fix.segments} projectId={projectId} />}
-              <div style={{ fontSize: 11, lineHeight: 1.6, color: 'var(--t2)', marginTop: 8 }}>
+              <div style={{ fontSize: 'var(--fs-sm)', lineHeight: 1.6, color: 'var(--t2)', marginTop: 8 }}>
                 Higgsfield가 막은 이유를 알려주지 않아 추정해서 고쳤습니다. 적용 후에도 막히면 참조 이미지를 바꿔보세요.
               </div>
             </>
@@ -197,7 +197,7 @@ export default function SafetyFixModal({ prompt, code, isVideo, limit, projectId
 
         {asking ? (
           <div style={{ marginTop: 14 }}>
-            <label htmlFor="safety-fix-request" style={{ display: 'block', fontSize: 11, fontWeight: 700, color: 'var(--t1)', marginBottom: 6 }}>
+            <label htmlFor="safety-fix-request" style={{ display: 'block', fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--t1)', marginBottom: 6 }}>
               요청 사항 <span style={{ fontWeight: 400, color: 'var(--t2)' }}>(선택) 꼭 있어야 하는 연출이나 바꾸고 싶은 방향을 적어주세요</span>
             </label>
             <textarea
@@ -208,7 +208,7 @@ export default function SafetyFixModal({ prompt, code, isVideo, limit, projectId
                 if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) retry()
               }}
               placeholder={'예) 욕조는 꼭 있어야 해요. 아기는 옷을 입은 모습으로 바꿔주세요.'}
-              style={{ width: '100%', boxSizing: 'border-box', resize: 'vertical', padding: '9px 11px', fontSize: 12, lineHeight: 1.6, fontFamily: 'inherit',
+              style={{ width: '100%', boxSizing: 'border-box', resize: 'vertical', padding: '9px 11px', fontSize: 'var(--fs-md)', lineHeight: 1.6, fontFamily: 'inherit',
                 color: 'var(--t1)', background: 'var(--node-input)', border: '1px solid var(--btn-done-border)', borderRadius: 8, outline: 'none' }}
             />
             <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>

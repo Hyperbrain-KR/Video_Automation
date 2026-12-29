@@ -31,7 +31,7 @@ export function SuggestButton({ onClick, active = false }) {
 export function NodeHeader({ icon, label, children }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-      <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: C.cyan }}>
+      <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: C.cyan }}>
         {icon} {label}
       </div>
       {children}
@@ -62,7 +62,7 @@ export function MentionEditorBox({ value, placeholder, mention, onKeyDown }) {
           background: 'var(--node-input)',
           border: '1px solid var(--sep)',
           borderRadius: 7, padding: '8px 10px',
-          fontSize: 12, fontFamily: 'inherit',
+          fontSize: 'var(--fs-md)', fontFamily: 'inherit',
           outline: 'none', color: 'var(--t2)', lineHeight: 1.6,
           boxSizing: 'border-box', overflowY: 'auto',
           whiteSpace: 'pre-wrap', wordWrap: 'break-word', cursor: 'text',
@@ -74,7 +74,7 @@ export function MentionEditorBox({ value, placeholder, mention, onKeyDown }) {
       {!value && (
         <div style={{
           position: 'absolute', top: 0, left: 0, pointerEvents: 'none',
-          padding: '8px 10px', fontSize: 12, lineHeight: 1.6,
+          padding: '8px 10px', fontSize: 'var(--fs-md)', lineHeight: 1.6,
           color: 'var(--t4)', userSelect: 'none',
         }}>
           {placeholder}
@@ -92,7 +92,7 @@ export function MentionEditorBox({ value, placeholder, mention, onKeyDown }) {
           boxShadow: 'var(--drop-shadow)',
           overflow: 'hidden',
         }}>
-          <div style={{ padding: '7px 10px', borderBottom: '1px solid var(--sep)', fontSize: 10, color: 'var(--drop-accent)', fontWeight: 700, letterSpacing: '0.03em' }}>
+          <div style={{ padding: '7px 10px', borderBottom: '1px solid var(--sep)', fontSize: 'var(--fs-xs)', color: 'var(--drop-accent)', fontWeight: 700, letterSpacing: '0.03em' }}>
             @ {dropQuery || 'Elements'}
           </div>
           <div className="nowheel" style={{ maxHeight: 200, overflowY: 'auto' }}>
@@ -114,12 +114,12 @@ export function MentionEditorBox({ value, placeholder, mention, onKeyDown }) {
                   >
                     {el.thumbUrl
                       ? <img src={el.thumbUrl} alt={el.name} style={{ width: 28, height: 28, borderRadius: 4, objectFit: 'cover', flexShrink: 0, border: '1px solid var(--sep2)' }} />
-                      : <span style={{ fontSize: 13 }}>{el.isFrame ? '🎞' : (CATEGORY_ICON[el.category] ?? '📌')}</span>
+                      : <span style={{ fontSize: 'var(--fs-lg)' }}>{el.isFrame ? '🎞' : (CATEGORY_ICON[el.category] ?? '📌')}</span>
                     }
-                    <span style={{ flex: 1, fontSize: 11, fontWeight: 600, color: 'var(--drop-accent)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    <span style={{ flex: 1, fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--drop-accent)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {el.name}
                     </span>
-                    <span style={{ fontSize: 10, color: 'var(--t3)' }}>
+                    <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--t3)' }}>
                       {el.isFrame ? el.label : el.category}
                     </span>
                   </div>
@@ -127,13 +127,13 @@ export function MentionEditorBox({ value, placeholder, mention, onKeyDown }) {
               )
             })}
             {dropLoading && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', fontSize: 11, color: 'var(--t3)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', fontSize: 'var(--fs-sm)', color: 'var(--t3)' }}>
                 <span className="typing-dots" style={{ color: 'var(--drop-accent)' }}><span /><span /><span /></span>
                 엘리먼트 불러오는 중
               </div>
             )}
             {showLoadFailed && (
-              <div style={{ padding: '8px 10px', fontSize: 11, color: '#E34054' }}>
+              <div style={{ padding: '8px 10px', fontSize: 'var(--fs-sm)', color: '#E34054' }}>
                 엘리먼트 목록을 불러오지 못했어요. @를 다시 쳐 보세요
               </div>
             )}
@@ -164,7 +164,7 @@ export function DirectionImageAttach({ image, compact = false }) {
             style={{
               position: 'absolute', top: 4, right: 4, width: 18, height: 18,
               background: 'rgba(0,0,0,0.65)', border: '1px solid rgba(255,255,255,0.2)',
-              borderRadius: '50%', cursor: 'pointer', color: '#fff', fontSize: 10, lineHeight: '18px',
+              borderRadius: '50%', cursor: 'pointer', color: '#fff', fontSize: 'var(--fs-xs)', lineHeight: '18px',
               display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0,
             }}
           >✕</button>
@@ -180,7 +180,7 @@ export function DirectionImageAttach({ image, compact = false }) {
             border: `1px dashed ${dragOver ? 'rgba(41,217,217,0.7)' : 'rgba(255,255,255,0.15)'}`,
             borderRadius: 6, padding: compact ? '7px 10px' : '8px 10px',
             textAlign: 'center', cursor: 'pointer',
-            fontSize: 10, color: dragOver ? C.cyan : 'var(--t5)',
+            fontSize: 'var(--fs-xs)', color: dragOver ? C.cyan : 'var(--t5)',
             background: dragOver ? 'rgba(41,217,217,0.06)' : 'transparent',
             transition: 'all 0.15s', userSelect: 'none',
           }}

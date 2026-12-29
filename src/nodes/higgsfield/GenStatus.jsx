@@ -51,7 +51,7 @@ export default function GenStatus({ id, data, isVideo, status, cfg, isLoading, e
       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
         <div style={{
           display: 'inline-flex', alignItems: 'center', gap: 5,
-          fontSize: 10, fontWeight: 700, letterSpacing: '0.07em',
+          fontSize: 'var(--fs-xs)', fontWeight: 700, letterSpacing: '0.07em',
           color: status === 'error' ? C.red : status === 'idle' ? C.muted : C.cyan,
           background: 'var(--node-bg)',
           border: `1px solid ${status === 'error' ? 'rgba(227,64,84,0.2)' : 'var(--sep2)'}`,
@@ -71,7 +71,7 @@ export default function GenStatus({ id, data, isVideo, status, cfg, isLoading, e
         </div>
         {(data.creditsUsed ?? 0) > 0 && (
           <span style={{
-            fontSize: 10, color: 'var(--t1)',
+            fontSize: 'var(--fs-xs)', color: 'var(--t1)',
             background: 'rgba(200,241,53,0.08)', border: '1px solid rgba(200,241,53,0.3)',
             borderRadius: 4, padding: '2px 6px',
           }}>💎 {data.creditsUsed}cr</span>
@@ -88,7 +88,7 @@ export default function GenStatus({ id, data, isVideo, status, cfg, isLoading, e
           : '거의 다 됐어요…'
         return (
           <>
-            <div style={{ fontSize: 10, color: 'var(--t3)', marginTop: 5 }}>{msg}</div>
+            <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--t3)', marginTop: 5 }}>{msg}</div>
             <div style={{
               marginTop: 4, height: 3, borderRadius: 999,
               background: 'var(--sep2)', overflow: 'hidden', position: 'relative',
@@ -108,7 +108,7 @@ export default function GenStatus({ id, data, isVideo, status, cfg, isLoading, e
       {/* slow 경고 */}
       {status === 'slow' && (
         <div style={{
-          marginTop: 5, fontSize: 10, color: '#F59E0B',
+          marginTop: 5, fontSize: 'var(--fs-xs)', color: '#F59E0B',
           padding: '6px 8px', background: 'rgba(245,158,11,0.08)',
           border: '1px solid rgba(245,158,11,0.25)', borderRadius: 6, lineHeight: 1.5,
         }}>
@@ -130,7 +130,7 @@ export default function GenStatus({ id, data, isVideo, status, cfg, isLoading, e
           <button
             onClick={() => updateNodeData(id, { status: resultUrl ? 'done' : 'idle', error: undefined })}
             style={{
-              flexShrink: 0, fontSize: 10, fontWeight: 700,
+              flexShrink: 0, fontSize: 'var(--fs-xs)', fontWeight: 700,
               color: 'rgba(227,64,84,0.7)', background: 'rgba(227,64,84,0.08)',
               border: '1px solid rgba(227,64,84,0.25)', borderRadius: 4,
               padding: '2px 7px', cursor: 'pointer', fontFamily: 'inherit',
@@ -144,7 +144,7 @@ export default function GenStatus({ id, data, isVideo, status, cfg, isLoading, e
       {/* 프롬프트의 @이름 중 Higgsfield 엘리먼트 목록에 없는 것 — 생성은 진행됐지만 그 참조는 첨부되지 않음 */}
       {data.elementWarning && (
         <div style={{
-          marginTop: 8, fontSize: 10, color: 'var(--warn-text)', lineHeight: 1.6,
+          marginTop: 8, fontSize: 'var(--fs-xs)', color: 'var(--warn-text)', lineHeight: 1.6,
           padding: '6px 8px', background: 'rgba(245,158,11,0.08)',
           border: '1px solid rgba(245,158,11,0.25)', borderRadius: 6,
           display: 'flex', alignItems: 'flex-start', gap: 6,
@@ -156,7 +156,7 @@ export default function GenStatus({ id, data, isVideo, status, cfg, isLoading, e
             onClick={() => updateNodeData(id, { elementWarning: undefined })}
             title="경고 닫기"
             style={{ flexShrink: 0, background: 'none', border: 'none', cursor: 'pointer',
-              color: 'var(--warn-text)', fontSize: 10, padding: 0, lineHeight: 1.6, fontFamily: 'inherit' }}
+              color: 'var(--warn-text)', fontSize: 'var(--fs-xs)', padding: 0, lineHeight: 1.6, fontFamily: 'inherit' }}
           >✕</button>
         </div>
       )}
@@ -164,7 +164,7 @@ export default function GenStatus({ id, data, isVideo, status, cfg, isLoading, e
       {/* 오류 */}
       {status === 'error' && data.error && (
         <div style={{
-          marginTop: 8, fontSize: 10, color: 'var(--error-text)',
+          marginTop: 8, fontSize: 'var(--fs-xs)', color: 'var(--error-text)',
           padding: '7px 8px', background: 'rgba(227,64,84,0.08)',
           border: '1px solid rgba(227,64,84,0.3)', borderRadius: 6, lineHeight: 1.6,
         }}>
@@ -177,11 +177,11 @@ export default function GenStatus({ id, data, isVideo, status, cfg, isLoading, e
                 style={{
                   width: '100%', padding: '5px 0', marginBottom: 4,
                   background: 'var(--btn-done-bg)', border: '1px solid var(--btn-done-border)',
-                  borderRadius: 5, fontSize: 10, fontWeight: 700,
+                  borderRadius: 5, fontSize: 'var(--fs-xs)', fontWeight: 700,
                   color: 'var(--accent-text)', fontFamily: 'inherit', cursor: 'pointer',
                 }}
               >✦ 프롬프트 안전하게 수정</button>
-              <div style={{ fontSize: 10, color: 'var(--t2)', marginBottom: 6 }}>수정 후에도 막히면 참조 이미지를 바꿔보세요.</div>
+              <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--t2)', marginBottom: 6 }}>수정 후에도 막히면 참조 이미지를 바꿔보세요.</div>
             </>
           )}
           {!blockCode && ownJobIdOf(data) && (
@@ -192,7 +192,7 @@ export default function GenStatus({ id, data, isVideo, status, cfg, isLoading, e
               style={{
                 width: '100%', padding: '4px 0', marginBottom: 4,
                 background: 'var(--btn-done-bg)', border: '1px solid var(--btn-done-border)',
-                borderRadius: 5, fontSize: 10, fontWeight: 700,
+                borderRadius: 5, fontSize: 'var(--fs-xs)', fontWeight: 700,
                 color: 'var(--accent-text)', fontFamily: 'inherit', cursor: 'pointer',
               }}
             >⤓ 결과 다시 불러오기 (크레딧 차감 없음)</button>
@@ -204,7 +204,7 @@ export default function GenStatus({ id, data, isVideo, status, cfg, isLoading, e
               width: '100%', padding: '4px 0',
               background: 'rgba(227,64,84,0.12)',
               border: '1px solid rgba(227,64,84,0.35)',
-              borderRadius: 5, fontSize: 10, fontWeight: 700,
+              borderRadius: 5, fontSize: 'var(--fs-xs)', fontWeight: 700,
               color: 'var(--error-text)', fontFamily: 'inherit', cursor: 'pointer',
             }}
           >↺ 다시 시도</button>
@@ -220,7 +220,7 @@ export default function GenStatus({ id, data, isVideo, status, cfg, isLoading, e
       {/* 인증 만료 안내 */}
       {isAuthError && (
         <div style={{
-          marginTop: 8, fontSize: 10, color: '#F59E0B', lineHeight: 1.5,
+          marginTop: 8, fontSize: 'var(--fs-xs)', color: '#F59E0B', lineHeight: 1.5,
           padding: '5px 8px', background: 'rgba(245,158,11,0.07)',
           border: '1px solid rgba(245,158,11,0.25)', borderRadius: 6,
         }}>

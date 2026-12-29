@@ -33,7 +33,7 @@ const textareaStyle = {
   border: '1px solid var(--sep)',
   borderRadius: 7,
   padding: '7px 9px',
-  fontSize: 11,
+  fontSize: 'var(--fs-sm)',
   fontFamily: 'inherit',
   resize: 'none',
   outline: 'none',
@@ -88,7 +88,7 @@ export default function StyleAnchorInputNode({ id, data, selected }) {
     <div style={{ ...nodeBase, ...selectedGlow }}>
 
       <div style={{
-        fontSize: 10, fontWeight: 700, letterSpacing: '0.1em',
+        fontSize: 'var(--fs-xs)', fontWeight: 700, letterSpacing: '0.1em',
         textTransform: 'uppercase', color: C.cyan, marginBottom: 12,
       }}>
         🎨 스타일 앵커
@@ -96,10 +96,10 @@ export default function StyleAnchorInputNode({ id, data, selected }) {
 
       {/* 이미지 앵커 */}
       <div style={{ marginBottom: 12 }}>
-        <div style={{ fontSize: 11, color: C.muted, marginBottom: 5, fontWeight: 600,
+        <div style={{ fontSize: 'var(--fs-sm)', color: C.muted, marginBottom: 5, fontWeight: 600,
           display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <span>🖼 이미지 앵커</span>
-          <span style={{ fontSize: 10, color: 'rgba(41,217,217,0.6)', fontWeight: 700,
+          <span style={{ fontSize: 'var(--fs-xs)', color: 'rgba(41,217,217,0.6)', fontWeight: 700,
             letterSpacing: '0.06em' }}>IMAGE</span>
         </div>
         <textarea
@@ -116,10 +116,10 @@ export default function StyleAnchorInputNode({ id, data, selected }) {
 
       {/* 비디오 앵커 */}
       <div>
-        <div style={{ fontSize: 11, color: C.muted, marginBottom: 5, fontWeight: 600,
+        <div style={{ fontSize: 'var(--fs-sm)', color: C.muted, marginBottom: 5, fontWeight: 600,
           display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <span>🎬 비디오 앵커</span>
-          <span style={{ fontSize: 10, color: 'rgba(41,217,217,0.6)', fontWeight: 700,
+          <span style={{ fontSize: 'var(--fs-xs)', color: 'rgba(41,217,217,0.6)', fontWeight: 700,
             letterSpacing: '0.06em' }}>VIDEO</span>
         </div>
         <textarea

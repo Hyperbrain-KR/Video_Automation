@@ -26,7 +26,7 @@ function DialogueInput({ label, value, onChange, placeholder }) {
   return (
     <div style={{ marginTop: 8 }}>
       <div style={{
-        fontSize: 10, fontWeight: 700, letterSpacing: '0.07em',
+        fontSize: 'var(--fs-xs)', fontWeight: 700, letterSpacing: '0.07em',
         textTransform: 'uppercase', color: value ? 'var(--t2)' : 'var(--t3)', marginBottom: 4,
         transition: 'color 0.15s',
       }}>
@@ -35,7 +35,7 @@ function DialogueInput({ label, value, onChange, placeholder }) {
           <span style={{ marginLeft: 5, fontSize: 7, color: '#4ade80', lineHeight: 1 }}>●</span>
         ) : (
           <span style={{
-            marginLeft: 5, fontSize: 10, fontWeight: 600, color: 'var(--t3)',
+            marginLeft: 5, fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--t3)',
             background: 'var(--node-section)', border: '1px solid var(--sep)',
             borderRadius: 3, padding: '1px 4px',
           }}>선택</span>
@@ -54,7 +54,7 @@ function DialogueInput({ label, value, onChange, placeholder }) {
           border: `1px solid ${value ? 'rgba(41,217,217,0.35)' : 'var(--sep)'}`,
           borderRadius: 6,
           padding: '6px 9px',
-          fontSize: 11,
+          fontSize: 'var(--fs-sm)',
           fontFamily: 'inherit',
           outline: 'none',
           color: 'var(--t2)',
@@ -167,7 +167,7 @@ export default function VideoDirectionNode({ id, data, selected }) {
 
       {/* 구분선 + 대사 섹션 */}
       <div style={{ margin: '10px 0 6px', borderTop: '1px solid var(--sep)', paddingTop: 8 }}>
-        <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: 'var(--t3)' }}>
+        <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: 'var(--t3)' }}>
           대사
         </div>
       </div>

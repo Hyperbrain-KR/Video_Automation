@@ -34,7 +34,7 @@ export default function ContextMenu({ x, y, mode = 'pane', onSelect, onClose }) 
         boxShadow: '0 16px 40px rgba(0,0,0,0.7), 0 0 0 1px rgba(41,217,217,0.04)',
       }}>
         <div style={{
-          fontSize: 10, fontWeight: 800, letterSpacing: '0.14em', textTransform: 'uppercase',
+          fontSize: 'var(--fs-xs)', fontWeight: 800, letterSpacing: '0.14em', textTransform: 'uppercase',
           color: mode === 'pane' ? 'rgba(41,217,217,0.7)' : 'rgba(244,244,244,0.5)',
           padding: '5px 10px 8px',
           borderBottom: '1px solid rgba(255,255,255,0.05)', marginBottom: 4,
@@ -68,12 +68,12 @@ function MenuItem({ item, onSelect }) {
       }}
       onMouseLeave={e => e.currentTarget.style.background = 'none'}
     >
-      <span style={{ fontSize: 14, flexShrink: 0, width: 20, textAlign: 'center' }}>
+      <span style={{ fontSize: 'var(--fs-xl)', flexShrink: 0, width: 20, textAlign: 'center' }}>
         {item.icon}
       </span>
       <div>
-        <div style={{ fontSize: 12, fontWeight: 600, lineHeight: 1.3 }}>{item.label}</div>
-        <div style={{ fontSize: 10, color: 'rgba(244,244,244,0.35)', marginTop: 1 }}>{item.desc}</div>
+        <div style={{ fontSize: 'var(--fs-md)', fontWeight: 600, lineHeight: 1.3 }}>{item.label}</div>
+        <div style={{ fontSize: 'var(--fs-xs)', color: 'rgba(244,244,244,0.35)', marginTop: 1 }}>{item.desc}</div>
       </div>
     </button>
   )

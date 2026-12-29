@@ -74,7 +74,7 @@ function AssetThumb({ asset, checked, onToggle, onDelete }) {
           position: 'absolute', top: 2, right: 2, width: 16, height: 16,
           background: '#29D9D9', borderRadius: '50%', display: 'flex',
           alignItems: 'center', justifyContent: 'center',
-          fontSize: 10, color: '#000', fontWeight: 700, lineHeight: 1,
+          fontSize: 'var(--fs-xs)', color: '#000', fontWeight: 700, lineHeight: 1,
         }}>✓</div>
       )}
       {hovered && (
@@ -83,7 +83,7 @@ function AssetThumb({ asset, checked, onToggle, onDelete }) {
           style={{
             position: 'absolute', top: 2, left: 2, width: 18, height: 18, padding: 0,
             background: 'rgba(227,64,84,0.85)', border: 'none', borderRadius: '50%',
-            fontSize: 10, color: '#fff', cursor: 'pointer',
+            fontSize: 'var(--fs-xs)', color: '#fff', cursor: 'pointer',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}
         >✕</button>
@@ -118,7 +118,7 @@ function CharacterRefPanel({ id, data, characters, deleteCharacter, updateNodeDa
           }}
           style={{ accentColor: '#E34054', width: 11, height: 11, flexShrink: 0 }}
         />
-        <span style={{ fontSize: 10, fontWeight: 700, color: noCharRef ? '#E34054' : 'var(--t4)' }}>
+        <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: noCharRef ? '#E34054' : 'var(--t4)' }}>
           참조 없음
         </span>
       </label>
@@ -128,7 +128,7 @@ function CharacterRefPanel({ id, data, characters, deleteCharacter, updateNodeDa
       )}
 
       {characters.length === 0 ? (
-        <div style={{ fontSize: 10, color: 'var(--t3)' }}>캐릭터 없음</div>
+        <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--t3)' }}>캐릭터 없음</div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
           {characters.map(c => {
@@ -165,7 +165,7 @@ function CharacterRefPanel({ id, data, characters, deleteCharacter, updateNodeDa
                   }}
                   style={{ accentColor: '#29D9D9', width: 11, height: 11, flexShrink: 0 }}
                 />
-                <span style={{ fontSize: 10, flex: 1,
+                <span style={{ fontSize: 'var(--fs-xs)', flex: 1,
                   color: !disabled && checked ? 'var(--t1)' : 'var(--t3)',
                   overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {c.name}
@@ -206,7 +206,7 @@ function SaveAsCharacter({ resultUrl, saveCharacter }) {
         className="nopan nodrag"
         style={{
           flex: 1, background: 'var(--node-input)', border: '1px solid var(--sep2)',
-          borderRadius: 5, padding: '4px 7px', fontSize: 10,
+          borderRadius: 5, padding: '4px 7px', fontSize: 'var(--fs-xs)',
           color: 'var(--t1)', fontFamily: 'inherit', outline: 'none',
         }}
       />
@@ -214,13 +214,13 @@ function SaveAsCharacter({ resultUrl, saveCharacter }) {
         onClick={save}
         style={{ padding: '4px 8px', background: 'rgba(41,217,217,0.1)',
           border: '1px solid rgba(41,217,217,0.3)', borderRadius: 5,
-          fontSize: 10, color: '#29D9D9', cursor: 'pointer', fontFamily: 'inherit', fontWeight: 700 }}
+          fontSize: 'var(--fs-xs)', color: '#29D9D9', cursor: 'pointer', fontFamily: 'inherit', fontWeight: 700 }}
       >저장</button>
       <button className="nopan nodrag"
         onClick={() => setShowSaveInput(false)}
         style={{ padding: '4px 7px', background: 'var(--node-bg)',
           border: '1px solid var(--sep)', borderRadius: 5,
-          fontSize: 10, color: 'var(--t4)', cursor: 'pointer', fontFamily: 'inherit' }}
+          fontSize: 'var(--fs-xs)', color: 'var(--t4)', cursor: 'pointer', fontFamily: 'inherit' }}
       >✕</button>
     </div>
   ) : (
@@ -229,7 +229,7 @@ function SaveAsCharacter({ resultUrl, saveCharacter }) {
       style={{
         width: '100%', padding: '5px 0', marginTop: 6,
         background: 'var(--node-bg)', border: '1px solid var(--sep2)',
-        borderRadius: 6, fontSize: 11, fontWeight: 700,
+        borderRadius: 6, fontSize: 'var(--fs-sm)', fontWeight: 700,
         color: 'var(--t3)', cursor: 'pointer', fontFamily: 'inherit',
       }}
     >👤 캐릭터로 저장</button>
@@ -245,7 +245,7 @@ function CharacterSheetButton({ id, data }) {
           marginTop: 6, padding: '7px 10px',
           background: 'rgba(200,241,53,0.07)',
           border: '1px solid rgba(200,241,53,0.35)',
-          borderRadius: 6, fontSize: 10, fontWeight: 600,
+          borderRadius: 6, fontSize: 'var(--fs-xs)', fontWeight: 600,
           color: 'var(--t1)', fontFamily: 'inherit',
           display: 'flex', alignItems: 'center', gap: 6,
         }}>
@@ -258,13 +258,13 @@ function CharacterSheetButton({ id, data }) {
           style={{
             width: '100%', padding: '5px 0', marginTop: 6,
             background: 'rgba(200,241,53,0.07)', border: '1px solid rgba(200,241,53,0.45)',
-            borderRadius: 6, fontSize: 11, fontWeight: 700,
+            borderRadius: 6, fontSize: 'var(--fs-sm)', fontWeight: 700,
             color: 'var(--t1)', cursor: 'pointer', fontFamily: 'inherit',
           }}
         >📋 캐릭터 시트 생성</button>
       )}
       {data.sheetError && (
-        <div style={{ marginTop: 4, fontSize: 10, color: 'rgba(227,64,84,0.8)' }}>
+        <div style={{ marginTop: 4, fontSize: 'var(--fs-xs)', color: 'rgba(227,64,84,0.8)' }}>
           ⚠ {data.sheetError}
         </div>
       )}

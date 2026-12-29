@@ -20,7 +20,7 @@ export default function ConfirmDeleteModal({ onCancel, onConfirm }) {
           minWidth: 260,
         }}
       >
-        <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--t1)' }}>선택한 항목을 삭제할까요?</div>
+        <div style={{ fontSize: 'var(--fs-xl)', fontWeight: 700, color: 'var(--t1)' }}>선택한 항목을 삭제할까요?</div>
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
           <button
             onClick={onCancel}
@@ -28,7 +28,7 @@ export default function ConfirmDeleteModal({ onCancel, onConfirm }) {
               padding: '7px 16px', borderRadius: 7,
               border: '1px solid rgba(255,255,255,0.15)',
               background: 'transparent', color: 'var(--t2)',
-              cursor: 'pointer', fontSize: 13, fontWeight: 600,
+              cursor: 'pointer', fontSize: 'var(--fs-lg)', fontWeight: 600,
             }}
           >취소</button>
           <button
@@ -37,7 +37,7 @@ export default function ConfirmDeleteModal({ onCancel, onConfirm }) {
             style={{
               padding: '7px 16px', borderRadius: 7, border: 'none',
               background: '#E34054', color: '#fff',
-              cursor: 'pointer', fontSize: 13, fontWeight: 700,
+              cursor: 'pointer', fontSize: 'var(--fs-lg)', fontWeight: 700,
             }}
           >삭제</button>
         </div>

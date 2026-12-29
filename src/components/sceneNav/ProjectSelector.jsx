@@ -141,20 +141,20 @@ export default function ProjectSelector({ projects, activeProject, saveState, sa
         <input autoFocus value={renameName} onChange={e => setRenameName(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter') handleRename(p.id); if (e.key === 'Escape') setRenamingId(null) }}
           style={{ flex: 1, background: 'var(--node-input)', border: '1px solid rgba(41,217,217,0.35)',
-            borderRadius: 5, padding: '3px 7px', fontSize: 12, color: 'var(--t1)', outline: 'none', fontFamily: 'inherit' }} />
+            borderRadius: 5, padding: '3px 7px', fontSize: 'var(--fs-md)', color: 'var(--t1)', outline: 'none', fontFamily: 'inherit' }} />
         <button onClick={() => handleRename(p.id)} style={{ background: 'rgba(41,217,217,0.15)', border: '1px solid rgba(41,217,217,0.4)',
-          borderRadius: 5, padding: '3px 9px', fontSize: 11, fontWeight: 700, color: '#29D9D9', cursor: 'pointer', fontFamily: 'inherit' }}>✓</button>
+          borderRadius: 5, padding: '3px 9px', fontSize: 'var(--fs-sm)', fontWeight: 700, color: '#29D9D9', cursor: 'pointer', fontFamily: 'inherit' }}>✓</button>
       </div>
     )
     if (deletingId === p.id) return (
       <div key={p.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         padding: '7px 12px', gap: 8, background: 'rgba(227,64,84,0.08)' }}>
-        <span style={{ fontSize: 11, color: '#E34054', fontWeight: 600 }}>「{p.name}」 삭제?</span>
+        <span style={{ fontSize: 'var(--fs-sm)', color: '#E34054', fontWeight: 600 }}>「{p.name}」 삭제?</span>
         <div style={{ display: 'flex', gap: 5 }}>
           <button onClick={() => setDeletingId(null)} style={{ background: 'none', border: '1px solid var(--sep2)',
-            borderRadius: 5, padding: '3px 8px', fontSize: 11, color: 'var(--t3)', cursor: 'pointer', fontFamily: 'inherit' }}>취소</button>
+            borderRadius: 5, padding: '3px 8px', fontSize: 'var(--fs-sm)', color: 'var(--t3)', cursor: 'pointer', fontFamily: 'inherit' }}>취소</button>
           <button onClick={() => { onDelete(p.id); setDeletingId(null) }} style={{ background: 'rgba(227,64,84,0.15)',
-            border: '1px solid rgba(227,64,84,0.4)', borderRadius: 5, padding: '3px 8px', fontSize: 11,
+            border: '1px solid rgba(227,64,84,0.4)', borderRadius: 5, padding: '3px 8px', fontSize: 'var(--fs-sm)',
             fontWeight: 700, color: '#E34054', cursor: 'pointer', fontFamily: 'inherit' }}>삭제</button>
         </div>
       </div>
@@ -168,27 +168,27 @@ export default function ProjectSelector({ projects, activeProject, saveState, sa
         <div className="proj-row-wrap">
           <button className={`proj-item${isActive ? ' active' : ''}`} style={{ flex: 1 }}
             onClick={() => { if (!isActive && !isSwitching) onSwitch(p.id); setOpen(false) }}>
-            <span style={{ width: 12, fontSize: 10, color: '#29D9D9', flexShrink: 0 }}>{isActive ? '✓' : ''}</span>
-            <span style={{ fontSize: 12, fontWeight: isActive ? 700 : 500, color: 'var(--t1)', flex: 1,
+            <span style={{ width: 12, fontSize: 'var(--fs-xs)', color: '#29D9D9', flexShrink: 0 }}>{isActive ? '✓' : ''}</span>
+            <span style={{ fontSize: 'var(--fs-md)', fontWeight: isActive ? 700 : 500, color: 'var(--t1)', flex: 1,
               overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</span>
             {projCredits > 0 && (
-              <span style={{ fontSize: 10, color: '#29D9D9', fontWeight: 700, flexShrink: 0, marginLeft: 5 }}>💎{projCredits}</span>
+              <span style={{ fontSize: 'var(--fs-xs)', color: '#29D9D9', fontWeight: 700, flexShrink: 0, marginLeft: 5 }}>💎{projCredits}</span>
             )}
-            <span style={{ fontSize: 10, color: 'var(--t3)', flexShrink: 0, marginLeft: 4 }}>{fmtDate(p.updatedAt)}</span>
+            <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--t3)', flexShrink: 0, marginLeft: 4 }}>{fmtDate(p.updatedAt)}</span>
           </button>
           <div className="proj-row-actions">
             <button title="폴더로 이동" onClick={e => { e.stopPropagation(); setMovingId(isMoving ? null : p.id) }}
-              style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 11,
+              style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 'var(--fs-sm)',
                 color: isMoving ? '#29D9D9' : 'var(--t4)', padding: '0 5px' }}
               onMouseEnter={e => { if (!isMoving) e.currentTarget.style.color = '#29D9D9' }}
               onMouseLeave={e => { if (!isMoving) e.currentTarget.style.color = 'var(--t4)' }}>📂</button>
             <button title="이름 변경" onClick={e => { e.stopPropagation(); setRenamingId(p.id); setRenameName(p.name) }}
-              style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 11,
+              style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 'var(--fs-sm)',
                 color: 'var(--t4)', padding: '0 5px' }}
               onMouseEnter={e => e.currentTarget.style.color = '#29D9D9'}
               onMouseLeave={e => e.currentTarget.style.color = 'var(--t4)'}>✎</button>
             <button title="삭제" onClick={e => { e.stopPropagation(); setDeletingId(p.id) }}
-              style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 11,
+              style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 'var(--fs-sm)',
                 color: 'var(--t4)', padding: '0 10px 0 3px' }}
               onMouseEnter={e => e.currentTarget.style.color = '#E34054'}
               onMouseLeave={e => e.currentTarget.style.color = 'var(--t4)'}>🗑</button>
@@ -198,10 +198,10 @@ export default function ProjectSelector({ projects, activeProject, saveState, sa
         {/* 폴더 이동 피커 */}
         {isMoving && (
           <div className="proj-move-picker">
-            <div style={{ padding: '3px 10px 4px', fontSize: 10, fontWeight: 700, color: 'var(--t3)', letterSpacing: '0.06em' }}>MOVE TO</div>
+            <div style={{ padding: '3px 10px 4px', fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--t3)', letterSpacing: '0.06em' }}>MOVE TO</div>
             {renderProjectFolderPicker(null, p.id, 0)}
             {folders.length === 0 && (
-              <div style={{ padding: '4px 10px', fontSize: 11, color: 'var(--t3)' }}>폴더 없음</div>
+              <div style={{ padding: '4px 10px', fontSize: 'var(--fs-sm)', color: 'var(--t3)' }}>폴더 없음</div>
             )}
             {assignments[p.id] && (
               <button className="proj-move-opt" onClick={() => assignFolder(p.id, null)}>
@@ -224,7 +224,7 @@ export default function ProjectSelector({ projects, activeProject, saveState, sa
           onClick={() => assignFolder(projId, f.id)}>
           <span>📂</span>
           <span style={{ flex: 1 }}>{f.name}</span>
-          {assignments[projId] === f.id && <span style={{ color: '#29D9D9', fontSize: 10 }}>✓</span>}
+          {assignments[projId] === f.id && <span style={{ color: '#29D9D9', fontSize: 'var(--fs-xs)' }}>✓</span>}
         </button>,
         ...renderProjectFolderPicker(f.id, projId, depth + 1),
       ])
@@ -264,14 +264,14 @@ export default function ProjectSelector({ projects, activeProject, saveState, sa
     if (deletingFId === f.id) return (
       <div key={f.id} style={{ marginLeft: indent, display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         padding: '6px 12px', gap: 8, background: 'rgba(227,64,84,0.08)' }}>
-        <span style={{ fontSize: 11, color: '#E34054', fontWeight: 600 }}>
+        <span style={{ fontSize: 'var(--fs-sm)', color: '#E34054', fontWeight: 600 }}>
           「{f.name}」{hasChildren ? ' + 하위 폴더 전체' : ''} 삭제?
         </span>
         <div style={{ display: 'flex', gap: 5 }}>
           <button onClick={() => setDeletingFId(null)} style={{ background: 'none', border: '1px solid var(--sep2)',
-            borderRadius: 5, padding: '3px 8px', fontSize: 10, color: 'var(--t3)', cursor: 'pointer', fontFamily: 'inherit' }}>취소</button>
+            borderRadius: 5, padding: '3px 8px', fontSize: 'var(--fs-xs)', color: 'var(--t3)', cursor: 'pointer', fontFamily: 'inherit' }}>취소</button>
           <button onClick={() => deleteFolder(f.id)} style={{ background: 'rgba(227,64,84,0.15)',
-            border: '1px solid rgba(227,64,84,0.4)', borderRadius: 5, padding: '3px 8px', fontSize: 10,
+            border: '1px solid rgba(227,64,84,0.4)', borderRadius: 5, padding: '3px 8px', fontSize: 'var(--fs-xs)',
             fontWeight: 700, color: '#E34054', cursor: 'pointer', fontFamily: 'inherit' }}>삭제</button>
         </div>
       </div>
@@ -282,10 +282,10 @@ export default function ProjectSelector({ projects, activeProject, saveState, sa
         <input autoFocus value={renameFName} onChange={e => setRenameFName(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter') renameFolder(f.id); if (e.key === 'Escape') setRenamingFId(null) }}
           style={{ flex: 1, background: 'var(--node-input)', border: '1px solid rgba(41,217,217,0.35)',
-            borderRadius: 5, padding: '3px 7px', fontSize: 12, color: 'var(--t1)', outline: 'none', fontFamily: 'inherit' }} />
+            borderRadius: 5, padding: '3px 7px', fontSize: 'var(--fs-md)', color: 'var(--t1)', outline: 'none', fontFamily: 'inherit' }} />
         <button onClick={() => renameFolder(f.id)} style={{ background: 'rgba(41,217,217,0.15)',
           border: '1px solid rgba(41,217,217,0.4)', borderRadius: 5, padding: '3px 9px',
-          fontSize: 11, fontWeight: 700, color: '#29D9D9', cursor: 'pointer', fontFamily: 'inherit' }}>✓</button>
+          fontSize: 'var(--fs-sm)', fontWeight: 700, color: '#29D9D9', cursor: 'pointer', fontFamily: 'inherit' }}>✓</button>
       </div>
     )
 
@@ -297,27 +297,27 @@ export default function ProjectSelector({ projects, activeProject, saveState, sa
         <div className="proj-row-wrap">
           <button className="proj-folder-row" style={{ flex: 1 }}
             onClick={() => setCollapsedFolders(c => ({ ...c, [f.id]: !c[f.id] }))}>
-            <span style={{ fontSize: 11, lineHeight: 1 }}>📂</span>
-            <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--t1)', flex: 1,
+            <span style={{ fontSize: 'var(--fs-sm)', lineHeight: 1 }}>📂</span>
+            <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--t1)', flex: 1,
               overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.name}</span>
             {treeCredits > 0 && (
-              <span style={{ fontSize: 10, color: '#29D9D9', fontWeight: 700, marginRight: 5 }}>💎{treeCredits}</span>
+              <span style={{ fontSize: 'var(--fs-xs)', color: '#29D9D9', fontWeight: 700, marginRight: 5 }}>💎{treeCredits}</span>
             )}
-            <span style={{ fontSize: 10, color: 'var(--t3)', marginRight: 4 }}>{treeProjects.length}</span>
-            <span style={{ fontSize: 10, color: 'var(--t3)', transition: 'transform 0.15s',
+            <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--t3)', marginRight: 4 }}>{treeProjects.length}</span>
+            <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--t3)', transition: 'transform 0.15s',
               transform: collapsed ? 'rotate(-90deg)' : 'none' }}>▾</span>
           </button>
           <div className="proj-row-actions">
             <button title="폴더 이동" onClick={e => { e.stopPropagation(); setMovingFId(isMovingThis ? null : f.id) }}
-              style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 11,
+              style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 'var(--fs-sm)',
                 color: isMovingThis ? '#29D9D9' : 'var(--t4)', padding: '0 4px' }}>↗</button>
             <button title="폴더 이름 변경" onClick={e => { e.stopPropagation(); setRenamingFId(f.id); setRenameFName(f.name) }}
-              style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 10,
+              style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 'var(--fs-xs)',
                 color: 'var(--t4)', padding: '0 5px' }}
               onMouseEnter={e => e.currentTarget.style.color = '#29D9D9'}
               onMouseLeave={e => e.currentTarget.style.color = 'var(--t4)'}>✎</button>
             <button title="폴더 삭제" onClick={e => { e.stopPropagation(); setDeletingFId(f.id) }}
-              style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 10,
+              style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 'var(--fs-xs)',
                 color: 'var(--t4)', padding: '0 10px 0 3px' }}
               onMouseEnter={e => e.currentTarget.style.color = '#E34054'}
               onMouseLeave={e => e.currentTarget.style.color = 'var(--t4)'}>🗑</button>
@@ -326,13 +326,13 @@ export default function ProjectSelector({ projects, activeProject, saveState, sa
 
         {isMovingThis && (
           <div className="proj-move-picker">
-            <div style={{ padding: '3px 10px 4px', fontSize: 10, fontWeight: 700, color: 'var(--t3)', letterSpacing: '0.06em' }}>이동할 위치</div>
+            <div style={{ padding: '3px 10px 4px', fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--t3)', letterSpacing: '0.06em' }}>이동할 위치</div>
             <button className="proj-move-opt" onClick={() => moveFolderToParent(f.id, null)}>
               <span>🗂</span><span style={{ flex: 1 }}>루트로 이동</span>
             </button>
             {validTargets}
             {validTargets.length === 0 && (
-              <div style={{ padding: '4px 10px', fontSize: 11, color: 'var(--t3)' }}>이동 가능한 폴더 없음</div>
+              <div style={{ padding: '4px 10px', fontSize: 'var(--fs-sm)', color: 'var(--t3)' }}>이동 가능한 폴더 없음</div>
             )}
           </div>
         )}
@@ -342,7 +342,7 @@ export default function ProjectSelector({ projects, activeProject, saveState, sa
             {f.children.map(child => renderFolderTree(child, depth + 1))}
             {fProjects.map(renderProject)}
             {fProjects.length === 0 && f.children.length === 0 && (
-              <div style={{ padding: '4px 12px', fontSize: 10, color: 'var(--t3)' }}>비어있음</div>
+              <div style={{ padding: '4px 12px', fontSize: 'var(--fs-xs)', color: 'var(--t3)' }}>비어있음</div>
             )}
           </div>
         )}
@@ -356,21 +356,21 @@ export default function ProjectSelector({ projects, activeProject, saveState, sa
         {/* 트리거 */}
         {editingTrigger ? (
           <div style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '4px 6px' }}>
-            <span style={{ fontSize: 13, lineHeight: 1 }}>📁</span>
+            <span style={{ fontSize: 'var(--fs-lg)', lineHeight: 1 }}>📁</span>
             <input ref={triggerInputRef} autoFocus value={triggerName}
               onChange={e => setTriggerName(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter') commitTriggerEdit(); if (e.key === 'Escape') setEditingTrigger(false) }}
               onBlur={commitTriggerEdit}
               style={{ flex: 1, background: 'transparent', border: 'none',
                 borderBottom: '1.5px solid rgba(41,217,217,0.6)',
-                fontSize: 12, fontWeight: 700, color: 'var(--t1)',
+                fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--t1)',
                 outline: 'none', fontFamily: 'inherit', padding: '1px 2px' }} />
           </div>
         ) : (
           <button className="proj-trigger"
             onClick={() => { if (!isSwitching) { setOpen(o => !o); setCreating(false); setRenamingId(null) } }}>
-            <span style={{ fontSize: 13, lineHeight: 1 }}>📁</span>
-            <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--t1)',
+            <span style={{ fontSize: 'var(--fs-lg)', lineHeight: 1 }}>📁</span>
+            <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--t1)',
               maxWidth: 100, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
               flex: 1, textAlign: 'left' }}
               onDoubleClick={isSwitching ? undefined : startTriggerEdit} title="더블클릭으로 이름 변경">
@@ -379,22 +379,22 @@ export default function ProjectSelector({ projects, activeProject, saveState, sa
                 : (activeProject?.name ?? '새 프로젝트')}
             </span>
             {isSwitching
-              ? <span style={{ fontSize: 10, color: '#29D9D9', flexShrink: 0, animation: 'spin 1s linear infinite' }}>⟳</span>
-              : <span style={{ fontSize: 10, color: 'var(--t3)', flexShrink: 0 }}>▾</span>
+              ? <span style={{ fontSize: 'var(--fs-xs)', color: '#29D9D9', flexShrink: 0, animation: 'spin 1s linear infinite' }}>⟳</span>
+              : <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--t3)', flexShrink: 0 }}>▾</span>
             }
           </button>
         )}
 
         {/* 저장 상태 + 크레딧 */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, paddingLeft: 7, marginTop: 1 }}>
-          <span style={{ fontSize: 10, color: isSwitching ? '#29D9D9' : 'var(--t3)' }}>
+          <span style={{ fontSize: 'var(--fs-xs)', color: isSwitching ? '#29D9D9' : 'var(--t3)' }}>
             {isSwitching && '전환 중...'}
             {!isSwitching && saveState === 'pending' && '저장 중…'}
             {!isSwitching && saveState === 'conflict' && '저장 멈춤 — 다른 창과 겹침'}
             {!isSwitching && saveState === 'saved' && savedAt && `저장됨 ${fmtTime(savedAt)}`}
           </span>
           {totalCredits > 0 && (
-            <span style={{ fontSize: 10, color: 'var(--t2)', fontWeight: 700 }}>💎 {totalCredits}cr</span>
+            <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--t2)', fontWeight: 700 }}>💎 {totalCredits}cr</span>
           )}
         </div>
       </div>
@@ -413,7 +413,7 @@ export default function ProjectSelector({ projects, activeProject, saveState, sa
 
           {/* ── 날짜 그룹 섹션 ── */}
           {projects.length === 0 && (
-            <div style={{ padding: '9px 14px', fontSize: 11, color: 'var(--t3)' }}>저장된 프로젝트 없음</div>
+            <div style={{ padding: '9px 14px', fontSize: 'var(--fs-sm)', color: 'var(--t3)' }}>저장된 프로젝트 없음</div>
           )}
           {dateGroups.map(({ label, projects: gProjects }) => (
             <div key={label}>
@@ -431,13 +431,13 @@ export default function ProjectSelector({ projects, activeProject, saveState, sa
                 onChange={e => setNewFolderName(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter') createFolder(); if (e.key === 'Escape') setCreatingFolder(false) }}
                 style={{ flex: 1, background: 'var(--node-input)', border: '1px solid rgba(41,217,217,0.35)',
-                  borderRadius: 5, padding: '4px 8px', fontSize: 12, color: 'var(--t1)', outline: 'none', fontFamily: 'inherit' }} />
+                  borderRadius: 5, padding: '4px 8px', fontSize: 'var(--fs-md)', color: 'var(--t1)', outline: 'none', fontFamily: 'inherit' }} />
               <button onClick={createFolder} style={{ background: 'rgba(41,217,217,0.15)', border: '1px solid rgba(41,217,217,0.4)',
-                borderRadius: 5, padding: '4px 10px', fontSize: 11, fontWeight: 700, color: '#29D9D9', cursor: 'pointer', fontFamily: 'inherit' }}>확인</button>
+                borderRadius: 5, padding: '4px 10px', fontSize: 'var(--fs-sm)', fontWeight: 700, color: '#29D9D9', cursor: 'pointer', fontFamily: 'inherit' }}>확인</button>
             </div>
           ) : (
-            <button className="proj-new-btn" style={{ color: 'var(--t3)', fontSize: 11 }} onClick={() => setCreatingFolder(true)}>
-              <span style={{ fontSize: 14, lineHeight: 1 }}>+</span>
+            <button className="proj-new-btn" style={{ color: 'var(--t3)', fontSize: 'var(--fs-sm)' }} onClick={() => setCreatingFolder(true)}>
+              <span style={{ fontSize: 'var(--fs-xl)', lineHeight: 1 }}>+</span>
               새 폴더
             </button>
           )}
@@ -449,9 +449,9 @@ export default function ProjectSelector({ projects, activeProject, saveState, sa
                 onChange={e => setNewName(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter') handleCreate(); if (e.key === 'Escape') setCreating(false) }}
                 style={{ flex: 1, background: 'var(--node-input)', border: '1px solid rgba(41,217,217,0.35)',
-                  borderRadius: 5, padding: '4px 8px', fontSize: 12, color: 'var(--t1)', outline: 'none', fontFamily: 'inherit' }} />
+                  borderRadius: 5, padding: '4px 8px', fontSize: 'var(--fs-md)', color: 'var(--t1)', outline: 'none', fontFamily: 'inherit' }} />
               <button onClick={handleCreate} style={{ background: 'rgba(41,217,217,0.15)', border: '1px solid rgba(41,217,217,0.4)',
-                borderRadius: 5, padding: '4px 10px', fontSize: 11, fontWeight: 700, color: '#29D9D9', cursor: 'pointer', fontFamily: 'inherit' }}>확인</button>
+                borderRadius: 5, padding: '4px 10px', fontSize: 'var(--fs-sm)', fontWeight: 700, color: '#29D9D9', cursor: 'pointer', fontFamily: 'inherit' }}>확인</button>
             </div>
           ) : (
             <button className="proj-new-btn" onClick={() => setCreating(true)}>

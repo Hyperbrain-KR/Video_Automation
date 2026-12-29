@@ -46,7 +46,7 @@ const VIDEO_PROMPT_TYPES = ['claudeVideo', 'claudeSeedance']
 const VIDEO_CHAR_LIMIT = 2500
 
 const tinyBtn = (active = false) => ({
-  fontSize: 10, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer',
+  fontSize: 'var(--fs-xs)', fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer',
   color: active ? C.cyan : 'var(--t3)',
   background: active ? 'rgba(41,217,217,0.1)' : 'var(--node-section)',
   border: `1px solid ${active ? 'rgba(41,217,217,0.3)' : 'var(--sep)'}`,
@@ -62,7 +62,7 @@ const promptBox = {
   wordBreak: 'break-word',
   lineHeight: 1.6,
   color: 'var(--t2)',
-  fontSize: 12,
+  fontSize: 'var(--fs-md)',
   maxHeight: 180,
   overflowY: 'auto',
 }
@@ -72,17 +72,17 @@ const textareaStyle = {
   background: 'var(--node-input)',
   border: '1.5px solid rgba(41,217,217,0.5)',
   borderRadius: 8, padding: '9px 11px',
-  fontSize: 12, fontFamily: 'inherit', resize: 'vertical',
+  fontSize: 'var(--fs-md)', fontFamily: 'inherit', resize: 'vertical',
   outline: 'none', color: C.light, lineHeight: 1.6, boxSizing: 'border-box',
 }
 
 const secondaryBtn = {
-  flex: 1, padding: '7px 0', borderRadius: 7, cursor: 'pointer', fontSize: 12, fontFamily: 'inherit',
+  flex: 1, padding: '7px 0', borderRadius: 7, cursor: 'pointer', fontSize: 'var(--fs-md)', fontFamily: 'inherit',
   background: 'var(--node-section)', color: C.muted, border: '1px solid var(--sep2)',
 }
 
 const primaryBtn = enabled => ({
-  flex: 2, padding: '7px 0', borderRadius: 7, fontSize: 12, fontWeight: 700, fontFamily: 'inherit',
+  flex: 2, padding: '7px 0', borderRadius: 7, fontSize: 'var(--fs-md)', fontWeight: 700, fontFamily: 'inherit',
   background: 'linear-gradient(135deg, #1F41B0 0%, #29D9D9 100%)', color: '#F4F4F4', border: 'none',
   boxShadow: enabled ? '0 2px 12px rgba(41,217,217,0.35)' : 'none',
   opacity: enabled ? 1 : 0.55, cursor: enabled ? 'pointer' : 'not-allowed',
@@ -94,7 +94,7 @@ function CharCount({ text, charLimit }) {
   const over = len > charLimit
   return (
     <div style={{
-      textAlign: 'right', fontSize: 10, fontWeight: 700, marginTop: 4,
+      textAlign: 'right', fontSize: 'var(--fs-xs)', fontWeight: 700, marginTop: 4,
       color: over ? C.red : len > charLimit * 0.9 ? '#f59e0b' : 'var(--t4)',
       transition: 'color 0.2s',
     }}>
@@ -107,7 +107,7 @@ function CharCount({ text, charLimit }) {
 // 안전 수정이 적용된 상태에서만 보인다 — 그 뒤 프롬프트를 고치거나 새로 만들면 사라진다
 function SafetyFixBadge({ fix, onRevert }) {
   const [open, setOpen] = useState(false)
-  const small = { fontSize: 10, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer', borderRadius: 4, padding: '2px 7px' }
+  const small = { fontSize: 'var(--fs-xs)', fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer', borderRadius: 4, padding: '2px 7px' }
   return (
     <div className="nopan nodrag" style={{ marginTop: 8 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -185,9 +185,9 @@ function FeedbackPanel({ prompt, charLimit, projectId, disabled, onDone }) {
   return (
     <div style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid var(--sep)' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-        <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--t3)' }}>피드백으로 고치기</span>
+        <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--t3)' }}>피드백으로 고치기</span>
         <button className="nopan nodrag" onClick={() => setOpen(false)}
-          style={{ fontSize: 10, fontWeight: 700, color: 'var(--t3)', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit' }}>
+          style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--t3)', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit' }}>
           접기 ▴
         </button>
       </div>
@@ -220,7 +220,7 @@ function FeedbackPanel({ prompt, charLimit, projectId, disabled, onDone }) {
             <div key={i} style={{ position: 'relative', flexShrink: 0 }}>
               <img src={img.previewUrl} alt="" style={{ width: 44, height: 44, objectFit: 'cover', borderRadius: 5, border: '1px solid rgba(41,217,217,0.35)', display: 'block' }} />
               <button className="nopan nodrag" onClick={() => setImages(prev => prev.filter((_, j) => j !== i))} title="이미지 빼기"
-                style={{ position: 'absolute', top: -6, right: -6, width: 18, height: 18, borderRadius: '50%', background: C.red, border: 'none', cursor: 'pointer', fontSize: 10, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}>
+                style={{ position: 'absolute', top: -6, right: -6, width: 18, height: 18, borderRadius: '50%', background: C.red, border: 'none', cursor: 'pointer', fontSize: 'var(--fs-xs)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}>
                 ✕
               </button>
             </div>
@@ -236,10 +236,10 @@ function FeedbackPanel({ prompt, charLimit, projectId, disabled, onDone }) {
                 onChange={e => { addImage(e.target.files[0]); e.target.value = '' }} />
             </label>
           )}
-          <span style={{ marginLeft: 'auto', fontSize: 10, color: 'var(--t3)' }}>⌘↵ 반영</span>
+          <span style={{ marginLeft: 'auto', fontSize: 'var(--fs-xs)', color: 'var(--t3)' }}>⌘↵ 반영</span>
         </div>
       </div>
-      {error && <div style={{ marginTop: 6, fontSize: 10, color: C.red }}>⚠ {error}</div>}
+      {error && <div style={{ marginTop: 6, fontSize: 'var(--fs-xs)', color: C.red }}>⚠ {error}</div>}
       <div style={{ display: 'flex', gap: 7, marginTop: 8 }}>
         <button className="nopan nodrag" onClick={send} disabled={!canSend} style={primaryBtn(canSend)}>
           {busy ? <span className="typing-dots"><span /><span /><span /></span> : '피드백 반영'}
@@ -320,7 +320,7 @@ export default function ClaudeNode({ id, data, selected }) {
 
   const genBtnStyle = {
     width: '100%', padding: '8px 0', borderRadius: 7,
-    fontWeight: 700, fontSize: 12, letterSpacing: '0.05em', fontFamily: 'inherit',
+    fontWeight: 700, fontSize: 'var(--fs-md)', letterSpacing: '0.05em', fontFamily: 'inherit',
     cursor: isLoading ? 'not-allowed' : 'pointer', transition: 'all 0.15s',
     background: isLoading ? 'var(--node-bg)' : hasPrompt ? 'var(--btn-done-bg)' : 'linear-gradient(135deg, #b84e1a 0%, #D4622A 100%)',
     color: isLoading ? 'var(--t3)' : hasPrompt ? 'var(--btn-done-text)' : '#F4F4F4',
@@ -345,15 +345,15 @@ export default function ClaudeNode({ id, data, selected }) {
       {/* 헤더 */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 8 }}>
         <span style={{
-          fontSize: 10, fontWeight: 800, letterSpacing: '0.1em',
+          fontSize: 'var(--fs-xs)', fontWeight: 800, letterSpacing: '0.1em',
           color: C.orange, background: 'rgba(212,98,42,0.15)',
           border: '1px solid rgba(212,98,42,0.35)',
           borderRadius: 4, padding: '2px 6px', textTransform: 'uppercase',
         }}>Claude</span>
-        <span style={{ fontSize: 12, fontWeight: 600, color: C.light, flex: 1 }}>{data.label}</span>
+        <span style={{ fontSize: 'var(--fs-md)', fontWeight: 600, color: C.light, flex: 1 }}>{data.label}</span>
         <span style={{
           display: 'inline-flex', alignItems: 'center', gap: 5,
-          fontSize: 10, fontWeight: 700, letterSpacing: '0.05em',
+          fontSize: 'var(--fs-xs)', fontWeight: 700, letterSpacing: '0.05em',
           color: status === 'error' ? C.red : status === 'idle' ? C.muted : C.cyan,
         }}>
           <span style={{
@@ -365,7 +365,7 @@ export default function ClaudeNode({ id, data, selected }) {
       </div>
 
       {!hasPrompt && (
-        <div style={{ fontSize: 11, color: C.muted, lineHeight: 1.5, marginBottom: 10 }}>
+        <div style={{ fontSize: 'var(--fs-sm)', color: C.muted, lineHeight: 1.5, marginBottom: 10 }}>
           {data.description ?? '앵커 + 입력 → 프롬프트 생성'}
         </div>
       )}
@@ -395,7 +395,7 @@ export default function ClaudeNode({ id, data, selected }) {
                 }} />
               </div>
               <span style={{
-                fontSize: 10, fontWeight: 700, letterSpacing: '0.04em',
+                fontSize: 'var(--fs-xs)', fontWeight: 700, letterSpacing: '0.04em',
                 color: active ? color : 'var(--t3)',
                 textShadow: active ? `0 0 8px ${glow}` : 'none',
                 transition: 'color 0.2s',
@@ -412,7 +412,7 @@ export default function ClaudeNode({ id, data, selected }) {
         const SHOT_OPTIONS = [null, 1, 2, 3, 4, 5]
         return (
           <div className="nopan nodrag" style={{ marginBottom: 10, display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', color: 'var(--t3)', textTransform: 'uppercase', flexShrink: 0 }}>샷 수</span>
+            <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, letterSpacing: '0.08em', color: 'var(--t3)', textTransform: 'uppercase', flexShrink: 0 }}>샷 수</span>
             <div style={{ display: 'flex', gap: 4, flex: 1 }}>
               {SHOT_OPTIONS.map(opt => {
                 const active = opt === null ? isFree : shotCount === opt
@@ -420,7 +420,7 @@ export default function ClaudeNode({ id, data, selected }) {
                   <button key={opt ?? 'free'} className="nopan nodrag"
                     onClick={() => updateNodeData(id, { seedanceShotCount: opt ?? undefined })}
                     style={{
-                      flex: 1, padding: '4px 0', fontSize: 10, fontWeight: 700,
+                      flex: 1, padding: '4px 0', fontSize: 'var(--fs-xs)', fontWeight: 700,
                       borderRadius: 4, fontFamily: 'inherit', cursor: 'pointer',
                       color: active ? '#e040fb' : 'var(--t3)',
                       background: active ? 'rgba(224,64,251,0.12)' : 'transparent',
@@ -451,7 +451,7 @@ export default function ClaudeNode({ id, data, selected }) {
       {/* 오류 메시지 */}
       {status === 'error' && data.error && (
         <div style={{
-          marginTop: 8, fontSize: 10, color: C.red,
+          marginTop: 8, fontSize: 'var(--fs-xs)', color: C.red,
           padding: '5px 8px', background: 'rgba(227,64,84,0.08)',
           border: '1px solid rgba(227,64,84,0.18)', borderRadius: 6, lineHeight: 1.5,
         }}>
@@ -463,7 +463,7 @@ export default function ClaudeNode({ id, data, selected }) {
       {hasPrompt && (
         <div style={{ marginTop: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginBottom: 6 }}>
-            <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.07em', color: 'var(--t3)', textTransform: 'uppercase', flex: 1 }}>
+            <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, letterSpacing: '0.07em', color: 'var(--t3)', textTransform: 'uppercase', flex: 1 }}>
               프롬프트
             </span>
             {!editing && (

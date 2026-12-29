@@ -29,20 +29,20 @@ function ProjectImgCell({ item, selected, onSelect }) {
       }
       <div style={{
         position: 'absolute', top: 4, left: 4, padding: '1px 5px', borderRadius: 3,
-        fontSize: 10, fontWeight: 700,
+        fontSize: 'var(--fs-xs)', fontWeight: 700,
         background: item.tag === '캐릭터' ? 'rgba(200,241,53,0.85)' : 'rgba(100,160,255,0.85)',
         color: '#111',
       }}>{item.tag}</div>
       <div style={{
         position: 'absolute', bottom: 0, left: 0, right: 0,
         background: 'linear-gradient(transparent,rgba(0,0,0,0.75))',
-        padding: '10px 4px 3px', fontSize: 10, color: 'rgba(255,255,255,0.8)',
+        padding: '10px 4px 3px', fontSize: 'var(--fs-xs)', color: 'rgba(255,255,255,0.8)',
         whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
       }}>{item.label}</div>
       {selected && (
         <div style={{
           position: 'absolute', top: 4, right: 4, width: 16, height: 16, borderRadius: '50%',
-          background: '#C8F135', color: '#1a1a00', fontSize: 10, fontWeight: 900,
+          background: '#C8F135', color: '#1a1a00', fontSize: 'var(--fs-xs)', fontWeight: 900,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
         }}>✓</div>
       )}
@@ -160,12 +160,12 @@ function RegisterModal({ onClose, onRegistered }) {
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '32px 20px', gap: 12 }}>
             <div style={{ width: 52, height: 52, borderRadius: '50%', background: 'var(--drop-accent-focused)', border: '2px solid var(--drop-border)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22 }}>✦</div>
             <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--drop-accent)' }}>{regSuccessName}</div>
-            <div style={{ fontSize: 11, color: 'var(--drop-fg3)', textAlign: 'center', lineHeight: 1.6 }}>
+            <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--drop-fg3)', textAlign: 'center', lineHeight: 1.6 }}>
               Higgsfield 계정에 등록됐어요.<br/>이제 @멘션으로 프롬프트에 넣을 수 있어요.
             </div>
             <div style={{ display: 'flex', gap: 8, width: '100%', marginTop: 4 }}>
-              <button onClick={onClose} style={{ flex: 1, padding: 9, borderRadius: 8, background: 'var(--drop-btn-bg)', border: '1px solid var(--drop-sep)', color: 'var(--drop-fg3)', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>닫기</button>
-              <button onClick={resetForm} style={{ flex: 1, padding: 9, borderRadius: 8, background: 'var(--drop-accent)', border: 'none', color: '#000', fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>+ 하나 더 추가</button>
+              <button onClick={onClose} style={{ flex: 1, padding: 9, borderRadius: 8, background: 'var(--drop-btn-bg)', border: '1px solid var(--drop-sep)', color: 'var(--drop-fg3)', fontSize: 'var(--fs-md)', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>닫기</button>
+              <button onClick={resetForm} style={{ flex: 1, padding: 9, borderRadius: 8, background: 'var(--drop-accent)', border: 'none', color: '#000', fontSize: 'var(--fs-md)', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>+ 하나 더 추가</button>
             </div>
           </div>
         ) : (
@@ -173,8 +173,8 @@ function RegisterModal({ onClose, onRegistered }) {
           <>
             {/* 헤더 */}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px 12px', borderBottom: '1px solid var(--drop-sep)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 700, color: 'var(--drop-fg)' }}>
-                <div style={{ width: 22, height: 22, borderRadius: 6, background: 'var(--drop-accent-focused)', border: '1px solid var(--drop-border)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11 }}>✦</div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 'var(--fs-xl)', fontWeight: 700, color: 'var(--drop-fg)' }}>
+                <div style={{ width: 22, height: 22, borderRadius: 6, background: 'var(--drop-accent-focused)', border: '1px solid var(--drop-border)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--fs-sm)' }}>✦</div>
                 새 Element 등록
               </div>
               <button onClick={onClose} style={{ width: 28, height: 28, borderRadius: 7, background: 'transparent', border: 'none', cursor: 'pointer', color: 'var(--drop-fg4)', fontSize: 16, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>✕</button>
@@ -189,7 +189,7 @@ function RegisterModal({ onClose, onRegistered }) {
                     flex: 1, padding: '5px 4px', borderRadius: 6, border: 'none',
                     background: regActiveTab === key ? 'var(--drop-bg)' : 'transparent',
                     color: regActiveTab === key ? 'var(--drop-fg)' : 'var(--drop-fg4)',
-                    fontSize: 11, fontWeight: regActiveTab === key ? 600 : 500,
+                    fontSize: 'var(--fs-sm)', fontWeight: regActiveTab === key ? 600 : 500,
                     cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap',
                     boxShadow: regActiveTab === key ? '0 1px 4px rgba(0,0,0,0.25)' : 'none',
                     transition: 'all .15s',
@@ -217,9 +217,9 @@ function RegisterModal({ onClose, onRegistered }) {
                     ) : (
                       <>
                         <span style={{ fontSize: 28, opacity: .5 }}>🖼</span>
-                        <span style={{ fontSize: 12, color: 'var(--drop-fg3)', fontWeight: 500 }}>이미지를 드래그하거나 클릭하여 선택</span>
-                        <span style={{ fontSize: 10, color: 'var(--drop-fg4)' }}>JPG · PNG · WEBP · 최대 10MB</span>
-                        <span style={{ position: 'absolute', bottom: 10, fontSize: 10, color: 'var(--drop-accent)', opacity: 0.6 }}>⌘V 붙여넣기 가능</span>
+                        <span style={{ fontSize: 'var(--fs-md)', color: 'var(--drop-fg3)', fontWeight: 500 }}>이미지를 드래그하거나 클릭하여 선택</span>
+                        <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--drop-fg4)' }}>JPG · PNG · WEBP · 최대 10MB</span>
+                        <span style={{ position: 'absolute', bottom: 10, fontSize: 'var(--fs-xs)', color: 'var(--drop-accent)', opacity: 0.6 }}>⌘V 붙여넣기 가능</span>
                       </>
                     )}
                   </div>
@@ -230,7 +230,7 @@ function RegisterModal({ onClose, onRegistered }) {
               {regActiveTab === 'project' && (
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 5, maxHeight: 190, overflowY: 'auto' }}>
                   {projectImgs.length === 0 ? (
-                    <div style={{ gridColumn: '1/-1', padding: '20px 0', textAlign: 'center', fontSize: 11, color: 'var(--drop-fg4)' }}>
+                    <div style={{ gridColumn: '1/-1', padding: '20px 0', textAlign: 'center', fontSize: 'var(--fs-sm)', color: 'var(--drop-fg4)' }}>
                       생성된 이미지가 없습니다
                     </div>
                   ) : projectImgs.map((img, i) => (
@@ -251,10 +251,10 @@ function RegisterModal({ onClose, onRegistered }) {
                     style={{ width: 40, height: 40, borderRadius: 6, objectFit: 'cover', border: '1px solid rgba(200,241,53,0.3)', flexShrink: 0 }}
                   />
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 11, fontWeight: 600, color: '#C8F135', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: '#C8F135', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {regFile ? regFile.name : regSelectedProjectImg?.label}
                     </div>
-                    <div style={{ fontSize: 10, color: 'var(--drop-fg4)', marginTop: 1 }}>
+                    <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--drop-fg4)', marginTop: 1 }}>
                       {regFile ? '📁 로컬 파일' : (regSelectedProjectImg?.tag === '캐릭터' ? '🧑 캐릭터 레퍼런스' : '🎬 씬 생성 이미지')}
                     </div>
                   </div>
@@ -265,21 +265,21 @@ function RegisterModal({ onClose, onRegistered }) {
 
               {/* 이름 */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--drop-fg4)', textTransform: 'uppercase', letterSpacing: '.06em' }}>
+                <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--drop-fg4)', textTransform: 'uppercase', letterSpacing: '.06em' }}>
                   이름 <span style={{ color: 'var(--drop-fg4)', fontWeight: 400, textTransform: 'none', letterSpacing: 0, opacity: 0.6 }}>— 선택사항</span>
                 </div>
                 <input value={regName} onChange={e => setRegName(e.target.value)}
                   placeholder="비워두면 Higgsfield가 자동 생성"
-                  style={{ background: 'var(--drop-input-bg)', border: '1px solid var(--drop-sep)', borderRadius: 8, padding: '9px 12px', fontSize: 12, fontFamily: 'inherit', color: 'var(--drop-fg)', outline: 'none', width: '100%' }} />
+                  style={{ background: 'var(--drop-input-bg)', border: '1px solid var(--drop-sep)', borderRadius: 8, padding: '9px 12px', fontSize: 'var(--fs-md)', fontFamily: 'inherit', color: 'var(--drop-fg)', outline: 'none', width: '100%' }} />
               </div>
 
               {/* 카테고리 */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--drop-fg4)', textTransform: 'uppercase', letterSpacing: '.06em' }}>카테고리</div>
+                <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--drop-fg4)', textTransform: 'uppercase', letterSpacing: '.06em' }}>카테고리</div>
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                   {[['auto','✨ Auto'], ['character','🧑 Character'], ['environment','🌍 Environment'], ['prop','📦 Prop']].map(([v, l]) => (
                     <div key={v} onClick={() => setRegCategory(v)} style={{
-                      padding: '5px 11px', borderRadius: 20, cursor: 'pointer', fontSize: 11, fontWeight: regCategory === v ? 700 : 500,
+                      padding: '5px 11px', borderRadius: 20, cursor: 'pointer', fontSize: 'var(--fs-sm)', fontWeight: regCategory === v ? 700 : 500,
                       border: regCategory === v ? '1px solid var(--drop-border)' : '1px solid var(--drop-sep)',
                       background: regCategory === v ? 'var(--drop-accent-focused)' : 'var(--drop-btn-bg)',
                       color: regCategory === v ? 'var(--drop-accent)' : 'var(--drop-fg3)',
@@ -289,7 +289,7 @@ function RegisterModal({ onClose, onRegistered }) {
                 </div>
               </div>
 
-              {regError && <div style={{ fontSize: 11, color: '#ff7070' }}>⚠ {regError}</div>}
+              {regError && <div style={{ fontSize: 'var(--fs-sm)', color: '#ff7070' }}>⚠ {regError}</div>}
             </div>
 
             {/* 푸터 */}
@@ -303,7 +303,7 @@ function RegisterModal({ onClose, onRegistered }) {
                 width: '100%', padding: 11,
                 background: !regHasSource || regLoading ? 'var(--drop-sep)' : 'var(--drop-accent)',
                 border: !regHasSource || regLoading ? '1px solid var(--drop-sep)' : 'none',
-                borderRadius: 9, fontSize: 13, fontWeight: 700, fontFamily: 'inherit',
+                borderRadius: 9, fontSize: 'var(--fs-lg)', fontWeight: 700, fontFamily: 'inherit',
                 color: !regHasSource || regLoading ? 'var(--drop-fg4)' : '#000',
                 cursor: !regHasSource || regLoading ? 'not-allowed' : 'pointer', transition: 'all .15s',
               }}>
@@ -374,19 +374,19 @@ export default function ElementsPicker({ value, onChange }) {
   return (
     <div style={{ position: 'relative' }} ref={elemPickerRef}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <span style={{ fontSize: 10, color: 'var(--t3)', width: 36, flexShrink: 0 }}>Elements</span>
+        <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--t3)', width: 36, flexShrink: 0 }}>Elements</span>
         <div style={{ flex: 1, display: 'flex', flexWrap: 'wrap', gap: 4, alignItems: 'center' }}>
           {selectedElemNames.map(name => (
             <span key={name} style={{
               display: 'inline-flex', alignItems: 'center', gap: 3,
               background: 'rgba(200,241,53,0.12)', border: '1px solid rgba(200,241,53,0.35)',
               borderRadius: 4, padding: '2px 6px',
-              fontSize: 10, fontWeight: 700, color: '#C8F135',
+              fontSize: 'var(--fs-xs)', fontWeight: 700, color: '#C8F135',
             }}>
               {name}
               <button className="nopan nodrag" onClick={() => removeElement(name)}
                 style={{ background: 'none', border: 'none', cursor: 'pointer',
-                  color: 'rgba(200,241,53,0.5)', fontSize: 10, padding: 0, lineHeight: 1,
+                  color: 'rgba(200,241,53,0.5)', fontSize: 'var(--fs-xs)', padding: 0, lineHeight: 1,
                   display: 'flex', alignItems: 'center' }}>✕</button>
             </span>
           ))}
@@ -394,7 +394,7 @@ export default function ElementsPicker({ value, onChange }) {
             style={{
               background: elemPickerOpen ? 'rgba(200,241,53,0.1)' : 'var(--node-input)',
               border: `1px ${elemPickerOpen ? 'solid rgba(200,241,53,0.5)' : 'dashed var(--sep2)'}`,
-              borderRadius: 4, padding: '2px 8px', fontSize: 10,
+              borderRadius: 4, padding: '2px 8px', fontSize: 'var(--fs-xs)',
               color: 'var(--t3)', cursor: 'pointer', fontFamily: 'inherit',
             }}>+ 추가</button>
         </div>
@@ -410,11 +410,11 @@ export default function ElementsPicker({ value, onChange }) {
         }}>
           {/* Higgsfield 실시간 목록 */}
           {hfElemLoading && (
-            <div style={{ padding: '6px 10px', fontSize: 10, color: 'var(--t3)' }}>Higgsfield 불러오는 중…</div>
+            <div style={{ padding: '6px 10px', fontSize: 'var(--fs-xs)', color: 'var(--t3)' }}>Higgsfield 불러오는 중…</div>
           )}
           {!hfElemLoading && hfElements.length > 0 && (
             <>
-              <div style={{ padding: '3px 10px 2px', fontSize: 10, fontWeight: 700, color: 'var(--t3)', letterSpacing: '0.06em' }}>HIGGSFIELD</div>
+              <div style={{ padding: '3px 10px 2px', fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--t3)', letterSpacing: '0.06em' }}>HIGGSFIELD</div>
               {hfElements.map(el => {
                 const isSelected = selectedElemNames.includes(el.name)
                 return (
@@ -431,9 +431,9 @@ export default function ElementsPicker({ value, onChange }) {
                       ? <img src={el.thumbUrl} alt={el.name} style={{ width: 36, height: 36, borderRadius: 6, objectFit: 'cover', flexShrink: 0, border: isSelected ? '2px solid #C8F135' : '1.5px solid var(--sep2)' }} />
                       : <span style={{ fontSize: 18 }}>{CATEGORY_ICON[el.category] ?? '✨'}</span>
                     }
-                    <span style={{ flex: 1, fontSize: 12, fontWeight: 700, color: isSelected ? '#C8F135' : 'var(--t1)' }}>{el.name}</span>
-                    <span style={{ fontSize: 10, color: 'var(--t3)' }}>{el.category}</span>
-                    {isSelected && <span style={{ fontSize: 10, color: '#C8F135', fontWeight: 700 }}>✓</span>}
+                    <span style={{ flex: 1, fontSize: 'var(--fs-md)', fontWeight: 700, color: isSelected ? '#C8F135' : 'var(--t1)' }}>{el.name}</span>
+                    <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--t3)' }}>{el.category}</span>
+                    {isSelected && <span style={{ fontSize: 'var(--fs-xs)', color: '#C8F135', fontWeight: 700 }}>✓</span>}
                   </div>
                 )
               })}
@@ -442,7 +442,7 @@ export default function ElementsPicker({ value, onChange }) {
           )}
 
           {!hfElemLoading && hfElements.length === 0 && (
-            <div style={{ padding: '8px 14px 4px', fontSize: 11, color: 'var(--t3)' }}>
+            <div style={{ padding: '8px 14px 4px', fontSize: 'var(--fs-sm)', color: 'var(--t3)' }}>
               등록된 Element가 없습니다
             </div>
           )}
@@ -453,7 +453,7 @@ export default function ElementsPicker({ value, onChange }) {
               style={{
                 width: '100%', background: 'transparent',
                 border: '1px dashed rgba(200,241,53,0.25)',
-                borderRadius: 6, padding: '5px', fontSize: 10, color: 'var(--t3)',
+                borderRadius: 6, padding: '5px', fontSize: 'var(--fs-xs)', color: 'var(--t3)',
                 cursor: 'pointer', fontFamily: 'inherit', textAlign: 'center',
               }}>
               + 새 Element 등록

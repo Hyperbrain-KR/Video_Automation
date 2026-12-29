@@ -33,7 +33,7 @@ export default function AccountMenu({ user }) {
           background: 'var(--controls-bg)',
           backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)',
           cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
-          boxShadow: '0 2px 8px rgba(0,0,0,0.2)', color: 'var(--controls-fill)', fontSize: 13, fontWeight: 700,
+          boxShadow: '0 2px 8px rgba(0,0,0,0.2)', color: 'var(--controls-fill)', fontSize: 'var(--fs-lg)', fontWeight: 700,
         }}
       >
         {avatar
@@ -46,9 +46,9 @@ export default function AccountMenu({ user }) {
           position: 'absolute', left: 40, bottom: 0, zIndex: 200, minWidth: 220,
           background: 'rgba(20,17,28,0.97)', border: '1px solid rgba(255,255,255,0.12)',
           borderRadius: 10, padding: 12, boxShadow: '0 8px 28px rgba(0,0,0,0.45)',
-          color: '#F4F4F4', fontSize: 12,
+          color: '#F4F4F4', fontSize: 'var(--fs-md)',
         }}>
-          <div style={{ fontWeight: 700, fontSize: 13 }}>{name}</div>
+          <div style={{ fontWeight: 700, fontSize: 'var(--fs-lg)' }}>{name}</div>
           <div style={{ color: 'rgba(244,244,244,0.55)', marginTop: 2, wordBreak: 'break-all' }}>{user?.email}</div>
           <button
             onClick={logout}
@@ -56,10 +56,10 @@ export default function AccountMenu({ user }) {
             style={{
               marginTop: 12, width: '100%', padding: '7px 0', borderRadius: 7,
               border: '1px solid rgba(227,64,84,0.45)', background: 'rgba(227,64,84,0.12)',
-              color: '#FF8A98', fontSize: 12, fontWeight: 700, cursor: busy ? 'default' : 'pointer',
+              color: '#FF8A98', fontSize: 'var(--fs-md)', fontWeight: 700, cursor: busy ? 'default' : 'pointer',
             }}
           >{busy ? '로그아웃 중…' : '로그아웃'}</button>
-          <div style={{ marginTop: 8, color: 'rgba(244,244,244,0.4)', fontSize: 11, lineHeight: 1.5 }}>
+          <div style={{ marginTop: 8, color: 'rgba(244,244,244,0.4)', fontSize: 'var(--fs-sm)', lineHeight: 1.5 }}>
             로그아웃하면 다음 로그인 때 구글 계정을 다시 고를 수 있어요.
           </div>
         </div>

@@ -56,7 +56,7 @@ export default function UsageCards({ hfCredits, hfCreditsRaw, onRefreshHf, claud
           backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)',
           cursor: 'pointer', boxShadow: '0 2px 10px rgba(0,0,0,0.18)',
         }}>
-          <div style={{ fontSize: 10, color: 'var(--t1)', opacity: 0.45, marginBottom: 5, letterSpacing: '0.03em', whiteSpace: 'nowrap' }}>
+          <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--t1)', opacity: 0.45, marginBottom: 5, letterSpacing: '0.03em', whiteSpace: 'nowrap' }}>
             {label}
           </div>
           <div style={{ fontSize: 18, fontWeight: 800, lineHeight: 1, color: isError ? '#E34054' : 'var(--t1)', letterSpacing: '-0.02em' }}>

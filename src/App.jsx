@@ -370,7 +370,7 @@ function FlowCanvas() {
           flexDirection: 'column', gap: 12,
         }}>
           <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--t1, #F4F4F4)' }}>Canvas</div>
-          <div style={{ fontSize: 12, color: 'rgba(244,244,244,0.4)' }}>불러오는 중...</div>
+          <div style={{ fontSize: 'var(--fs-md)', color: 'rgba(244,244,244,0.4)' }}>불러오는 중...</div>
         </div>
       )}
       {/* 좌하단 버튼 그룹 */}
@@ -388,7 +388,7 @@ function FlowCanvas() {
             background: 'var(--controls-bg)',
             backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)',
             cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5,
-            fontSize: 11, fontWeight: 700, color: 'var(--t3)',
+            fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--t3)',
             boxShadow: '0 2px 8px rgba(0,0,0,0.2)',
           }}
         >⚙ 생성 기본값</button>
@@ -403,7 +403,7 @@ function FlowCanvas() {
             background: 'var(--controls-bg)',
             backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)',
             cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5,
-            fontSize: 11, fontWeight: 700, color: 'var(--drop-accent)',
+            fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--drop-accent)',
             boxShadow: '0 2px 8px rgba(0,0,0,0.2)',
           }}
         >✦ Element 등록</button>
@@ -439,7 +439,7 @@ function FlowCanvas() {
             backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)',
             cursor: hasHiggsfieldAuthError ? 'pointer' : 'default',
             display: 'flex', alignItems: 'center', gap: 5,
-            fontSize: 11, fontWeight: 700,
+            fontSize: 'var(--fs-sm)', fontWeight: 700,
             color: hasHiggsfieldAuthError ? '#F59E0B' : 'var(--t4)',
             boxShadow: '0 2px 8px rgba(0,0,0,0.2)',
             transition: 'all 0.2s',

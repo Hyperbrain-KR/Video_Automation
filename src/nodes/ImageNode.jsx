@@ -36,7 +36,7 @@ export default function ImageNode({ data, selected }) {
           width: '100%', height: 100,
           display: 'flex', flexDirection: 'column',
           alignItems: 'center', justifyContent: 'center', gap: 6,
-          color: 'rgba(244,244,244,0.25)', fontSize: 11,
+          color: 'rgba(244,244,244,0.25)', fontSize: 'var(--fs-sm)',
         }}>
           <span style={{ fontSize: 22, opacity: 0.4 }}>🖼</span>
           이미지 없음
@@ -47,7 +47,7 @@ export default function ImageNode({ data, selected }) {
         <div style={{
           background: 'rgba(5,8,18,0.85)',
           padding: '5px 9px',
-          fontSize: 10, color: 'rgba(244,244,244,0.55)',
+          fontSize: 'var(--fs-xs)', color: 'rgba(244,244,244,0.55)',
           letterSpacing: '0.02em',
           borderTop: '1px solid rgba(255,255,255,0.06)',
           overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',

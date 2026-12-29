@@ -40,7 +40,7 @@ function ElemImgCell({ item, selected, onSelect }) {
       )}
       <div style={{
         position: 'absolute', top: 4, left: 4,
-        fontSize: 10, fontWeight: 800, letterSpacing: '0.04em',
+        fontSize: 'var(--fs-xs)', fontWeight: 800, letterSpacing: '0.04em',
         padding: '2px 6px', borderRadius: 10,
         background: item.tag === '캐릭터' ? 'rgba(200,241,53,0.85)' : 'rgba(100,160,255,0.85)',
         color: '#000',
@@ -51,7 +51,7 @@ function ElemImgCell({ item, selected, onSelect }) {
           width: 22, height: 22, borderRadius: '50%',
           background: 'var(--drop-accent)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          fontSize: 13, color: '#000', fontWeight: 900,
+          fontSize: 'var(--fs-lg)', color: '#000', fontWeight: 900,
           boxShadow: '0 1px 4px rgba(0,0,0,0.4)',
         }}>✓</div>
       )}
@@ -157,15 +157,15 @@ export default function ElementRegisterModal({ characters, nodes, onClose }) {
           <div style={{ padding: '36px 32px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
             <div style={{ fontSize: 40 }}>✅</div>
             <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--drop-accent)' }}>{successName}</div>
-            <div style={{ fontSize: 12, color: 'var(--drop-fg3)' }}>Element 등록 완료</div>
+            <div style={{ fontSize: 'var(--fs-md)', color: 'var(--drop-fg3)' }}>Element 등록 완료</div>
             <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
               <button
                 onClick={onClose}
-                style={{ padding: '8px 20px', borderRadius: 8, border: '1px solid var(--drop-sep)', background: 'var(--drop-btn-bg)', color: 'var(--drop-fg2)', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}
+                style={{ padding: '8px 20px', borderRadius: 8, border: '1px solid var(--drop-sep)', background: 'var(--drop-btn-bg)', color: 'var(--drop-fg2)', cursor: 'pointer', fontSize: 'var(--fs-lg)', fontWeight: 600 }}
               >닫기</button>
               <button
                 onClick={resetForm}
-                style={{ padding: '8px 20px', borderRadius: 8, border: 'none', background: 'var(--drop-accent)', color: '#000', cursor: 'pointer', fontSize: 13, fontWeight: 700 }}
+                style={{ padding: '8px 20px', borderRadius: 8, border: 'none', background: 'var(--drop-accent)', color: '#000', cursor: 'pointer', fontSize: 'var(--fs-lg)', fontWeight: 700 }}
               >하나 더 추가</button>
             </div>
           </div>
@@ -174,7 +174,7 @@ export default function ElementRegisterModal({ characters, nodes, onClose }) {
           <>
             {/* 헤더 */}
             <div style={{ padding: '20px 24px 0', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ fontSize: 14, fontWeight: 800, color: 'var(--t1)' }}>✦ Element 등록</span>
+              <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 800, color: 'var(--t1)' }}>✦ Element 등록</span>
               <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'var(--t4)', cursor: 'pointer', fontSize: 18, lineHeight: 1 }}>✕</button>
             </div>
 
@@ -183,7 +183,7 @@ export default function ElementRegisterModal({ characters, nodes, onClose }) {
               {[['file','📁 파일 업로드'],['project','🖼 프로젝트 이미지']].map(([k, l]) => (
                 <button key={k} onClick={() => setActiveTab(k)} style={{
                   padding: '6px 14px', borderRadius: 20, border: 'none', cursor: 'pointer',
-                  fontSize: 11, fontWeight: activeTab === k ? 700 : 500,
+                  fontSize: 'var(--fs-sm)', fontWeight: activeTab === k ? 700 : 500,
                   background: activeTab === k ? 'var(--drop-accent)' : 'var(--drop-btn-bg)',
                   color: activeTab === k ? '#000' : 'var(--drop-fg3)',
                   transition: 'all 0.15s',
@@ -209,15 +209,15 @@ export default function ElementRegisterModal({ characters, nodes, onClose }) {
                   <input ref={fileInputRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={e => handleFileChange(e.target.files[0])} />
                   {preview
                     ? <img src={preview} alt="" style={{ maxHeight: 140, maxWidth: '100%', borderRadius: 8, objectFit: 'contain' }} />
-                    : <><div style={{ fontSize: 36 }}>📁</div><div style={{ fontSize: 12, color: 'var(--drop-fg3)' }}>클릭하거나 드래그하여 이미지 업로드</div></>
+                    : <><div style={{ fontSize: 36 }}>📁</div><div style={{ fontSize: 'var(--fs-md)', color: 'var(--drop-fg3)' }}>클릭하거나 드래그하여 이미지 업로드</div></>
                   }
-                  {file && <div style={{ fontSize: 10, color: 'var(--drop-accent)', fontWeight: 600 }}>{file.name}</div>}
+                  {file && <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--drop-accent)', fontWeight: 600 }}>{file.name}</div>}
                 </div>
               ) : (
                 (() => {
                   const projectImgs = projectImagesOf(characters, nodes)
                   return projectImgs.length === 0
-                    ? <div style={{ textAlign: 'center', padding: '32px 0', fontSize: 12, color: 'var(--drop-fg3)' }}>씬 생성 결과 또는 캐릭터 이미지가 없습니다</div>
+                    ? <div style={{ textAlign: 'center', padding: '32px 0', fontSize: 'var(--fs-md)', color: 'var(--drop-fg3)' }}>씬 생성 결과 또는 캐릭터 이미지가 없습니다</div>
                     : <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
                         {projectImgs.map((item, i) => (
                           <ElemImgCell key={i} item={item} selected={selectedImg?._key === item._key} onSelect={img => { setSelectedImg(img); setFile(null); setPreview(null) }} />
@@ -229,8 +229,8 @@ export default function ElementRegisterModal({ characters, nodes, onClose }) {
               {/* 선택된 이미지 미리보기 (프로젝트 탭) */}
               {activeTab === 'project' && selectedImg && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 10, background: 'var(--drop-btn-bg)', border: '1px solid var(--drop-sep)' }}>
-                  <span style={{ fontSize: 12, color: 'var(--drop-fg2)' }}>{selectedImg.tag === '캐릭터' ? '🧑 캐릭터 레퍼런스' : '🎬 씬 생성 이미지'}</span>
-                  <span style={{ fontSize: 11, color: 'var(--drop-accent)', fontWeight: 700 }}>{selectedImg.label}</span>
+                  <span style={{ fontSize: 'var(--fs-md)', color: 'var(--drop-fg2)' }}>{selectedImg.tag === '캐릭터' ? '🧑 캐릭터 레퍼런스' : '🎬 씬 생성 이미지'}</span>
+                  <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--drop-accent)', fontWeight: 700 }}>{selectedImg.label}</span>
                 </div>
               )}
 
@@ -243,18 +243,18 @@ export default function ElementRegisterModal({ characters, nodes, onClose }) {
                   width: '100%', padding: '10px 12px', borderRadius: 9,
                   border: '1px solid var(--drop-sep)',
                   background: 'var(--drop-input-bg)',
-                  color: 'var(--drop-fg)', fontSize: 13, fontFamily: 'inherit', boxSizing: 'border-box',
+                  color: 'var(--drop-fg)', fontSize: 'var(--fs-lg)', fontFamily: 'inherit', boxSizing: 'border-box',
                   outline: 'none',
                 }}
               />
 
               {/* 카테고리 */}
               <div>
-                <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--drop-fg4)', textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: 8 }}>카테고리</div>
+                <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--drop-fg4)', textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: 8 }}>카테고리</div>
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                   {[['auto','✨ Auto'], ['character','🧑 Character'], ['environment','🌍 Environment'], ['prop','📦 Prop']].map(([v, l]) => (
                     <button key={v} onClick={() => setCategory(v)} style={{
-                      padding: '5px 11px', borderRadius: 20, cursor: 'pointer', fontSize: 11, fontWeight: category === v ? 700 : 500,
+                      padding: '5px 11px', borderRadius: 20, cursor: 'pointer', fontSize: 'var(--fs-sm)', fontWeight: category === v ? 700 : 500,
                       border: category === v ? '1px solid var(--drop-border)' : '1px solid var(--drop-sep)',
                       background: category === v ? 'var(--drop-accent-focused)' : 'var(--drop-btn-bg)',
                       color: category === v ? 'var(--drop-accent)' : 'var(--drop-fg3)',
@@ -278,7 +278,7 @@ export default function ElementRegisterModal({ characters, nodes, onClose }) {
                   width: '100%', padding: '12px 0', borderRadius: 10, border: 'none',
                   background: disabled ? 'var(--drop-sep)' : 'var(--drop-accent)',
                   color: disabled ? 'var(--drop-fg4)' : '#000',
-                  fontSize: 14, fontWeight: 800, cursor: disabled ? 'default' : 'pointer',
+                  fontSize: 'var(--fs-xl)', fontWeight: 800, cursor: disabled ? 'default' : 'pointer',
                   transition: 'all 0.2s',
                 }}
               >{loading ? '등록 중...' : '✦ Element 등록'}</button>

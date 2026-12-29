@@ -21,7 +21,7 @@ export default function LoginPage() {
         <div style={{ fontSize: 28, fontWeight: 800, color: '#F4F4F4', letterSpacing: '-0.02em' }}>
           Canvas
         </div>
-        <div style={{ fontSize: 13, color: 'rgba(244,244,244,0.6)', marginTop: 6 }}>
+        <div style={{ fontSize: 'var(--fs-lg)', color: 'rgba(244,244,244,0.6)', marginTop: 6 }}>
           AI 콘텐츠 생성 파이프라인
         </div>
       </div>
@@ -31,7 +31,7 @@ export default function LoginPage() {
           padding: '10px 18px', borderRadius: 8, maxWidth: 420, textAlign: 'center', lineHeight: 1.5,
           background: 'rgba(227,64,84,0.15)',
           border: '1px solid rgba(227,64,84,0.4)',
-          color: '#FF8A98', fontSize: 13,
+          color: '#FF8A98', fontSize: 'var(--fs-lg)',
         }}>
           {denied ? '접근이 허용되지 않은 계정입니다.' : loginError}
         </div>
@@ -44,7 +44,7 @@ export default function LoginPage() {
           padding: '12px 24px', borderRadius: 10,
           border: '1px solid rgba(255,255,255,0.12)',
           background: 'rgba(255,255,255,0.05)',
-          color: '#F4F4F4', fontSize: 14, fontWeight: 600,
+          color: '#F4F4F4', fontSize: 'var(--fs-xl)', fontWeight: 600,
           cursor: 'pointer',
           transition: 'background 0.15s',
         }}

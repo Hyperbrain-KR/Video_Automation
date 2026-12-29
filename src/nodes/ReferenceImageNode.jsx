@@ -107,7 +107,7 @@ export default function ReferenceImageNode({ id, data, selected }) {
       onClick={() => setTab(t)}
       className="nopan nodrag"
       style={{
-        flex: 1, padding: '4px 0', fontSize: 10, fontWeight: 700,
+        flex: 1, padding: '4px 0', fontSize: 'var(--fs-xs)', fontWeight: 700,
         fontFamily: 'inherit', cursor: 'pointer', border: 'none',
         borderRadius: 4,
         background: tab === t ? 'rgba(41,217,217,0.15)' : 'transparent',
@@ -119,7 +119,7 @@ export default function ReferenceImageNode({ id, data, selected }) {
 
   return (
     <div style={{ ...nodeBase, ...selectedGlow }}>
-      <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.1em',
+      <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, letterSpacing: '0.1em',
         color: C.cyan, textTransform: 'uppercase', marginBottom: 10 }}>
         🖼 레퍼런스 이미지
       </div>
@@ -146,7 +146,7 @@ export default function ReferenceImageNode({ id, data, selected }) {
           }}
         >
           <div style={{ fontSize: 18, marginBottom: 4 }}>📁</div>
-          <div style={{ fontSize: 10, color: C.muted }}>클릭하거나 드래그해서 업로드</div>
+          <div style={{ fontSize: 'var(--fs-xs)', color: C.muted }}>클릭하거나 드래그해서 업로드</div>
           <input
             ref={fileInputRef}
             type="file"
@@ -168,7 +168,7 @@ export default function ReferenceImageNode({ id, data, selected }) {
               background: 'var(--node-input)',
               border: '1px solid var(--sep2)',
               borderRadius: 5, padding: '5px 8px',
-              fontSize: 10, color: C.light, fontFamily: 'inherit', outline: 'none',
+              fontSize: 'var(--fs-xs)', color: C.light, fontFamily: 'inherit', outline: 'none',
             }}
           />
           <button
@@ -178,7 +178,7 @@ export default function ReferenceImageNode({ id, data, selected }) {
               background: 'rgba(41,217,217,0.1)',
               border: '1px solid rgba(41,217,217,0.25)',
               borderRadius: 5, padding: '4px 0',
-              fontSize: 10, color: C.cyan, fontFamily: 'inherit',
+              fontSize: 'var(--fs-xs)', color: C.cyan, fontFamily: 'inherit',
               cursor: 'pointer', fontWeight: 700,
             }}
           >확인</button>
@@ -203,7 +203,7 @@ export default function ReferenceImageNode({ id, data, selected }) {
               marginTop: 5, width: '100%', padding: '4px 0',
               background: 'rgba(227,64,84,0.08)',
               border: '1px solid rgba(227,64,84,0.2)',
-              borderRadius: 5, fontSize: 10, color: '#E34054',
+              borderRadius: 5, fontSize: 'var(--fs-xs)', color: '#E34054',
               fontFamily: 'inherit', cursor: 'pointer',
             }}
           >✕ 제거</button>
@@ -223,7 +223,7 @@ export default function ReferenceImageNode({ id, data, selected }) {
                 className="nopan nodrag"
                 style={{
                   flex: 1, background: 'var(--node-input)', border: '1px solid var(--sep2)',
-                  borderRadius: 5, padding: '4px 7px', fontSize: 10,
+                  borderRadius: 5, padding: '4px 7px', fontSize: 'var(--fs-xs)',
                   color: 'var(--t1)', fontFamily: 'inherit', outline: 'none',
                 }}
               />
@@ -231,13 +231,13 @@ export default function ReferenceImageNode({ id, data, selected }) {
                 onClick={handleSaveCharacter}
                 style={{ padding: '4px 8px', background: 'rgba(41,217,217,0.1)',
                   border: '1px solid rgba(41,217,217,0.3)', borderRadius: 5,
-                  fontSize: 10, color: '#29D9D9', cursor: 'pointer', fontFamily: 'inherit', fontWeight: 700 }}
+                  fontSize: 'var(--fs-xs)', color: '#29D9D9', cursor: 'pointer', fontFamily: 'inherit', fontWeight: 700 }}
               >저장</button>
               <button className="nopan nodrag"
                 onClick={() => setShowSaveInput(false)}
                 style={{ padding: '4px 7px', background: 'var(--node-bg)',
                   border: '1px solid var(--sep)', borderRadius: 5,
-                  fontSize: 10, color: 'var(--t4)', cursor: 'pointer', fontFamily: 'inherit' }}
+                  fontSize: 'var(--fs-xs)', color: 'var(--t4)', cursor: 'pointer', fontFamily: 'inherit' }}
               >✕</button>
             </div>
           ) : (
@@ -246,7 +246,7 @@ export default function ReferenceImageNode({ id, data, selected }) {
               style={{
                 width: '100%', padding: '5px 0', marginTop: 6,
                 background: 'var(--node-bg)', border: '1px solid var(--sep2)',
-                borderRadius: 5, fontSize: 10, fontWeight: 700,
+                borderRadius: 5, fontSize: 'var(--fs-xs)', fontWeight: 700,
                 color: 'var(--t3)', cursor: 'pointer', fontFamily: 'inherit',
               }}
             >👤 캐릭터로 저장</button>

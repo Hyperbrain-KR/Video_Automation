@@ -31,11 +31,11 @@ export default function ResultPreview({
           padding: '2px 0',
         }}
       >
-        <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--t3)', letterSpacing: '0.04em' }}>
+        <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--t3)', letterSpacing: '0.04em' }}>
           결과 미리보기
         </span>
         <span style={{
-          fontSize: 10, color: 'var(--t4)',
+          fontSize: 'var(--fs-xs)', color: 'var(--t4)',
           transform: thumbCollapsed ? 'rotate(-90deg)' : 'rotate(0deg)',
           transition: 'transform 0.2s',
           display: 'inline-block',
@@ -60,7 +60,7 @@ export default function ResultPreview({
               color: resultIndex === 0 ? 'var(--t5)' : 'var(--t2)',
             }}
           >‹</button>
-          <span style={{ fontSize: 10, color: 'var(--t3)', fontWeight: 600, minWidth: 30, textAlign: 'center' }}>
+          <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--t3)', fontWeight: 600, minWidth: 30, textAlign: 'center' }}>
             {resultIndex + 1} / {resultHistory.length}
           </span>
           <button
@@ -91,7 +91,7 @@ export default function ResultPreview({
             width: '100%', padding: '6px 0', textAlign: 'center',
             background: 'var(--btn-done-bg)',
             border: '1px solid var(--btn-done-border)', borderRadius: 6,
-            fontSize: 11, fontWeight: 700, color: 'var(--btn-done-text)',
+            fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--btn-done-text)',
             cursor: 'pointer',
           }}>
             ↓ 다운로드
@@ -107,7 +107,7 @@ export default function ResultPreview({
             width: '100%', padding: '5px 0', marginTop: 6,
             background: data.approved ? 'rgba(34,197,94,0.13)' : 'var(--node-bg)',
             border: `1px solid ${data.approved ? 'rgba(34,197,94,0.5)' : 'var(--sep2)'}`,
-            borderRadius: 6, fontSize: 11, fontWeight: 700,
+            borderRadius: 6, fontSize: 'var(--fs-sm)', fontWeight: 700,
             color: data.approved ? '#22c55e' : 'var(--t4)',
             cursor: 'pointer', fontFamily: 'inherit',
             transition: 'all 0.15s',

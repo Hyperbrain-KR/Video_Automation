@@ -23,13 +23,13 @@ export default function SectionBackgroundNode({ id, data }) {
         }}
       >
         <span style={{
-          fontSize: 10, fontWeight: 900, letterSpacing: '0.18em',
+          fontSize: 'var(--fs-xs)', fontWeight: 900, letterSpacing: '0.18em',
           textTransform: 'uppercase', color: data.accent, opacity: 0.55,
         }}>
           {data.step}
         </span>
         <span style={{
-          fontSize: 13, fontWeight: 700,
+          fontSize: 'var(--fs-lg)', fontWeight: 700,
           color: data.accent, letterSpacing: '0.02em',
         }}>
           {data.label}
@@ -45,7 +45,7 @@ export default function SectionBackgroundNode({ id, data }) {
                 style={{
                   width: 18, height: 18, borderRadius: 4, border: '1px solid rgba(227,64,84,0.4)',
                   background: 'rgba(227,64,84,0.12)', color: '#E34054',
-                  fontSize: 11, fontWeight: 700, cursor: 'pointer',
+                  fontSize: 'var(--fs-sm)', fontWeight: 700, cursor: 'pointer',
                   display: 'flex', alignItems: 'center', justifyContent: 'center', lineHeight: 1,
                 }}
               >✕</button>
@@ -57,7 +57,7 @@ export default function SectionBackgroundNode({ id, data }) {
               style={{
                 width: 18, height: 18, borderRadius: 4, border: '1px solid rgba(100,140,255,0.5)',
                 background: 'rgba(100,140,255,0.15)', color: 'rgba(100,140,255,0.9)',
-                fontSize: 14, fontWeight: 700, cursor: 'pointer',
+                fontSize: 'var(--fs-xl)', fontWeight: 700, cursor: 'pointer',
                 display: 'flex', alignItems: 'center', justifyContent: 'center', lineHeight: 1,
               }}
             >+</button>

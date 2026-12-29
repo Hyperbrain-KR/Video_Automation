@@ -50,6 +50,6 @@ export const panelStyle = {
 }
 
 export const sectionTitleStyle = {
-  fontSize: 10, fontWeight: 700, color: 'var(--t3)',
+  fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--t3)',
   letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 5,
 }

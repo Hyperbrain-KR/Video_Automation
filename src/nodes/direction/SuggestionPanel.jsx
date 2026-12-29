@@ -41,12 +41,12 @@ function buildUserMessage({ anchor, hasImage, narration, history, request }) {
 }
 
 const smallBtn = {
-  fontSize: 10, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer',
+  fontSize: 'var(--fs-xs)', fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer',
   background: 'none', border: 'none', color: 'var(--t3)', padding: '2px 4px',
 }
 
 const chipBtn = {
-  fontSize: 10, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer',
+  fontSize: 'var(--fs-xs)', fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer',
   color: C.cyan, background: 'rgba(41,217,217,0.08)',
   border: '1px solid rgba(41,217,217,0.3)', borderRadius: 5, padding: '2px 7px',
 }
@@ -54,7 +54,7 @@ const chipBtn = {
 const fieldStyle = {
   width: '100%', background: 'var(--node-input)',
   border: '1px solid var(--sep)', borderRadius: 6,
-  padding: '6px 8px', fontSize: 11, fontFamily: 'inherit', lineHeight: 1.5,
+  padding: '6px 8px', fontSize: 'var(--fs-sm)', fontFamily: 'inherit', lineHeight: 1.5,
   color: 'var(--t1)', outline: 'none', resize: 'none', boxSizing: 'border-box',
 }
 
@@ -169,7 +169,7 @@ export default function SuggestionPanel({
     <div style={{ marginTop: 10, paddingTop: 8, borderTop: '1px solid rgba(41,217,217,0.25)' }}>
       {/* 머리줄 */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 10, fontWeight: 700, color: C.cyan, letterSpacing: '0.04em' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 'var(--fs-xs)', fontWeight: 700, color: C.cyan, letterSpacing: '0.04em' }}>
           <ClaudeIcon size={12} /> 연출 제안
         </div>
         <div style={{ display: 'flex', gap: 2 }}>
@@ -181,7 +181,7 @@ export default function SuggestionPanel({
       </div>
 
       {/* 나레이션 */}
-      <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--t3)', marginBottom: 4 }}>
+      <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--t3)', marginBottom: 4 }}>
         나레이션 / 대사 <span style={{ color: '#E34054' }}>*</span>
       </div>
       <AutoTextarea
@@ -202,7 +202,7 @@ export default function SuggestionPanel({
         }}
       >
         {chat.length === 0 && !loading && (
-          <div style={{ fontSize: 10, color: 'var(--t3)', lineHeight: 1.5, padding: '2px 0' }}>
+          <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--t3)', lineHeight: 1.5, padding: '2px 0' }}>
             원하는 느낌을 보내면 Claude가 연출을 제안해요. 이어서 고쳐 달라고 할 수도 있어요.
           </div>
         )}
@@ -211,7 +211,7 @@ export default function SuggestionPanel({
             alignSelf: 'flex-end', maxWidth: '85%',
             background: 'rgba(41,217,217,0.12)', border: '1px solid rgba(41,217,217,0.25)',
             borderRadius: '8px 8px 2px 8px', padding: '5px 8px',
-            fontSize: 11, lineHeight: 1.5, color: 'var(--t1)', whiteSpace: 'pre-wrap', wordBreak: 'break-word',
+            fontSize: 'var(--fs-sm)', lineHeight: 1.5, color: 'var(--t1)', whiteSpace: 'pre-wrap', wordBreak: 'break-word',
           }}>
             {m.text || <span style={{ color: 'var(--t3)' }}>{i === 0 ? '제안해 줘' : '다시 제안해 줘'}</span>}
           </div>
@@ -221,12 +221,12 @@ export default function SuggestionPanel({
             background: 'var(--node-input)', border: '1px solid var(--sep)',
             borderRadius: '8px 8px 8px 2px', padding: '6px 8px',
           }}>
-            <div style={{ fontSize: 11, lineHeight: 1.55, color: 'var(--t1)', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+            <div style={{ fontSize: 'var(--fs-sm)', lineHeight: 1.55, color: 'var(--t1)', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
               {m.text}
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 6 }}>
               {m.applied
-                ? <span style={{ fontSize: 10, fontWeight: 700, color: '#4ade80' }}>✓ 적용됨</span>
+                ? <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: '#4ade80' }}>✓ 적용됨</span>
                 : <button className="nopan nodrag" style={chipBtn} onClick={() => apply(i)}>적용</button>}
               {i === lastClaudeIdx && !loading && (
                 <button className="nopan nodrag" style={{ ...chipBtn, color: 'var(--t2)', background: 'none', borderColor: 'var(--sep2)' }}
@@ -250,7 +250,7 @@ export default function SuggestionPanel({
 
       {error && (
         <div style={{
-          marginTop: 6, fontSize: 10, color: '#E34054', padding: '5px 8px',
+          marginTop: 6, fontSize: 'var(--fs-xs)', color: '#E34054', padding: '5px 8px',
           background: 'rgba(227,64,84,0.08)', border: '1px solid rgba(227,64,84,0.2)', borderRadius: 6,
         }}>
           ⚠ {error}
@@ -267,7 +267,7 @@ export default function SuggestionPanel({
         style={{ marginTop: 8 }}
       />
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8, marginTop: 6 }}>
-        <span style={{ fontSize: 10, color: 'var(--t3)' }}>⌘↵</span>
+        <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--t3)' }}>⌘↵</span>
         <button
           className="nopan nodrag"
           onClick={() => send()}
@@ -275,7 +275,7 @@ export default function SuggestionPanel({
           title={narration.trim() ? '보내기 (⌘↵)' : '나레이션을 먼저 써 주세요'}
           style={{
             height: 24, padding: '0 12px', borderRadius: 6,
-            fontSize: 11, fontWeight: 700, fontFamily: 'inherit',
+            fontSize: 'var(--fs-sm)', fontWeight: 700, fontFamily: 'inherit',
             cursor: canSend ? 'pointer' : 'not-allowed',
             color: canSend ? '#F4F4F4' : 'var(--t3)',
             background: canSend ? 'linear-gradient(135deg, #1a3090 0%, #29D9D9 100%)' : 'var(--node-input)',

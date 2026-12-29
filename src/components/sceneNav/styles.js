@@ -171,7 +171,7 @@ export const STYLES = `
   [data-theme="dark"]  .scene-card-label { background: linear-gradient(to top, rgba(0,0,0,0.76) 0%, transparent 100%); }
   [data-theme="light"] .scene-card-label { background: rgba(220,228,248,0.92); border-top: 1px solid rgba(0,0,0,0.06); }
 
-  .scene-label-text { font-size: 10px; font-weight: 800; letter-spacing: 0.04em; line-height: 1; }
+  .scene-label-text { font-size: var(--fs-xs); font-weight: 800; letter-spacing: 0.04em; line-height: 1; }
   [data-theme="dark"]  .scene-label-text { color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.6); }
   [data-theme="light"] .scene-label-text { color: rgba(20,30,70,0.82); }
 
@@ -179,7 +179,7 @@ export const STYLES = `
   .scene-delete-btn {
     position: absolute; top: 4px; right: 4px; z-index: 30;
     width: 18px; height: 18px; border-radius: 50%;
-    border: none; cursor: pointer; font-size: 10px; line-height: 1;
+    border: none; cursor: pointer; font-size: var(--fs-xs); line-height: 1;
     display: flex; align-items: center; justify-content: center;
     opacity: 0; transition: opacity 0.15s, transform 0.15s;
     pointer-events: none;
@@ -207,7 +207,7 @@ export const STYLES = `
     flex-shrink: 0;
     height: 54px; padding-inline: 16px;
     border-radius: 9px; cursor: pointer;
-    font-family: inherit; font-size: 12px; font-weight: 700;
+    font-family: inherit; font-size: var(--fs-md); font-weight: 700;
     letter-spacing: 0.03em; color: #29D9D9;
     display: flex; align-items: center; gap: 5px;
     transition:
@@ -287,7 +287,7 @@ export const STYLES = `
     padding: 8px 12px;
     width: 100%; border: none; background: none;
     cursor: pointer; font-family: inherit; text-align: left;
-    font-size: 12px; font-weight: 700; color: #29D9D9;
+    font-size: var(--fs-md); font-weight: 700; color: #29D9D9;
     transition: background 0.1s;
   }
   .proj-new-btn:hover { background: rgba(41,217,217,0.07); }
@@ -296,7 +296,7 @@ export const STYLES = `
   .proj-date-header {
     display: flex; align-items: center; gap: 6px;
     padding: 8px 12px 3px;
-    font-size: 10px; font-weight: 800; letter-spacing: 0.07em;
+    font-size: var(--fs-xs); font-weight: 800; letter-spacing: 0.07em;
     text-transform: uppercase; pointer-events: none;
   }
   [data-theme="dark"]  .proj-date-header { color: rgba(255,255,255,0.5); }
@@ -333,7 +333,7 @@ export const STYLES = `
   .proj-move-opt {
     display: flex; align-items: center; gap: 6px;
     padding: 5px 10px; cursor: pointer;
-    font-size: 11px; color: var(--t2);
+    font-size: var(--fs-sm); color: var(--t2);
     border: none; background: none; width: 100%; font-family: inherit; text-align: left;
     transition: background 0.1s;
   }

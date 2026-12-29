@@ -12,7 +12,7 @@ const selectStyle = {
   borderRadius: 5,
   color: 'var(--t2)',
   padding: '3px 6px',
-  fontSize: 10,
+  fontSize: 'var(--fs-xs)',
   fontFamily: 'inherit',
   outline: 'none',
   cursor: 'pointer',
@@ -21,7 +21,7 @@ const selectStyle = {
 export function SelectRow({ label, value, onChange, options }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-      <span style={{ fontSize: 10, color: 'var(--t3)', width: 36, flexShrink: 0 }}>{label}</span>
+      <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--t3)', width: 36, flexShrink: 0 }}>{label}</span>
       <select className="nopan nodrag" value={value} onChange={e => onChange(e.target.value)} style={selectStyle}>
         {options.map(([v, l]) => (
           <option key={v} value={v} style={{ background: '#0d1020' }}>{l}</option>
@@ -49,7 +49,7 @@ export function RowDeleteButton({ onClick }) {
       onClick={e => { e.preventDefault(); onClick() }}
       style={{ flexShrink: 0, width: 18, height: 18, padding: 0,
         background: 'rgba(227,64,84,0.1)', border: '1px solid rgba(227,64,84,0.3)',
-        borderRadius: 3, fontSize: 10, color: '#E34054',
+        borderRadius: 3, fontSize: 'var(--fs-xs)', color: '#E34054',
         cursor: 'pointer', lineHeight: 1, fontFamily: 'inherit' }}
     >✕</button>
   )
@@ -63,19 +63,19 @@ export function CharDeleteConfirm({ onCancel, onConfirm, children }) {
       background: 'rgba(227,64,84,0.07)',
       border: '1px solid rgba(227,64,84,0.22)',
     }}>
-      <div style={{ fontSize: 10, color: '#E34054', marginBottom: 5, lineHeight: 1.4 }}>
+      <div style={{ fontSize: 'var(--fs-xs)', color: '#E34054', marginBottom: 5, lineHeight: 1.4 }}>
         {children}
       </div>
       <div style={{ display: 'flex', gap: 4 }}>
         <button className="nopan nodrag"
           onClick={onCancel}
-          style={{ flex: 1, padding: '3px 0', fontSize: 10, fontWeight: 700,
+          style={{ flex: 1, padding: '3px 0', fontSize: 'var(--fs-xs)', fontWeight: 700,
             background: 'var(--node-bg)', border: '1px solid var(--sep2)',
             borderRadius: 4, color: 'var(--t3)', cursor: 'pointer', fontFamily: 'inherit' }}
         >취소</button>
         <button className="nopan nodrag"
           onClick={onConfirm}
-          style={{ flex: 1, padding: '3px 0', fontSize: 10, fontWeight: 700,
+          style={{ flex: 1, padding: '3px 0', fontSize: 'var(--fs-xs)', fontWeight: 700,
             background: 'rgba(227,64,84,0.12)', border: '1px solid rgba(227,64,84,0.35)',
             borderRadius: 4, color: '#E34054', cursor: 'pointer', fontFamily: 'inherit' }}
         >삭제</button>
@@ -89,14 +89,14 @@ export function NodeHeader({ label, description }) {
     <>
       <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 6 }}>
         <span style={{
-          fontSize: 10, fontWeight: 800, letterSpacing: '0.1em',
+          fontSize: 'var(--fs-xs)', fontWeight: 800, letterSpacing: '0.1em',
           color: '#1A1A0A', background: C.lime,
           borderRadius: 4, padding: '2px 6px', textTransform: 'uppercase',
         }}>Higgsfield</span>
-        <span style={{ fontSize: 12, fontWeight: 600, color: C.light }}>{label}</span>
+        <span style={{ fontSize: 'var(--fs-md)', fontWeight: 600, color: C.light }}>{label}</span>
       </div>
 
-      <div style={{ fontSize: 10, color: C.muted, marginBottom: 10 }}>{description}</div>
+      <div style={{ fontSize: 'var(--fs-xs)', color: C.muted, marginBottom: 10 }}>{description}</div>
     </>
   )
 }
@@ -107,7 +107,7 @@ export function InputBadge({ handle, icon, label, color, connected, onFlash }) {
     <span
       onClick={() => isActive && onFlash(handle)}
       style={{
-        fontSize: 10, fontWeight: 700,
+        fontSize: 'var(--fs-xs)', fontWeight: 700,
         borderRadius: 3, padding: '2px 6px',
         transition: 'all 0.2s',
         cursor: isActive ? 'pointer' : 'default',
@@ -138,7 +138,7 @@ export function NodeFooter({ isLoading, isDone, onGenerate }) {
     color: isLoading ? 'var(--t5)' : isDone ? 'var(--btn-done-text)' : '#1A1A0A',
     border: isLoading ? '1px solid rgba(200,241,53,0.15)' : isDone ? '1px solid var(--btn-done-border)' : '1px solid rgba(200,241,53,0.7)',
     borderRadius: 7, cursor: isLoading ? 'not-allowed' : 'pointer',
-    fontWeight: 700, fontSize: 12, letterSpacing: '0.05em', fontFamily: 'inherit',
+    fontWeight: 700, fontSize: 'var(--fs-md)', letterSpacing: '0.05em', fontFamily: 'inherit',
     boxShadow: isLoading || isDone ? 'none' : '0 2px 12px rgba(200,241,53,0.3)',
     transition: 'all 0.15s',
   }
