@@ -8,7 +8,7 @@ import { useMentionEditor } from '../hooks/useMentionEditor'
 import { videoFrameItems } from '../lib/frameItems'
 import { nodeBase, selectedGlow, useThumbs, useDirectionImage, runLinkedClaude } from './direction/hooks'
 import { NodeHeader, SuggestButton, MentionEditorBox, DirectionImageAttach, OutputHandle } from './direction/components'
-import SuggestionModal from './direction/SuggestionModal'
+import SuggestionPanel from './direction/SuggestionPanel'
 
 const BASE = nodeBase(260)
 
@@ -84,7 +84,7 @@ export default function VideoDirectionNode({ id, data, selected }) {
   const [syncedKorean, setSyncedKorean] = useState(data.koreanDialogue)
   const [englishDialogue, setEnglishDialogue] = useState(data.englishDialogue ?? '')
   const [syncedEnglish, setSyncedEnglish] = useState(data.englishDialogue)
-  const [showModal, setShowModal] = useState(false)
+  const [showSuggest, setShowSuggest] = useState(false)
 
   const handleChange = useCallback((text) => {
     setValue(text)
@@ -141,7 +141,7 @@ export default function VideoDirectionNode({ id, data, selected }) {
   return (
     <div style={{ ...BASE, ...selectedGlow(selected) }}>
       <NodeHeader icon="🎬" label={data.label}>
-        <SuggestButton onClick={() => setShowModal(true)} />
+        <SuggestButton active={showSuggest} onClick={() => setShowSuggest(v => !v)} />
       </NodeHeader>
 
       <MentionEditorBox
@@ -150,6 +150,20 @@ export default function VideoDirectionNode({ id, data, selected }) {
         mention={mention}
         onKeyDown={e => runLinkedClaude(e, id, getNodes, getEdges)}
       />
+
+      {showSuggest && (
+        <SuggestionPanel
+          nodeId={id}
+          data={data}
+          updateNodeData={updateNodeData}
+          isVideo
+          onApply={handleChange}
+          onClose={() => setShowSuggest(false)}
+          projectId={projectId}
+          styleAnchor={styleAnchor}
+          directionImage={image.meta}
+        />
+      )}
 
       {/* 구분선 + 대사 섹션 */}
       <div style={{ margin: '10px 0 6px', borderTop: '1px solid var(--sep)', paddingTop: 8 }}>
@@ -174,17 +188,6 @@ export default function VideoDirectionNode({ id, data, selected }) {
       <DirectionImageAttach image={image} compact />
 
       <OutputHandle />
-
-      {showModal && (
-        <SuggestionModal
-          isVideo
-          onClose={() => setShowModal(false)}
-          onApply={handleChange}
-          projectId={projectId}
-          styleAnchor={styleAnchor}
-          directionImage={image.meta}
-        />
-      )}
     </div>
   )
 }

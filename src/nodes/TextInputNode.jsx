@@ -8,7 +8,7 @@ import { useMentionEditor } from '../hooks/useMentionEditor'
 import { imageFrameItems } from '../lib/frameItems'
 import { nodeBase, selectedGlow, useThumbs, useDirectionImage, runLinkedClaude } from './direction/hooks'
 import { NodeHeader, SuggestButton, MentionEditorBox, DirectionImageAttach, OutputHandle } from './direction/components'
-import SuggestionModal from './direction/SuggestionModal'
+import SuggestionPanel from './direction/SuggestionPanel'
 
 const BASE = nodeBase(240)
 
@@ -20,7 +20,7 @@ export default function TextInputNode({ id, data, selected }) {
   const [value, setValue] = useState(data.value ?? data.defaultValue ?? '')
   const [syncedDataValue, setSyncedDataValue] = useState(data.value)
   const [syncedProjectId, setSyncedProjectId] = useState(projectId)
-  const [showModal, setShowModal] = useState(false)
+  const [showSuggest, setShowSuggest] = useState(false)
 
   const handleChange = useCallback((text) => {
     setValue(text)
@@ -73,7 +73,7 @@ export default function TextInputNode({ id, data, selected }) {
   return (
     <div style={{ ...BASE, ...selectedGlow(selected) }}>
       <NodeHeader icon="✏️" label={data.label}>
-        {isDirectionNode && <SuggestButton onClick={() => setShowModal(true)} />}
+        {isDirectionNode && <SuggestButton active={showSuggest} onClick={() => setShowSuggest(v => !v)} />}
       </NodeHeader>
 
       <MentionEditorBox
@@ -83,20 +83,23 @@ export default function TextInputNode({ id, data, selected }) {
         onKeyDown={e => runLinkedClaude(e, id, getNodes, getEdges)}
       />
 
-      {isDirectionNode && <DirectionImageAttach image={image} />}
-
-      <OutputHandle />
-
-      {showModal && (
-        <SuggestionModal
+      {isDirectionNode && showSuggest && (
+        <SuggestionPanel
+          nodeId={id}
+          data={data}
+          updateNodeData={updateNodeData}
           isVideo={isVideo}
-          onClose={() => setShowModal(false)}
           onApply={handleChange}
+          onClose={() => setShowSuggest(false)}
           projectId={projectId}
           styleAnchor={styleAnchor}
           directionImage={image.meta}
         />
       )}
+
+      {isDirectionNode && <DirectionImageAttach image={image} />}
+
+      <OutputHandle />
     </div>
   )
 }

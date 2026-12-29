@@ -3,23 +3,27 @@ import { useRef, useState } from 'react'
 import { Handle, Position } from '@xyflow/react'
 import { CATEGORY_ICON } from '../../lib/elementsStore'
 import { C, MAX_HEIGHT } from './hooks'
+import ClaudeIcon from '../../components/ClaudeIcon'
 
-export function SuggestButton({ onClick }) {
+export function SuggestButton({ onClick, active = false }) {
+  const bg = active ? 'rgba(217,119,87,0.22)' : 'rgba(217,119,87,0.08)'
+  const border = active ? 'rgba(217,119,87,0.7)' : 'rgba(217,119,87,0.3)'
   return (
     <button
       onClick={onClick}
       className="nopan nodrag"
+      title={active ? '연출 제안 접기' : '연출 제안 (Claude)'}
+      aria-label={active ? '연출 제안 접기' : '연출 제안 펼치기'}
       style={{
-        fontSize: 10, fontWeight: 700, letterSpacing: '0.04em',
-        color: C.cyan, background: 'rgba(41,217,217,0.08)',
-        border: '1px solid rgba(41,217,217,0.3)',
-        borderRadius: 5, padding: '2px 7px',
-        cursor: 'pointer', fontFamily: 'inherit', transition: 'all 0.15s',
+        width: 24, height: 24, padding: 0,
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        background: bg, border: `1px solid ${border}`, borderRadius: 6,
+        cursor: 'pointer', transition: 'all 0.15s',
       }}
-      onMouseEnter={e => { e.currentTarget.style.background = 'rgba(41,217,217,0.16)'; e.currentTarget.style.borderColor = 'rgba(41,217,217,0.6)' }}
-      onMouseLeave={e => { e.currentTarget.style.background = 'rgba(41,217,217,0.08)'; e.currentTarget.style.borderColor = 'rgba(41,217,217,0.3)' }}
+      onMouseEnter={e => { e.currentTarget.style.background = 'rgba(217,119,87,0.18)'; e.currentTarget.style.borderColor = 'rgba(217,119,87,0.6)' }}
+      onMouseLeave={e => { e.currentTarget.style.background = bg; e.currentTarget.style.borderColor = border }}
     >
-      ✦ 제안받기
+      <ClaudeIcon size={14} />
     </button>
   )
 }
