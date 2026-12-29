@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { videoModelId, clampDuration, promptTypeFor, wanFrameMode, isRefMode, resolutionFor, VIDEO_MODEL_OPTIONS } from '../src/lib/videoModels'
+import { videoModelId, clampDuration, promptTypeFor, wanFrameMode, isRefMode, resolutionFor, frameModeData, VIDEO_MODEL_OPTIONS } from '../src/lib/videoModels'
 
 describe('영상 모델 설정', () => {
   it('모르는 모델은 Kling 3.0 으로 본다', () => {
@@ -33,7 +33,13 @@ describe('영상 모델 설정', () => {
     expect(isRefMode('seedance_2_0', { wanFrameMode: 'ref' })).toBe(false)
     expect(isRefMode('kling_4_5_preview', {})).toBe(false)
   })
-  it('Happy Wan 방식은 기본이 첫 프레임', () => {
+  it('새로 고를 때 Happy Wan 은 레퍼런스, 이미 고른 방식은 유지', () => {
+    expect(frameModeData('happy_wan', {})).toEqual({ wanFrameMode: 'ref' })
+    expect(frameModeData('happy_wan', { wanFrameMode: 'frame' })).toEqual({ wanFrameMode: 'frame' })
+    expect(frameModeData('kling_4_5_preview', {})).toEqual({})
+    expect(frameModeData('kling3_0', { wanFrameMode: 'ref' })).toEqual({})
+  })
+  it('방식이 저장되지 않은 옛 노드는 첫 프레임으로 본다', () => {
     expect(wanFrameMode({})).toBe('frame')
     expect(wanFrameMode({ wanFrameMode: 'ref' })).toBe('ref')
   })

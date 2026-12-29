@@ -1,4 +1,4 @@
-import { promptTypeFor } from './videoModels'
+import { promptTypeFor, frameModeData } from './videoModels'
 
 // ── Edge style helpers ─────────────────────────────────────────────
 // Claude 노드(프롬프트) → 생성 노드 연결선
@@ -199,6 +199,7 @@ export function buildScene(sceneIdx, imgDef = {}, vidDef = {}) {
         videoAspect: vidDef.videoAspect ?? '9:16',
         sound: vidDef.sound ?? 'off',
         duration: vidDef.duration ?? 5,
+        ...frameModeData(vidDef.videoModel, vidDef),
         ...(vidDef.resolution ? { resolution: vidDef.resolution } : {}),
       } },
   ]

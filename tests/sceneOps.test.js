@@ -71,6 +71,19 @@ describe('기본값 전체 적용', () => {
     const out = applyDefaultsToNodes([{ id: 'c', type: 'claudeNode', data: { promptType: 'claudeVideo' } }], { image: {}, video: { videoModel: 'happy_wan' } })
     expect(out[0].data.promptType).toBe('claudeSeedance')
   })
+  it('Happy Wan 방식: 고른 값을 덮어쓰고, 기본값에 방식이 없으면 레퍼런스', () => {
+    const vid = [{ id: 'v', type: 'higgsfieldNode', data: { type: 'video', wanFrameMode: 'ref' } }]
+    const mode = video => applyDefaultsToNodes(vid, { image: {}, video })[0].data.wanFrameMode
+    expect(mode({ videoModel: 'happy_wan', wanFrameMode: 'frame' })).toBe('frame')
+    expect(mode({ videoModel: 'happy_wan' })).toBe('ref')
+    expect(mode({ videoModel: 'kling_4_5_preview' })).toBe('frame')
+  })
+  it('새 씬: Happy Wan 이면 레퍼런스로 시작하고, 고른 방식이 있으면 따름', () => {
+    const mode = video => buildScene(2, {}, video).nodes.find(n => n.data.type === 'video').data.wanFrameMode
+    expect(mode({ videoModel: 'happy_wan' })).toBe('ref')
+    expect(mode({ videoModel: 'happy_wan', wanFrameMode: 'frame' })).toBe('frame')
+    expect(mode({ videoModel: 'kling3_0' })).toBeUndefined()
+  })
   it('Kling 이면 claudeVideo 로 되돌림', () => {
     const out = applyDefaultsToNodes([{ id: 'c', type: 'claudeNode', data: { promptType: 'claudeSeedance' } }], { image: {}, video: { videoModel: 'kling3_0' } })
     expect(out[0].data.promptType).toBe('claudeVideo')

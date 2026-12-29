@@ -19,6 +19,7 @@ export const VIDEO_MODELS = {
     resolutions: ['480p', '720p', '1080p'],   // Higgsfield 는 4K 도 받지만 우리 앱에선 안 쓴다
     // 첫 프레임 방식과 레퍼런스 방식 중 고른다 (Higgsfield 가 둘을 한 영상에 같이 받지 않음)
     hasFrameMode: true,
+    defaultFrameMode: 'ref',    // 새로 고를 때 레퍼런스로 시작
     promptType: 'claudeSeedance',
   },
   kling_4_5_preview: {
@@ -58,7 +59,17 @@ export function resolutionFor(videoModel, resolution) {
 
 // 첫 프레임 / 레퍼런스 방식을 고르는 모델 (Happy Wan·Kling 4.5) 공용 값.
 // 데이터 이름(wanFrameMode·wanRefRoles)은 Happy Wan 때 붙인 것 — 이미 저장된 프로젝트가 있어 그대로 둔다.
-// 'frame' = 씬 이미지가 첫 프레임 (기본), 'ref' = 씬 이미지·캐릭터·제품을 레퍼런스로
+// 값이 없으면 'frame' 으로 본다 — 방식을 고르기 전에 만든 노드가 그렇게 저장돼 있다.
+// 'frame' = 씬 이미지가 첫 프레임, 'ref' = 씬 이미지·캐릭터·제품을 레퍼런스로
 export const wanFrameMode = data => (data?.wanFrameMode === 'ref' ? 'ref' : 'frame')
 export const isRefMode = (videoModel, data) => !!videoModelSpec(videoModel).hasFrameMode && wanFrameMode(data) === 'ref'
 export const hasFrameMode = videoModel => !!videoModelSpec(videoModel).hasFrameMode
+export const FRAME_MODE_OPTIONS = [['frame', '첫 프레임'], ['ref', '레퍼런스']]
+
+// 모델을 새로 고르거나 새 노드를 만들 때 저장할 방식: 이미 고른 값이 있으면 그대로, 없으면 모델 기본값.
+// 저장할 것이 없으면 빈 객체
+export function frameModeData(videoModel, data) {
+  const { hasFrameMode: has, defaultFrameMode } = videoModelSpec(videoModel)
+  const mode = has ? data?.wanFrameMode ?? defaultFrameMode : undefined
+  return mode ? { wanFrameMode: mode } : {}
+}

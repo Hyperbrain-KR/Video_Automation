@@ -1,6 +1,6 @@
 // 씬·캐릭터 섹션 관련 순수 계산 (App.jsx 에서 옮김)
 import { BG_Y } from './initialCanvas'
-import { promptTypeFor } from './videoModels'
+import { promptTypeFor, hasFrameMode, wanFrameMode, frameModeData } from './videoModels'
 
 // 섹션 배경(bg-s1 = 캐릭터, bg-s2 = 씬)들 중 가장 아래 것 기준으로 다음 섹션 번호를 정한다.
 // 삭제로 생긴 빈 자리는 건너뛴다(가장 아래 y 기준).
@@ -26,7 +26,10 @@ export function sectionCaptiveIds(nodes, sectionNode) {
 
 // "저장 + 전체 적용": 씬 이미지·비디오 노드에 기본값을 덮어쓰고, 비디오 프롬프트 종류를 모델에 맞춘다
 export function applyDefaultsToNodes(nodes, d) {
-  const targetPromptType = promptTypeFor(d.video?.videoModel)
+  const videoModel = d.video?.videoModel
+  const targetPromptType = promptTypeFor(videoModel)
+  // 창에 보이는 방식 그대로 덮어쓴다 (예전에 저장한 기본값에는 방식이 없을 수 있다)
+  const frameMode = hasFrameMode(videoModel) ? { wanFrameMode: wanFrameMode(frameModeData(videoModel, d.video)) } : {}
   return nodes.map(n => {
     if (n.type === 'claudeNode' && ['claudeVideo', 'claudeSeedance'].includes(n.data?.promptType))
       return { ...n, data: { ...n.data, promptType: targetPromptType } }
@@ -34,7 +37,7 @@ export function applyDefaultsToNodes(nodes, d) {
     if (n.data.type === 'image' && n.data.label !== '캐릭터 생성')
       return { ...n, data: { ...n.data, ...d.image } }
     if (n.data.type === 'video')
-      return { ...n, data: { ...n.data, ...d.video } }
+      return { ...n, data: { ...n.data, ...d.video, ...frameMode } }
     return n
   })
 }

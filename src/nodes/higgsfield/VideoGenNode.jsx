@@ -11,11 +11,10 @@ import { useGenNode } from './useGenNode'
 import GenStatus from './GenStatus'
 import ResultPreview from './ResultPreview'
 import ElementsPicker from './ElementsPicker'
-import { VIDEO_MODEL_OPTIONS, videoModelId, videoModelSpec, clampDuration, resolutionFor, wanFrameMode, isRefMode } from '../../lib/videoModels'
+import { VIDEO_MODEL_OPTIONS, videoModelId, videoModelSpec, clampDuration, resolutionFor, wanFrameMode, isRefMode, frameModeData, FRAME_MODE_OPTIONS } from '../../lib/videoModels'
 
 const VIDEO_MODE_OPTIONS = [['std','Standard'], ['pro','Pro'], ['4k','4K']]
 const VIDEO_ASPECT_OPTIONS = [['auto','Auto'], ['16:9','16:9'], ['9:16','9:16'], ['4:3','4:3'], ['3:4','3:4'], ['1:1','1:1'], ['21:9','21:9']]
-const WAN_FRAME_MODE_OPTIONS = [['frame','첫 프레임'], ['ref','레퍼런스']]
 
 function AssetRowThumb({ asset }) {
   const [src, setSrc] = useState(() => asset.hasLocalImage ? null : (asset.resultUrl ?? null))
@@ -312,7 +311,7 @@ export default function VideoGenNode({ id, data, selected }) {
   const videoAspect = data.videoAspect ?? '1:1'
 
   const handleDuration = (v) => updateNodeData(id, { duration: String(Number(v)) })
-  const handleVideoModel = (v) => updateNodeData(id, { videoModel: v, duration: String(clampDuration(v, duration)) })
+  const handleVideoModel = (v) => updateNodeData(id, { videoModel: v, duration: String(clampDuration(v, duration)), ...frameModeData(v, data) })
   const handleResolution = (v) => updateNodeData(id, { resolution: v })
   const handleFrameMode = (v) => updateNodeData(id, { wanFrameMode: v })
   const handleVideoMode = (v) => updateNodeData(id, { videoMode: v })
@@ -351,7 +350,7 @@ export default function VideoGenNode({ id, data, selected }) {
         <SelectRow label="모델" value={videoModel} onChange={handleVideoModel} options={VIDEO_MODEL_OPTIONS} />
 
         {spec.hasFrameMode && (
-          <SelectRow label="방식" value={frameMode} onChange={handleFrameMode} options={WAN_FRAME_MODE_OPTIONS} />
+          <SelectRow label="방식" value={frameMode} onChange={handleFrameMode} options={FRAME_MODE_OPTIONS} />
         )}
 
         <DurationSlider duration={duration} videoModel={videoModel} onChange={handleDuration} />

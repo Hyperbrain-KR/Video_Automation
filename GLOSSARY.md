@@ -41,7 +41,7 @@
 | **엘리먼트** | Higgsfield 계정에 등록한 인물·장소·소품. 프롬프트에 `@이름`으로 부른다 | `elements`, `server/higgsfieldElements.js` |
 | **첫 프레임** / **끝 프레임** | 영상의 시작·끝 장면으로 쓸 이미지. 보통 Step 02 이미지가 첫 프레임이 된다 | `start_image`·`end_image`, `firstFrame…`·`endFrame…` |
 | **레퍼런스** (비디오) | 첫 프레임 대신 여러 이미지를 참고만 하게 넣는 방식 (Seedance·Happy Wan·Kling 4.5) | `mediasPayload`, 역할 `image` |
-| **방식** | Happy Wan·Kling 4.5 에서 첫 프레임 / 레퍼런스 중 고르는 설정 | `wanFrameMode` |
+| **방식** | Happy Wan·Kling 4.5 에서 첫 프레임 / 레퍼런스 중 고르는 설정. Happy Wan 은 새로 고르면 레퍼런스로 시작한다. 생성 기본값에서도 고를 수 있다 | `wanFrameMode` |
 
 ## 멘션 (@)
 

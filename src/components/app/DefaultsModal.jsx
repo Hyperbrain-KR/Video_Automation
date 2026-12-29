@@ -1,6 +1,6 @@
 // ⚙ 생성 기본값 설정 창 — 열릴 때마다 현재 기본값으로 초안을 새로 만든다
 import { useState } from 'react'
-import { VIDEO_MODEL_OPTIONS, videoModelSpec, clampDuration, resolutionFor } from '../../lib/videoModels'
+import { VIDEO_MODEL_OPTIONS, videoModelSpec, clampDuration, resolutionFor, wanFrameMode, frameModeData, FRAME_MODE_OPTIONS } from '../../lib/videoModels'
 
 const selectStyle = {
   flex: 1, background: 'var(--node-input,#1a1b2e)', border: '1px solid rgba(255,255,255,0.1)',
@@ -20,7 +20,8 @@ function SelectRow({ label, value, opts, onChange }) {
 
 // onSave(draft, applyToAll)
 export default function DefaultsModal({ initial, onClose, onSave }) {
-  const [draft, setDraft] = useState(initial)
+  // 방식이 없던 때 저장한 기본값이면 모델 기본값을 채워 보여 준다
+  const [draft, setDraft] = useState(() => ({ ...initial, video: { ...initial.video, ...frameModeData(initial.video.videoModel, initial.video) } }))
 
   const imageRows = [
     { label: '모델', key: 'model', opts: [['nano_banana_pro','나노바나나 Pro'],['gpt_image_2','GPT 이미지 2']] },
@@ -32,6 +33,7 @@ export default function DefaultsModal({ initial, onClose, onSave }) {
   const videoSpec = videoModelSpec(draft.video.videoModel)
   const videoRows = [
     { label: '모델', key: 'videoModel', opts: VIDEO_MODEL_OPTIONS },
+    ...(videoSpec.hasFrameMode ? [{ label: '방식', key: 'wanFrameMode', opts: FRAME_MODE_OPTIONS }] : []),
     ...(videoSpec.hasMode ? [{ label: '모드', key: 'videoMode', opts: [['std','Standard'],['pro','Pro'],['4k','4K']] }] : []),
     ...(videoSpec.resolutions ? [{ label: '화질', key: 'resolution', opts: videoSpec.resolutions.map(r => [r, r]) }] : []),
     { label: '비율', key: 'videoAspect', opts: [['16:9','16:9'],['9:16','9:16'],['1:1','1:1']] },
@@ -74,10 +76,11 @@ export default function DefaultsModal({ initial, onClose, onSave }) {
           <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'rgba(170,110,255,1)', marginBottom: 8, letterSpacing: '0.06em' }}>비디오</div>
           {videoRows.map(({ label, key, opts }) => (
             <SelectRow key={key} label={label} opts={opts}
-              value={key === 'resolution' ? resolutionFor(draft.video.videoModel, draft.video.resolution) : draft.video[key]}
+              value={key === 'resolution' ? resolutionFor(draft.video.videoModel, draft.video.resolution)
+                : key === 'wanFrameMode' ? wanFrameMode(draft.video) : draft.video[key]}
               onChange={v => setDraft(d => ({ ...d, video: { ...d.video, [key]: v,
-                // 모델을 바꾸면 길이를 그 모델 범위 안으로 맞춘다 (예: Happy Wan 40초 → Kling 15초)
-                ...(key === 'videoModel' ? { duration: clampDuration(v, d.video.duration), resolution: resolutionFor(v, d.video.resolution) ?? d.video.resolution } : {}) } }))}
+                // 모델을 바꾸면 길이를 그 모델 범위 안으로 맞추고 (예: Happy Wan 40초 → Kling 15초), 방식은 그 모델 기본값으로
+                ...(key === 'videoModel' ? { duration: clampDuration(v, d.video.duration), resolution: resolutionFor(v, d.video.resolution) ?? d.video.resolution, wanFrameMode: frameModeData(v).wanFrameMode } : {}) } }))}
             />
           ))}
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
