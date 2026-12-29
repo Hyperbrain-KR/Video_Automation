@@ -81,6 +81,13 @@ const secondaryBtn = {
   background: 'var(--node-section)', color: C.muted, border: '1px solid var(--sep2)',
 }
 
+// 채운 주황색인 '프롬프트 생성' 아래의 두 번째 선택지 — 같은 색 테두리만
+const directInputBtn = {
+  width: '100%', marginTop: 7, padding: '7px 0', borderRadius: 7, cursor: 'pointer',
+  fontSize: 'var(--fs-md)', fontWeight: 700, fontFamily: 'inherit',
+  background: 'rgba(212,98,42,0.08)', color: C.orange, border: '1px solid rgba(212,98,42,0.6)',
+}
+
 const primaryBtn = enabled => ({
   flex: 2, padding: '7px 0', borderRadius: 7, fontSize: 'var(--fs-md)', fontWeight: 700, fontFamily: 'inherit',
   background: 'linear-gradient(135deg, #1F41B0 0%, #29D9D9 100%)', color: '#F4F4F4', border: 'none',
@@ -326,7 +333,7 @@ export default function ClaudeNode({ id, data, selected }) {
 
       {/* 생성하지 않고 프롬프트를 직접 쓰기 */}
       {!hasPrompt && !editing && !isLoading && (
-        <button className="nopan nodrag" style={{ ...secondaryBtn, width: '100%', marginTop: 7 }} onClick={startEditing}>
+        <button className="nopan nodrag" style={directInputBtn} onClick={startEditing}>
           ✎ 직접 입력
         </button>
       )}
