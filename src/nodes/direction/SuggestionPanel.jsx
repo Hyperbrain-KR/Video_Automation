@@ -66,6 +66,7 @@ function AutoTextarea({ value, onChange, onKeyDown, placeholder, maxHeight, auto
     if (!el) return
     el.style.height = 'auto'
     el.style.height = Math.min(el.scrollHeight, maxHeight) + 'px'
+    el.style.overflowY = el.scrollHeight > maxHeight ? 'auto' : 'hidden'
   }, [value, maxHeight])
   return (
     <textarea
@@ -77,7 +78,7 @@ function AutoTextarea({ value, onChange, onKeyDown, placeholder, maxHeight, auto
       placeholder={placeholder}
       onChange={e => onChange(e.target.value)}
       onKeyDown={onKeyDown}
-      style={{ ...fieldStyle, overflowY: 'auto', ...style }}
+      style={{ ...fieldStyle, overflowY: 'hidden', ...style }}
     />
   )
 }
@@ -165,11 +166,7 @@ export default function SuggestionPanel({
   const canSend = !loading && !!narration.trim()
 
   return (
-    <div style={{
-      marginTop: 8, padding: 8, borderRadius: 8,
-      background: 'var(--node-section)',
-      border: '1px solid rgba(41,217,217,0.25)',
-    }}>
+    <div style={{ marginTop: 10, paddingTop: 8, borderTop: '1px solid rgba(41,217,217,0.25)' }}>
       {/* 머리줄 */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 10, fontWeight: 700, color: C.cyan, letterSpacing: '0.04em' }}>
@@ -190,7 +187,7 @@ export default function SuggestionPanel({
       <AutoTextarea
         value={narration}
         onChange={changeNarration}
-        placeholder="주인공이 카페 창가에 앉아 창밖을 바라보며 커피를 한 모금 마신다..."
+        placeholder="이 장면의 나레이션이나 대사"
         maxHeight={96}
         autoFocus={!narration}
       />
@@ -206,7 +203,7 @@ export default function SuggestionPanel({
       >
         {chat.length === 0 && !loading && (
           <div style={{ fontSize: 10, color: 'var(--t3)', lineHeight: 1.5, padding: '2px 0' }}>
-            원하는 느낌을 보내면 Claude가 연출을 제안해요. 마음에 들 때까지 이어서 고쳐 달라고 할 수 있어요.
+            원하는 느낌을 보내면 Claude가 연출을 제안해요. 이어서 고쳐 달라고 할 수도 있어요.
           </div>
         )}
         {chat.map((m, i) => m.role === 'user' ? (
@@ -242,11 +239,11 @@ export default function SuggestionPanel({
         ))}
         {loading && (
           <div style={{
-            alignSelf: 'flex-start', fontSize: 11, color: 'var(--t3)',
+            alignSelf: 'flex-start', color: C.cyan,
             background: 'var(--node-input)', border: '1px solid var(--sep)',
-            borderRadius: '8px 8px 8px 2px', padding: '5px 8px',
+            borderRadius: '8px 8px 8px 2px', padding: '8px 10px',
           }}>
-            ⚙ 제안 쓰는 중…
+            <span className="typing-dots" aria-label="제안 쓰는 중"><span /><span /><span /></span>
           </div>
         )}
       </div>
@@ -261,22 +258,23 @@ export default function SuggestionPanel({
       )}
 
       {/* 요청 입력 */}
-      <div style={{ display: 'flex', gap: 6, alignItems: 'flex-end', marginTop: 8 }}>
-        <AutoTextarea
-          value={request}
-          onChange={setRequest}
-          onKeyDown={onRequestKeyDown}
-          placeholder={chat.length ? '수정 요청 — 예: 더 긴장감 있게' : '의도 (선택) — 예: 따뜻한 분위기, 천천히 줌인'}
-          maxHeight={80}
-          style={{ flex: 1 }}
-        />
+      <AutoTextarea
+        value={request}
+        onChange={setRequest}
+        onKeyDown={onRequestKeyDown}
+        placeholder={chat.length ? '수정 요청 (예: 더 긴장감 있게)' : '원하는 느낌 (선택)'}
+        maxHeight={80}
+        style={{ marginTop: 8 }}
+      />
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8, marginTop: 6 }}>
+        <span style={{ fontSize: 10, color: 'var(--t3)' }}>⌘↵</span>
         <button
           className="nopan nodrag"
           onClick={() => send()}
           disabled={!canSend}
           title={narration.trim() ? '보내기 (⌘↵)' : '나레이션을 먼저 써 주세요'}
           style={{
-            flexShrink: 0, height: 28, padding: '0 10px', borderRadius: 6,
+            height: 24, padding: '0 12px', borderRadius: 6,
             fontSize: 11, fontWeight: 700, fontFamily: 'inherit',
             cursor: canSend ? 'pointer' : 'not-allowed',
             color: canSend ? '#F4F4F4' : 'var(--t3)',
@@ -286,9 +284,6 @@ export default function SuggestionPanel({
         >
           보내기
         </button>
-      </div>
-      <div style={{ fontSize: 10, color: 'var(--t3)', textAlign: 'right', marginTop: 4 }}>
-        ⌘↵ 보내기
       </div>
     </div>
   )

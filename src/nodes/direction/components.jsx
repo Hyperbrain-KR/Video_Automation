@@ -43,8 +43,11 @@ export function NodeHeader({ icon, label, children }) {
 // mention: useMentionEditor 가 돌려준 값, onKeyDown: @ 목록이 처리하지 않은 키
 export function MentionEditorBox({ value, placeholder, mention, onKeyDown }) {
   const { editorRef, handleInput, handleMentionKeyDown, handleBlur,
-    dropOpen, dropItems, dropFocused, dropQuery, selectItem, handleDropMouseDown } = mention
+    dropOpen, dropItems, dropFocused, dropQuery, dropLoading, dropLoadFailed, selectItem, handleDropMouseDown } = mention
   const hasFrames = dropItems.some(x => x.isFrame)
+  // 목록을 받는 중이거나 못 받았으면, 보여 줄 항목이 없어도 창을 띄워 알린다
+  const showLoadFailed = dropLoadFailed && !dropLoading && dropItems.length === 0
+  const showDrop = dropOpen && (dropItems.length > 0 || dropLoading || showLoadFailed)
   return (
     <div style={{ position: 'relative' }}>
       <div
@@ -77,7 +80,7 @@ export function MentionEditorBox({ value, placeholder, mention, onKeyDown }) {
           {placeholder}
         </div>
       )}
-      {dropOpen && dropItems.length > 0 && (
+      {showDrop && (
         <div className="nopan nodrag" onMouseDown={handleDropMouseDown} style={{
           position: 'absolute', left: 0, right: 0, top: 'calc(100% + 4px)',
           zIndex: 1000,
@@ -123,6 +126,17 @@ export function MentionEditorBox({ value, placeholder, mention, onKeyDown }) {
                 </div>
               )
             })}
+            {dropLoading && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', fontSize: 11, color: 'var(--t3)' }}>
+                <span className="typing-dots" style={{ color: 'var(--drop-accent)' }}><span /><span /><span /></span>
+                엘리먼트 불러오는 중
+              </div>
+            )}
+            {showLoadFailed && (
+              <div style={{ padding: '8px 10px', fontSize: 11, color: '#E34054' }}>
+                엘리먼트 목록을 불러오지 못했어요. @를 다시 쳐 보세요
+              </div>
+            )}
           </div>
         </div>
       )}

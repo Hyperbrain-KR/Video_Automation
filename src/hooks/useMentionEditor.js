@@ -94,6 +94,8 @@ export function useMentionEditor({ value, onChange, frameItems = [], resetKey })
   const [dropItems, setDropItems]     = useState([])
   const [dropFocused, setDropFocused] = useState(-1)
   const [dropQuery, setDropQuery]     = useState('')
+  const [dropLoading, setDropLoading] = useState(false)  // 엘리먼트 목록 받는 중
+  const [dropLoadFailed, setDropLoadFailed] = useState(false)
 
   useEffect(() => { ensureStyles() }, [])
 
@@ -188,7 +190,13 @@ export function useMentionEditor({ value, onChange, frameItems = [], resetKey })
     // 가진 목록으로 바로 보여 주고, 오래됐으면 새로 받아 드롭다운을 갱신한다
     applyFilter(_hfElems ?? [])
     if (_hfElems === null || Date.now() - _hfAt > ELEMS_FRESH_MS) {
-      refreshElements().then(ok => { if (ok) setElemsVersion(v => v + 1) })
+      setDropLoading(true)
+      setDropLoadFailed(false)
+      refreshElements().then(ok => {
+        setDropLoading(false)
+        setDropLoadFailed(!ok)
+        if (ok) setElemsVersion(v => v + 1)
+      })
     }
   }, [onChange, frameItems])
 
@@ -283,6 +291,8 @@ export function useMentionEditor({ value, onChange, frameItems = [], resetKey })
     dropItems,
     dropFocused,
     dropQuery,
+    dropLoading,
+    dropLoadFailed,
     selectItem,
   }
 }
