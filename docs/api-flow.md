@@ -64,10 +64,10 @@ sequenceDiagram
 | 단계 | 위치 |
 |---|---|
 | 요청 보내기·토큰 재시도 | `src/lib/config.js` (`apiFetch`) |
-| 로그인 확인 미들웨어 | `server/index.js` (`app.use('/api', …)`) |
-| Claude 호출 | `server/index.js` (`POST /api/claude/generate`) |
+| 로그인 확인 미들웨어 | `server/auth.js` (`requireLogin`) |
+| Claude 호출 | `server/routes/claude.js` (`POST /api/claude/generate`) |
 | 엘리먼트 변환 | `server/higgsfieldElements.js` |
-| 이미지·영상 생성 | `server/index.js` (`POST /api/higgsfield/image`, `/video`) |
-| Higgsfield 호출·토큰 갱신 | `server/index.js` (`callHiggsfieldMCP`, `refreshHiggsfieldToken`) |
-| 상태 확인 | `server/index.js` (`GET /api/higgsfield/status/:jobId`) |
+| 이미지·영상 생성 | `server/routes/higgsfieldGenerate.js` (`POST /api/higgsfield/image`, `/video`) |
+| Higgsfield 호출·토큰 갱신 | `server/higgsfieldMcp.js` (`callHiggsfieldMCP`), `server/higgsfieldAuth.js` (`refreshHiggsfieldToken`) |
+| 상태 확인 | `server/routes/higgsfieldGenerate.js` (`GET /api/higgsfield/status/:jobId`) |
 | 폴링 | `src/lib/pollJob.js`, `src/hooks/useHiggsfieldGenerate.js` |

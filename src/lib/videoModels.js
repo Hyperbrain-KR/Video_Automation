@@ -1,5 +1,5 @@
 // 영상 모델별 설정을 한 곳에 모은다 — 노드 화면·기본값 창·크레딧·프롬프트 종류가 모두 이 표를 읽는다
-// (서버는 따로 배포되므로 server/index.js 의 VALID_VIDEO_MODELS 도 같이 고칠 것)
+// (서버는 따로 배포되므로 server/routes/higgsfieldGenerate.js 의 VALID_VIDEO_MODELS 도 같이 고칠 것)
 
 export const VIDEO_MODELS = {
   kling3_0: {
