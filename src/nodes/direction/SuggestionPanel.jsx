@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { apiFetch } from '../../lib/config'
 import { C } from './hooks'
 import ClaudeIcon from '../../components/ClaudeIcon'
+import AutoTextarea from '../chat/AutoTextarea'
+import { chipBtn, claudeBubble, claudeText, errorBox, quietChip, sendBtn, smallBtn, userBubble } from '../chat/styles'
 
 // ── 연출 제안 (노드 안에서 펼쳐지는 대화) ─────────────────────────────────
 // 나레이션 + 요청을 보내면 Claude 가 연출을 제안하고, 이어서 "더 긴장감 있게" 처럼
@@ -40,49 +42,6 @@ function buildUserMessage({ anchor, hasImage, narration, history, request }) {
   ].filter(Boolean).join('\n\n')
 }
 
-const smallBtn = {
-  fontSize: 'var(--fs-xs)', fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer',
-  background: 'none', border: 'none', color: 'var(--t3)', padding: '2px 4px',
-}
-
-const chipBtn = {
-  fontSize: 'var(--fs-xs)', fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer',
-  color: C.cyan, background: 'rgba(41,217,217,0.08)',
-  border: '1px solid rgba(41,217,217,0.3)', borderRadius: 5, padding: '2px 7px',
-}
-
-const fieldStyle = {
-  width: '100%', background: 'var(--node-input)',
-  border: '1px solid var(--sep)', borderRadius: 6,
-  padding: '6px 8px', fontSize: 'var(--fs-sm)', fontFamily: 'inherit', lineHeight: 1.5,
-  color: 'var(--t1)', outline: 'none', resize: 'none', boxSizing: 'border-box',
-}
-
-// 글자 수에 맞춰 높이가 늘어나는 입력칸
-function AutoTextarea({ value, onChange, onKeyDown, placeholder, maxHeight, autoFocus, style }) {
-  const ref = useRef(null)
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    el.style.height = 'auto'
-    el.style.height = Math.min(el.scrollHeight, maxHeight) + 'px'
-    el.style.overflowY = el.scrollHeight > maxHeight ? 'auto' : 'hidden'
-  }, [value, maxHeight])
-  return (
-    <textarea
-      ref={ref}
-      className="nopan nodrag nowheel"
-      rows={1}
-      autoFocus={autoFocus}
-      value={value}
-      placeholder={placeholder}
-      onChange={e => onChange(e.target.value)}
-      onKeyDown={onKeyDown}
-      style={{ ...fieldStyle, overflowY: 'hidden', ...style }}
-    />
-  )
-}
-
 export default function SuggestionPanel({
   nodeId, data, updateNodeData, isVideo, onApply, onClose, projectId, styleAnchor, directionImage,
 }) {
@@ -108,9 +67,10 @@ export default function SuggestionPanel({
 
   const saveChat = next => updateNodeData(nodeId, { suggestChat: next.slice(-MAX_SAVED) })
 
+  // syncedNarration 은 여기서 바꾸지 않는다 — 노드 data 가 한 박자 늦게 바뀌어서,
+  // 먼저 맞춰 두면 위의 동기화가 이전 값으로 되돌려 한글 조합이 끊긴다 (ㅇㅏㄴ)
   const changeNarration = v => {
     setNarration(v)
-    setSyncedNarration(v)
     updateNodeData(nodeId, { suggestNarration: v })
   }
 
@@ -207,21 +167,12 @@ export default function SuggestionPanel({
           </div>
         )}
         {chat.map((m, i) => m.role === 'user' ? (
-          <div key={i} style={{
-            alignSelf: 'flex-end', maxWidth: '85%',
-            background: 'rgba(41,217,217,0.12)', border: '1px solid rgba(41,217,217,0.25)',
-            borderRadius: '8px 8px 2px 8px', padding: '5px 8px',
-            fontSize: 'var(--fs-sm)', lineHeight: 1.5, color: 'var(--t1)', whiteSpace: 'pre-wrap', wordBreak: 'break-word',
-          }}>
+          <div key={i} style={userBubble}>
             {m.text || <span style={{ color: 'var(--t3)' }}>{i === 0 ? '제안해 줘' : '다시 제안해 줘'}</span>}
           </div>
         ) : (
-          <div key={i} style={{
-            alignSelf: 'flex-start', maxWidth: '92%',
-            background: 'var(--node-input)', border: '1px solid var(--sep)',
-            borderRadius: '8px 8px 8px 2px', padding: '6px 8px',
-          }}>
-            <div style={{ fontSize: 'var(--fs-sm)', lineHeight: 1.55, color: 'var(--t1)', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+          <div key={i} style={claudeBubble}>
+            <div style={claudeText}>
               {m.text}
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 6 }}>
@@ -229,7 +180,7 @@ export default function SuggestionPanel({
                 ? <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: '#4ade80' }}>✓ 적용됨</span>
                 : <button className="nopan nodrag" style={chipBtn} onClick={() => apply(i)}>적용</button>}
               {i === lastClaudeIdx && !loading && (
-                <button className="nopan nodrag" style={{ ...chipBtn, color: 'var(--t2)', background: 'none', borderColor: 'var(--sep2)' }}
+                <button className="nopan nodrag" style={quietChip}
                   onClick={() => send('')}>
                   다시 제안
                 </button>
@@ -238,21 +189,14 @@ export default function SuggestionPanel({
           </div>
         ))}
         {loading && (
-          <div style={{
-            alignSelf: 'flex-start', color: C.cyan,
-            background: 'var(--node-input)', border: '1px solid var(--sep)',
-            borderRadius: '8px 8px 8px 2px', padding: '8px 10px',
-          }}>
+          <div style={{ ...claudeBubble, color: C.cyan, padding: '8px 10px' }}>
             <span className="typing-dots" aria-label="제안 쓰는 중"><span /><span /><span /></span>
           </div>
         )}
       </div>
 
       {error && (
-        <div style={{
-          marginTop: 6, fontSize: 'var(--fs-xs)', color: '#E34054', padding: '5px 8px',
-          background: 'rgba(227,64,84,0.08)', border: '1px solid rgba(227,64,84,0.2)', borderRadius: 6,
-        }}>
+        <div style={errorBox}>
           ⚠ {error}
         </div>
       )}
@@ -273,14 +217,7 @@ export default function SuggestionPanel({
           onClick={() => send()}
           disabled={!canSend}
           title={narration.trim() ? '보내기 (⌘↵)' : '나레이션을 먼저 써 주세요'}
-          style={{
-            height: 24, padding: '0 12px', borderRadius: 6,
-            fontSize: 'var(--fs-sm)', fontWeight: 700, fontFamily: 'inherit',
-            cursor: canSend ? 'pointer' : 'not-allowed',
-            color: canSend ? '#F4F4F4' : 'var(--t3)',
-            background: canSend ? 'linear-gradient(135deg, #1a3090 0%, #29D9D9 100%)' : 'var(--node-input)',
-            border: canSend ? '1px solid rgba(41,217,217,0.4)' : '1px solid var(--sep2)',
-          }}
+          style={sendBtn(canSend)}
         >
           보내기
         </button>

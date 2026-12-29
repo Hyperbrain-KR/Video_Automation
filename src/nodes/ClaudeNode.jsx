@@ -5,9 +5,9 @@ import { Handle, Position, useReactFlow } from '@xyflow/react'
 import { generateHandlerRef } from '../lib/generateHandlerRef'
 import { friendlyError } from '../lib/friendlyError'
 import { ProjectContext } from '../lib/ProjectContext'
-import { apiFetch } from '../lib/config'
 import { translatePrompt } from '../lib/translatePrompt'
 import { SafetyChanges } from '../components/SafetyFixModal'
+import FeedbackChat from './chat/FeedbackChat'
 
 const NODE_W = 380
 
@@ -121,134 +121,6 @@ function SafetyFixBadge({ fix, onRevert }) {
   )
 }
 
-// 피드백(+ 참고 이미지 최대 3장)으로 지금 프롬프트를 고친다
-function FeedbackPanel({ prompt, charLimit, projectId, disabled, onDone }) {
-  const [open, setOpen] = useState(false)
-  const [feedback, setFeedback] = useState('')
-  const [images, setImages] = useState([])  // [{ data, mediaType, previewUrl }]
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  const [dragOver, setDragOver] = useState(false)
-
-  const addImage = file => {
-    if (!file) return
-    const reader = new FileReader()
-    reader.onload = e => {
-      const dataUrl = e.target.result
-      const [meta, data] = dataUrl.split(',')
-      const mediaType = meta.split(':')[1].split(';')[0]
-      setImages(prev => (prev.length >= 3 ? prev : [...prev, { data, mediaType, previewUrl: dataUrl }]))
-    }
-    reader.readAsDataURL(file)
-  }
-
-  const canSend = !busy && !disabled && (!!feedback.trim() || images.length > 0)
-
-  const send = async () => {
-    if (!canSend) return
-    setBusy(true)
-    setError('')
-    try {
-      const res = await apiFetch('/api/claude/generate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          systemPrompt: 'You are refining an AI image/video generation prompt based on user feedback. Preserve the original structure and what works well — apply only the requested changes. Output the revised English prompt only, no explanations, no preamble.',
-          userMessage: `Original prompt:\n${prompt}\n\nUser feedback:\n${feedback.trim() || '(see the attached reference images)'}`,
-          maxTokens: charLimit ? charLimit + 300 : 2000,
-          projectId: projectId ?? undefined,
-          images: images.length ? images.map(({ data, mediaType }) => ({ data, mediaType })) : undefined,
-        }),
-      })
-      if (!res.ok) throw new Error('피드백 반영에 실패했습니다')
-      const { text } = await res.json()
-      onDone(text.trim())
-      setFeedback('')
-      setImages([])
-      setOpen(false)
-    } catch (err) {
-      setError(err.message || '오류가 발생했습니다')
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  if (!open) {
-    return (
-      <button className="nopan nodrag" onClick={() => setOpen(true)} disabled={disabled}
-        style={{ ...tinyBtn(), marginTop: 8, width: '100%', textAlign: 'left', padding: '5px 8px', opacity: disabled ? 0.5 : 1 }}>
-        ▸ 피드백으로 고치기
-      </button>
-    )
-  }
-
-  return (
-    <div style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid var(--sep)' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-        <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--t3)' }}>피드백으로 고치기</span>
-        <button className="nopan nodrag" onClick={() => setOpen(false)}
-          style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--t3)', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit' }}>
-          접기 ▴
-        </button>
-      </div>
-      <div
-        className="nopan nodrag"
-        onDragOver={e => { e.preventDefault(); e.stopPropagation(); setDragOver(true) }}
-        onDragEnter={e => { e.preventDefault(); e.stopPropagation(); setDragOver(true) }}
-        onDragLeave={e => { e.preventDefault(); e.stopPropagation(); setDragOver(false) }}
-        onDrop={e => {
-          e.preventDefault(); e.stopPropagation(); setDragOver(false)
-          ;[...e.dataTransfer.files].filter(f => f.type.startsWith('image/')).slice(0, 3 - images.length).forEach(addImage)
-        }}
-        style={{
-          borderRadius: 8,
-          outline: dragOver ? '1.5px dashed rgba(41,217,217,0.8)' : 'none',
-          background: dragOver ? 'rgba(41,217,217,0.06)' : 'transparent',
-        }}
-      >
-        <textarea
-          autoFocus
-          className="nopan nodrag nowheel"
-          placeholder={'예) 카메라를 더 가까이\n조명을 따뜻하게\n배경을 실내로 바꿔줘'}
-          value={feedback}
-          onChange={e => setFeedback(e.target.value)}
-          onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); send() } }}
-          style={{ ...textareaStyle, minHeight: 64, border: '1.5px solid rgba(41,217,217,0.45)' }}
-        />
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 6, flexWrap: 'wrap' }}>
-          {images.map((img, i) => (
-            <div key={i} style={{ position: 'relative', flexShrink: 0 }}>
-              <img src={img.previewUrl} alt="" style={{ width: 44, height: 44, objectFit: 'cover', borderRadius: 5, border: '1px solid rgba(41,217,217,0.35)', display: 'block' }} />
-              <button className="nopan nodrag" onClick={() => setImages(prev => prev.filter((_, j) => j !== i))} title="이미지 빼기"
-                style={{ position: 'absolute', top: -6, right: -6, width: 18, height: 18, borderRadius: '50%', background: C.red, border: 'none', cursor: 'pointer', fontSize: 'var(--fs-xs)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}>
-                ✕
-              </button>
-            </div>
-          ))}
-          {images.length < 3 && (
-            <label className="nopan nodrag" title="참고 이미지 첨부 (끌어다 놓아도 됩니다)" style={{
-              width: 44, height: 44, borderRadius: 5, cursor: 'pointer',
-              border: '1px dashed rgba(41,217,217,0.4)', background: 'rgba(41,217,217,0.04)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, color: 'rgba(41,217,217,0.7)',
-            }}>
-              📎
-              <input type="file" accept="image/jpeg,image/png,image/gif,image/webp" style={{ display: 'none' }}
-                onChange={e => { addImage(e.target.files[0]); e.target.value = '' }} />
-            </label>
-          )}
-          <span style={{ marginLeft: 'auto', fontSize: 'var(--fs-xs)', color: 'var(--t3)' }}>⌘↵ 반영</span>
-        </div>
-      </div>
-      {error && <div style={{ marginTop: 6, fontSize: 'var(--fs-xs)', color: C.red }}>⚠ {error}</div>}
-      <div style={{ display: 'flex', gap: 7, marginTop: 8 }}>
-        <button className="nopan nodrag" onClick={send} disabled={!canSend} style={primaryBtn(canSend)}>
-          {busy ? <span className="typing-dots"><span /><span /><span /></span> : '피드백 반영'}
-        </button>
-      </div>
-    </div>
-  )
-}
-
 export default function ClaudeNode({ id, data, selected }) {
   const { updateNodeData } = useReactFlow()
   const projectId = useContext(ProjectContext)
@@ -288,7 +160,9 @@ export default function ClaudeNode({ id, data, selected }) {
 
   const toggleTranslation = async () => {
     if (showKo) { setShowKo(false); return }
-    if (koText) { setShowKo(true); return }
+    // 적용한 제안을 대화에서 이미 번역해 봤으면 그 번역을 그대로 쓴다
+    const known = koText ?? data.feedbackChat?.find(m => m.text === prompt)?.ko
+    if (known) { setKoText(known); setShowKo(true); return }
     setTranslating(true)
     try {
       setKoText(await translatePrompt(prompt, projectId))
@@ -508,15 +382,11 @@ export default function ClaudeNode({ id, data, selected }) {
               onRevert={() => updateNodeData(id, { prompt: data.safetyFix.before, safetyFix: undefined })} />
           )}
 
-          {!editing && (
-            <FeedbackPanel
-              prompt={prompt}
-              charLimit={charLimit}
-              projectId={projectId}
-              disabled={isLoading}
-              onDone={text => updateNodeData(id, { prompt: text, status: 'done', generatedAt: Date.now(), safetyFix: undefined })}
-            />
-          )}
+          {/* 직접 수정 중에도 기다리는 답이 사라지지 않게 지우지 않고 가려만 둔다 */}
+          <div style={{ display: editing ? 'none' : 'block' }}>
+            <FeedbackChat key={projectId} nodeId={id} data={data} charLimit={charLimit} projectId={projectId} disabled={isLoading}
+              onApply={text => updateNodeData(id, { prompt: text, status: 'done', error: undefined, generatedAt: Date.now(), safetyFix: undefined })} />
+          </div>
         </div>
       )}
 

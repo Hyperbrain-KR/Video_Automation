@@ -406,6 +406,12 @@ html.theme-transitioning *::after {
 }
 
 /* 기다리는 중 점 세 개 (연출 제안, @ 목록 불러오기) */
+/* 노드 안 스크롤 영역 — 기본 스크롤바는 어두운 노드 위에서 하얗게 떠 보인다 */
+.react-flow .nowheel {
+  scrollbar-width: thin;
+  scrollbar-color: var(--t5) transparent;
+}
+
 .typing-dots { display: inline-flex; gap: 3px; align-items: center; vertical-align: middle; }
 .typing-dots span {
   width: 4px; height: 4px; border-radius: 50%;

@@ -319,8 +319,8 @@ export function useClaudeGenerate(projectId) {
       const prependAnchor = node?.data?.promptType !== 'claudeVideo' && node?.data?.promptType !== 'claudeSeedance'
       const finalText = (anchor && prependAnchor) ? `${anchor}\n\n${text}` : text
 
-      // 새로 만든 프롬프트는 이 노드에 바로 담는다 (검토·수정도 이 노드에서). 이전 안전 수정 표시는 지운다
-      updateNodeData(nodeId, { status: 'done', prompt: finalText, generatedAt: Date.now(), safetyFix: undefined })
+      // 새로 만든 프롬프트는 이 노드에 바로 담는다 (검토·수정도 이 노드에서). 이전 안전 수정 표시와 피드백 대화는 지운다
+      updateNodeData(nodeId, { status: 'done', prompt: finalText, generatedAt: Date.now(), safetyFix: undefined, feedbackChat: undefined, feedbackLast: undefined })
       window.dispatchEvent(new CustomEvent('claude-generate-done'))
     } catch (err) {
       updateNodeData(nodeId, { status: 'error', error: friendlyError(err.message) })
