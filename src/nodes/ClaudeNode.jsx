@@ -141,14 +141,16 @@ export default function ClaudeNode({ id, data, selected }) {
   const [copied, setCopied] = useState(false)
 
   // 프롬프트가 바뀌면(새로 생성·피드백 반영·안전 수정·프로젝트 전환) 번역·수정 상태를 처음으로
-  const [syncedPrompt, setSyncedPrompt] = useState(prompt)
-  if (syncedPrompt !== prompt) {
-    setSyncedPrompt(prompt)
+  // (빈 노드끼리는 프롬프트가 같으므로 프로젝트도 함께 비교해야 쓰던 글이 다른 프로젝트로 넘어가지 않는다)
+  const [synced, setSynced] = useState({ prompt, projectId })
+  if (synced.prompt !== prompt || synced.projectId !== projectId) {
+    setSynced({ prompt, projectId })
     setShowKo(false)
     setKoText(null)
     setEditing(false)
   }
 
+  const startEditing = () => { setDraft(prompt); setEditing(true) }
   const setPrompt = text => updateNodeData(id, { prompt: text, status: 'done', generatedAt: Date.now() })
 
   const copy = () => {
@@ -195,7 +197,7 @@ export default function ClaudeNode({ id, data, selected }) {
   const genBtnStyle = {
     width: '100%', padding: '8px 0', borderRadius: 7,
     fontWeight: 700, fontSize: 'var(--fs-md)', letterSpacing: '0.05em', fontFamily: 'inherit',
-    cursor: isLoading ? 'not-allowed' : 'pointer', transition: 'all 0.15s',
+    cursor: isLoading || editing ? 'not-allowed' : 'pointer', transition: 'all 0.15s', opacity: editing ? 0.5 : 1,
     background: isLoading ? 'var(--node-bg)' : hasPrompt ? 'var(--btn-done-bg)' : 'linear-gradient(135deg, #b84e1a 0%, #D4622A 100%)',
     color: isLoading ? 'var(--t3)' : hasPrompt ? 'var(--btn-done-text)' : '#F4F4F4',
     border: isLoading ? '1px solid rgba(212,98,42,0.2)' : hasPrompt ? '1px solid var(--btn-done-border)' : '1px solid rgba(212,98,42,0.55)',
@@ -313,14 +315,21 @@ export default function ClaudeNode({ id, data, selected }) {
       <button
         className="nopan nodrag"
         style={genBtnStyle}
-        disabled={isLoading}
-        title={hasPrompt ? '연출 입력과 앵커로 프롬프트를 처음부터 다시 씁니다' : undefined}
+        disabled={isLoading || editing}
+        title={editing ? '쓰던 프롬프트를 저장하거나 취소한 뒤 생성할 수 있습니다' : hasPrompt ? '연출 입력과 앵커로 프롬프트를 처음부터 다시 씁니다' : undefined}
         onClick={() => generateHandlerRef.current?.(id)}
         onMouseEnter={e => { if (!isLoading && !hasPrompt) e.currentTarget.style.filter = 'brightness(1.15)' }}
         onMouseLeave={e => { e.currentTarget.style.filter = 'none' }}
       >
         {isLoading ? '⚙ 생성 중...' : hasPrompt ? '↺ 처음부터 다시 생성' : '✦ 프롬프트 생성'}
       </button>
+
+      {/* 생성하지 않고 프롬프트를 직접 쓰기 */}
+      {!hasPrompt && !editing && !isLoading && (
+        <button className="nopan nodrag" style={{ ...secondaryBtn, width: '100%', marginTop: 7 }} onClick={startEditing}>
+          ✎ 직접 입력
+        </button>
+      )}
 
       {/* 오류 메시지 */}
       {status === 'error' && data.error && (
@@ -334,7 +343,7 @@ export default function ClaudeNode({ id, data, selected }) {
       )}
 
       {/* 프롬프트 검토·수정 */}
-      {hasPrompt && (
+      {(hasPrompt || editing) && (
         <div style={{ marginTop: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginBottom: 6 }}>
             <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, letterSpacing: '0.07em', color: 'var(--t3)', textTransform: 'uppercase', flex: 1 }}>
@@ -343,24 +352,27 @@ export default function ClaudeNode({ id, data, selected }) {
             {!editing && (
               <>
                 <button className="nopan nodrag" style={tinyBtn()} disabled={isLoading}
-                  onClick={() => { setDraft(prompt); setEditing(true) }}>수정</button>
+                  onClick={startEditing}>수정</button>
                 <button className="nopan nodrag" style={tinyBtn(showKo)} onClick={toggleTranslation}
                   title={showKo ? '영어 원문 보기' : '한국어 번역 보기'}>
                   {translating ? '번역 중…' : showKo ? 'KO' : 'EN'}
                 </button>
               </>
             )}
-            <button className="nopan nodrag" onClick={copy} title="영어 원문 복사"
-              style={{ ...tinyBtn(), ...(copied ? { color: '#22c55e', background: 'rgba(34,197,94,0.1)', borderColor: 'rgba(34,197,94,0.3)' } : {}) }}>
-              {copied ? '✓ 복사됨' : '복사'}
-            </button>
+            {hasPrompt && (
+              <button className="nopan nodrag" onClick={copy} title="영어 원문 복사"
+                style={{ ...tinyBtn(), ...(copied ? { color: '#22c55e', background: 'rgba(34,197,94,0.1)', borderColor: 'rgba(34,197,94,0.3)' } : {}) }}>
+                {copied ? '✓ 복사됨' : '복사'}
+              </button>
+            )}
           </div>
 
           {editing ? (
             <>
               <textarea className="nopan nodrag nowheel" autoFocus style={textareaStyle} value={draft}
+                placeholder="생성에 쓸 프롬프트를 직접 쓰거나 붙여넣으세요 (⌘↵ 저장)"
                 onChange={e => setDraft(e.target.value)}
-                onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); setPrompt(draft) } }} />
+                onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); if (draft.trim()) setPrompt(draft) } }} />
               <CharCount text={draft} charLimit={charLimit} />
               <div style={{ display: 'flex', gap: 7, marginTop: 8 }}>
                 <button className="nopan nodrag" style={secondaryBtn} onClick={() => setEditing(false)}>취소</button>
@@ -383,10 +395,10 @@ export default function ClaudeNode({ id, data, selected }) {
           )}
 
           {/* 직접 수정 중에도 기다리는 답이 사라지지 않게 지우지 않고 가려만 둔다 */}
-          <div style={{ display: editing ? 'none' : 'block' }}>
+          {hasPrompt && <div style={{ display: editing ? 'none' : 'block' }}>
             <FeedbackChat key={projectId} nodeId={id} data={data} charLimit={charLimit} projectId={projectId} disabled={isLoading}
               onApply={text => updateNodeData(id, { prompt: text, status: 'done', error: undefined, generatedAt: Date.now(), safetyFix: undefined })} />
-          </div>
+          </div>}
         </div>
       )}
 

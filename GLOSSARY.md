@@ -25,7 +25,7 @@
 | **연출 입력** (캐릭터·이미지·비디오) | 원하는 캐릭터·장면·영상 연출을 글로 적는다 | `textInput`, 비디오는 `videoDirectionInput` |
 | **연출 제안** | 연출 입력 노드 오른쪽 위 Claude 아이콘 버튼을 누르면 노드 안에 펼쳐지는 대화. 나레이션 + 요청을 보내면 Claude 가 연출을 제안하고, 이어서 수정 요청을 할 수 있다. '적용'을 눌러야 연출 입력에 들어간다 | `SuggestionPanel.jsx`, `data.suggestChat`·`data.suggestNarration` |
 | **스타일 앵커** | 모든 프롬프트에 공통으로 들어갈 그림체·영상 스타일. 이미지 앵커 / 비디오 앵커 두 칸 | `styleAnchorInput` |
-| **Claude 노드** | 연출 입력 + 앵커 → Claude 가 생성용 영어 프롬프트를 쓰고, 같은 노드에서 검토한다 (직접 수정·한국어 번역 보기·**피드백으로 고치기**). '↺ 처음부터 다시 생성'은 연출 입력부터 새로 쓰는 것. 화면 제목은 '○○ 프롬프트 생성' | `claudeNode`, 프롬프트는 `data.prompt`, 종류는 `promptType` |
+| **Claude 노드** | 연출 입력 + 앵커 → Claude 가 생성용 영어 프롬프트를 쓰고, 같은 노드에서 검토한다. 생성하지 않고 '직접 입력'으로 프롬프트를 써 넣을 수도 있다 (직접 수정·한국어 번역 보기·**피드백으로 고치기**). '↺ 처음부터 다시 생성'은 연출 입력부터 새로 쓰는 것. 화면 제목은 '○○ 프롬프트 생성' | `claudeNode`, 프롬프트는 `data.prompt`, 종류는 `promptType` |
 | **피드백으로 고치기** | Claude 노드 아래쪽에 펼쳐지는 대화. 고칠 점을 보내면 Claude 가 고친 프롬프트를 제안하고, 다시 제안·한국어로 보기를 할 수 있다. '적용'을 눌러야 프롬프트가 바뀐다 | `FeedbackChat.jsx`, `data.feedbackChat` |
 | ~~리뷰 노드~~ | 2026-12-29 Claude 노드에 합쳐져 없어졌다. 옛 프로젝트는 열 때 자동으로 합쳐진다 (프롬프트 승인 버튼도 없어짐) | `mergeReviewIntoClaude` |
 | **이미지 생성** / **비디오 생성** | Higgsfield 로 실제 이미지·영상을 만든다 | `higgsfieldNode` (`data.type` 이 `image`/`video`) |
