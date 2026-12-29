@@ -262,8 +262,8 @@ export function useClaudeGenerate(projectId) {
         if (isVideoPrompt) return src.data.imageAnchor || src.data.videoAnchor || ''
         return edge.sourceHandle === 'video' ? (src.data.videoAnchor || '') : (src.data.imageAnchor || '')
       }
-if (src.type === 'textInput' || src.type === 'videoDirectionInput') return src.data.value || ''
-      if (src.type === 'reviewGate') return src.data.prompt || ''
+      if (src.type === 'textInput' || src.type === 'videoDirectionInput') return src.data.value || ''
+      if (src.type === 'claudeNode') return src.data.prompt || ''
       return ''
     }
 
@@ -319,12 +319,9 @@ if (src.type === 'textInput' || src.type === 'videoDirectionInput') return src.d
       const prependAnchor = node?.data?.promptType !== 'claudeVideo' && node?.data?.promptType !== 'claudeSeedance'
       const finalText = (anchor && prependAnchor) ? `${anchor}\n\n${text}` : text
 
-      const ts = Date.now()
-      updateNodeData(nodeId, { status: 'done', result: finalText, generatedAt: ts })
+      // 새로 만든 프롬프트는 이 노드에 바로 담는다 (검토·수정도 이 노드에서). 이전 안전 수정 표시는 지운다
+      updateNodeData(nodeId, { status: 'done', prompt: finalText, generatedAt: Date.now(), safetyFix: undefined })
       window.dispatchEvent(new CustomEvent('claude-generate-done'))
-
-      getEdges().filter(e => e.source === nodeId && e.target !== nodeId)
-        .forEach(e => updateNodeData(e.target, { prompt: finalText, approved: false, generatedAt: ts }))
     } catch (err) {
       updateNodeData(nodeId, { status: 'error', error: friendlyError(err.message) })
     }

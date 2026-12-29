@@ -1,19 +1,9 @@
 import { promptTypeFor } from './videoModels'
 
 // ── Edge style helpers ─────────────────────────────────────────────
-export const approveLabel = {
-  labelStyle: { fill: '#F4F4F4', fontWeight: 700, fontSize: 11 },
-  labelBgStyle: { fill: 'rgba(5,10,25,0.92)' },
-  labelBgPadding: [5, 7],
-  labelBgBorderRadius: 5,
+// Claude 노드(프롬프트) → 생성 노드 연결선
+export const promptEdge = {
   style: { stroke: '#29D9D9', strokeWidth: 1.5 },
-}
-
-export const rejectLabel = {
-  labelStyle: { fill: '#F4F4F4', fontWeight: 700, fontSize: 11 },
-  labelBgStyle: { fill: 'rgba(5,10,25,0.92)' },
-  labelBgPadding: [5, 7],
-  labelBgBorderRadius: 5,
 }
 
 export const dataEdge = {
@@ -31,28 +21,31 @@ export const nodeTemplates = {
   claudeNode: { type: 'claudeNode', data: { label: 'Claude', description: '입력 → 프롬프트 생성' } },
   higgsfieldImage: { type: 'higgsfieldNode', data: { label: '이미지 생성', type: 'image' } },
   higgsfieldVideo: { type: 'higgsfieldNode', data: { label: '비디오 생성', type: 'video' } },
-  reviewGate: { type: 'reviewGate', data: { label: '리뷰 게이트', prompt: '(내용을 검토하세요)' } },
   styleAnchorInput: { type: 'styleAnchorInput', data: {} },
   referenceImage: { type: 'referenceImage', data: {} },
 }
 
 // ── 레이아웃 상수 ─────────────────────────────────────────────────
 // 각 단계(Step)는 가로로 한 줄 배치:
-//   [연출입력] → [Claude] → [리뷰] → [Higgsfield]
+//   [연출입력] → [Claude(프롬프트 생성·검토)] → [Higgsfield]
+// 2026-12-29: 리뷰 노드를 Claude 노드에 합치면서 섹션 폭과 Step 간격을 줄임
+export const SECTION_W     = 1060  // 섹션 배경 폭
+export const OLD_SECTION_W = 1420  // 예전 섹션 폭 — 이 폭인 섹션은 열 때 새 배치로 정렬한다
+const STEP_GAP = 120               // Step 사이 빈 공간
+
 // 열 x 시작 좌표 (Step별 고정 열)
-const S01_X = 350   // Step01 · 캐릭터 열
-const S02_X = 2050  // Step02 · 이미지 열
-const S03_X = 3750  // Step03 · 비디오 열
+export const S01_X = 350                            // Step01 · 캐릭터 열
+export const S02_X = S01_X + SECTION_W + STEP_GAP   // Step02 · 이미지 열
+export const S03_X = S02_X + SECTION_W + STEP_GAP   // Step03 · 비디오 열
 
 // 모든 단계 노드 y는 동일 (씬1에서 세 열이 한 줄로 보임)
 const NODE_Y = 20
 export const BG_Y  = -30  // 섹션 배경 y
 
 // 열 내 가로 x 오프셋
-const X_DIR    = 20   // 연출 입력
-const X_CLAUDE = 310  // Claude 노드
-const X_REVIEW = 630  // 리뷰 게이트
-const X_HF     = 1100 // Higgsfield 노드
+export const X_DIR    = 20   // 연출 입력 (폭 240~260)
+export const X_CLAUDE = 330  // Claude 노드 (폭 380)
+export const X_HF     = 760  // Higgsfield 노드 (폭 260)
 
 // ── 초기 노드 ─────────────────────────────────────────────────────
 export const nodes0 = [
@@ -60,19 +53,19 @@ export const nodes0 = [
   // bg-s1 (캐릭터 열) · bg-s2 (이미지 열) · bg-s3 (비디오 열) 모두 같은 y → 씬1 한 줄 배치
   {
     id: 'bg-s1', type: 'sectionBackground', position: { x: S01_X, y: BG_Y },
-    data: { width: 1420, height: 700, step: 'Step 01', label: '캐릭터 생성',
+    data: { width: SECTION_W, height: 700, step: 'Step 01', label: '캐릭터 생성',
       bg: 'rgba(31,65,176,0.09)', border: 'rgba(31,65,176,0.42)', accent: 'rgba(100,140,255,0.9)', headerIncluded: true },
     selectable: false, draggable: true, dragHandle: '.section-drag-handle', focusable: false, zIndex: 0,
   },
   {
     id: 'bg-s2', type: 'sectionBackground', position: { x: S02_X, y: BG_Y },
-    data: { width: 1420, height: 700, step: 'Step 02 · 씬 1', label: '이미지 생성',
+    data: { width: SECTION_W, height: 700, step: 'Step 02 · 씬 1', label: '이미지 생성',
       bg: 'rgba(41,217,217,0.05)', border: 'rgba(41,217,217,0.32)', accent: '#29D9D9', headerIncluded: true },
     selectable: false, draggable: true, dragHandle: '.section-drag-handle', focusable: false, zIndex: 0,
   },
   {
     id: 'bg-s3', type: 'sectionBackground', position: { x: S03_X, y: BG_Y },
-    data: { width: 1420, height: 700, step: 'Step 03 · 씬 1', label: '비디오 생성',
+    data: { width: SECTION_W, height: 700, step: 'Step 03 · 씬 1', label: '비디오 생성',
       bg: 'rgba(100,40,200,0.08)', border: 'rgba(130,60,230,0.38)', accent: 'rgba(170,110,255,1)', headerIncluded: true },
     selectable: false, draggable: true, dragHandle: '.section-drag-handle', focusable: false, zIndex: 0,
   },
@@ -86,10 +79,6 @@ export const nodes0 = [
   {
     id: 'claudeChar', type: 'claudeNode', position: { x: S01_X + X_CLAUDE, y: NODE_Y },
     data: { label: '캐릭터 프롬프트 생성', description: '이미지 앵커 + 캐릭터 연출 → 캐릭터 생성 프롬프트', promptType: 'claudeChar' },
-  },
-  {
-    id: 'reviewCharPrompt', type: 'reviewGate', position: { x: S01_X + X_REVIEW, y: NODE_Y },
-    data: { label: '캐릭터 프롬프트 리뷰', prompt: '(Claude가 생성한 캐릭터 프롬프트)' },
   },
   {
     id: 'higgsfieldChar', type: 'higgsfieldNode', position: { x: S01_X + X_HF, y: NODE_Y },
@@ -106,10 +95,6 @@ export const nodes0 = [
     data: { label: '이미지 프롬프트 생성', description: '캐릭터 참조 + 이미지 연출 → 첫 프레임 이미지 프롬프트', promptType: 'claudeImage' },
   },
   {
-    id: 'reviewImagePrompt', type: 'reviewGate', position: { x: S02_X + X_REVIEW, y: NODE_Y },
-    data: { label: '이미지 프롬프트 리뷰', prompt: '(Claude가 생성한 이미지 프롬프트)' },
-  },
-  {
     id: 'higgsfieldImage', type: 'higgsfieldNode', position: { x: S02_X + X_HF, y: NODE_Y },
     data: { label: '이미지 생성', type: 'image', hasRef: true, model: 'nano_banana_pro' },
   },
@@ -124,10 +109,6 @@ export const nodes0 = [
     data: { label: '비디오 프롬프트 생성', description: '비디오 앵커 + 연출 입력 → 비디오 생성 프롬프트', promptType: 'claudeVideo' },
   },
   {
-    id: 'reviewVideoPrompt', type: 'reviewGate', position: { x: S03_X + X_REVIEW, y: NODE_Y },
-    data: { label: '비디오 프롬프트 리뷰', prompt: '(Claude가 생성한 비디오 프롬프트)', charLimit: 2500 },
-  },
-  {
     id: 'higgsfieldVideo', type: 'higgsfieldNode', position: { x: S03_X + X_HF, y: NODE_Y },
     data: { label: '비디오 생성', type: 'video' },
   },
@@ -140,18 +121,12 @@ export const edges0 = [
   { id: 'e-sa-cv', source: 'styleAnchor', sourceHandle: 'video', target: 'claudeVideo', targetHandle: 'anchor', label: '비디오 앵커', ...dataEdge },
   { id: 'e-cd-cc', source: 'charDirection', target: 'claudeChar', targetHandle: 'command' },
   { id: 'e-vd-cv', source: 'vidDirection', target: 'claudeVideo', targetHandle: 'command' },
-  { id: 'e-cc-rcp', source: 'claudeChar', target: 'reviewCharPrompt', targetHandle: 'left' },
-  { id: 'e-rcp-hc', source: 'reviewCharPrompt', target: 'higgsfieldChar', targetHandle: 'prompt', label: '승인', ...approveLabel },
-  { id: 'e-rcp-cc', source: 'reviewCharPrompt', target: 'claudeChar', label: '재생성', style: { stroke: '#E34054', strokeWidth: 1.5 }, animated: true, ...rejectLabel },
+  { id: 'e-cc-hc', source: 'claudeChar', target: 'higgsfieldChar', targetHandle: 'prompt', ...promptEdge },
   { id: 'e-hc-hi', source: 'higgsfieldChar', target: 'higgsfieldImage', targetHandle: 'ref', label: '캐릭터 참조', ...dataEdge },
   { id: 'e-id-ci', source: 'imageDirection', target: 'claudeImage', targetHandle: 'command' },
-  { id: 'e-ci-rip', source: 'claudeImage', target: 'reviewImagePrompt', targetHandle: 'left' },
-  { id: 'e-rip-hi', source: 'reviewImagePrompt', target: 'higgsfieldImage', targetHandle: 'prompt', label: '승인', ...approveLabel },
-  { id: 'e-rip-ci', source: 'reviewImagePrompt', target: 'claudeImage', label: '재생성', style: { stroke: '#E34054', strokeWidth: 1.5 }, animated: true, ...rejectLabel },
+  { id: 'e-ci-hi', source: 'claudeImage', target: 'higgsfieldImage', targetHandle: 'prompt', ...promptEdge },
   { id: 'e-hi-hv', source: 'higgsfieldImage', target: 'higgsfieldVideo', targetHandle: 'image', label: '첫 프레임', ...dataEdge },
-  { id: 'e-cv-rvp', source: 'claudeVideo', target: 'reviewVideoPrompt', targetHandle: 'left' },
-  { id: 'e-rvp-hv', source: 'reviewVideoPrompt', target: 'higgsfieldVideo', targetHandle: 'prompt', label: '승인', ...approveLabel },
-  { id: 'e-rvp-cv', source: 'reviewVideoPrompt', target: 'claudeVideo', label: '재생성', style: { stroke: '#E34054', strokeWidth: 1.5 }, animated: true, ...rejectLabel },
+  { id: 'e-cv-hv', source: 'claudeVideo', target: 'higgsfieldVideo', targetHandle: 'prompt', ...promptEdge },
 ]
 
 // ── 캐릭터 섹션 복제 팩토리 (캐릭터는 아래로 쌓임) ──────────────────
@@ -164,15 +139,13 @@ export function buildCharSection(charIdx) {
 
   const nodes = [
     { id: `bg-s1-${u}`, type: 'sectionBackground', position: { x: S01_X, y: BG_Y + y_off },
-      data: { width: 1420, height: 700, step: `Step 01 · 캐릭터 ${charIdx}`, label: '캐릭터 생성',
+      data: { width: SECTION_W, height: 700, step: `Step 01 · 캐릭터 ${charIdx}`, label: '캐릭터 생성',
         bg: 'rgba(31,65,176,0.09)', border: 'rgba(31,65,176,0.42)', accent: 'rgba(100,140,255,0.9)', headerIncluded: true },
       selectable: false, draggable: true, dragHandle: '.section-drag-handle', focusable: false, zIndex: 0 },
     { id: `charDirection-${u}`, type: 'textInput', position: { x: S01_X + X_DIR, y: NODE_Y + y_off },
       data: { label: `캐릭터 연출 · ${charIdx}`, placeholder: '원하는 캐릭터를 설명해주세요.\n예) 20대 여성, 짧은 검은 머리...' } },
     { id: `claudeChar-${u}`, type: 'claudeNode', position: { x: S01_X + X_CLAUDE, y: NODE_Y + y_off },
       data: { label: '캐릭터 프롬프트 생성', description: '이미지 앵커 + 캐릭터 연출 → 캐릭터 생성 프롬프트', promptType: 'claudeChar' } },
-    { id: `reviewCharPrompt-${u}`, type: 'reviewGate', position: { x: S01_X + X_REVIEW, y: NODE_Y + y_off },
-      data: { label: '캐릭터 프롬프트 리뷰', prompt: '(Claude가 생성한 캐릭터 프롬프트)' } },
     { id: `higgsfieldChar-${u}`, type: 'higgsfieldNode', position: { x: S01_X + X_HF, y: NODE_Y + y_off },
       data: { label: '캐릭터 생성', type: 'image', model: 'gpt_image_2', quality: 'high', aspectRatio: '9:16' } },
   ]
@@ -180,9 +153,7 @@ export function buildCharSection(charIdx) {
   const edges = [
     { id: `e-sa-cc-${u}`, source: 'styleAnchor', sourceHandle: 'image', target: `claudeChar-${u}`, targetHandle: 'anchor', label: '이미지 앵커', ...dataEdge },
     { id: `e-cd-cc-${u}`, source: `charDirection-${u}`, target: `claudeChar-${u}`, targetHandle: 'command' },
-    { id: `e-cc-rcp-${u}`, source: `claudeChar-${u}`, target: `reviewCharPrompt-${u}`, targetHandle: 'left' },
-    { id: `e-rcp-hc-${u}`, source: `reviewCharPrompt-${u}`, target: `higgsfieldChar-${u}`, targetHandle: 'prompt', label: '승인', ...approveLabel },
-    { id: `e-rcp-cc-${u}`, source: `reviewCharPrompt-${u}`, target: `claudeChar-${u}`, label: '재생성', style: { stroke: '#E34054', strokeWidth: 1.5 }, animated: true, ...rejectLabel },
+    { id: `e-cc-hc-${u}`, source: `claudeChar-${u}`, target: `higgsfieldChar-${u}`, targetHandle: 'prompt', ...promptEdge },
   ]
 
   return { nodes, edges, uid }
@@ -199,19 +170,17 @@ export function buildScene(sceneIdx, imgDef = {}, vidDef = {}) {
   const nodes = [
     // 이미지 열(S02_X), 비디오 열(S03_X) — 같은 y에 나란히
     { id: `bg-s2-${u}`, type: 'sectionBackground', position: { x: S02_X, y: BG_Y + y_off },
-      data: { width: 1420, height: 700, step: `Step 02 · 씬 ${sceneIdx}`, label: '이미지 생성',
+      data: { width: SECTION_W, height: 700, step: `Step 02 · 씬 ${sceneIdx}`, label: '이미지 생성',
         bg: 'rgba(41,217,217,0.05)', border: 'rgba(41,217,217,0.32)', accent: '#29D9D9', headerIncluded: true },
       selectable: false, draggable: true, dragHandle: '.section-drag-handle', focusable: false, zIndex: 0 },
     { id: `bg-s3-${u}`, type: 'sectionBackground', position: { x: S03_X, y: BG_Y + y_off },
-      data: { width: 1420, height: 700, step: `Step 03 · 씬 ${sceneIdx}`, label: '비디오 생성',
+      data: { width: SECTION_W, height: 700, step: `Step 03 · 씬 ${sceneIdx}`, label: '비디오 생성',
         bg: 'rgba(100,40,200,0.08)', border: 'rgba(130,60,230,0.38)', accent: 'rgba(170,110,255,1)', headerIncluded: true },
       selectable: false, draggable: true, dragHandle: '.section-drag-handle', focusable: false, zIndex: 0 },
     { id: `imageDirection-${u}`, type: 'textInput', position: { x: S02_X + X_DIR, y: NODE_Y + y_off },
       data: { label: `이미지 연출 · 씬 ${sceneIdx}`, placeholder: '원하는 장면을 설명해주세요...' } },
     { id: `claudeImage-${u}`, type: 'claudeNode', position: { x: S02_X + X_CLAUDE, y: NODE_Y + y_off },
       data: { label: '이미지 프롬프트 생성', description: '캐릭터 참조 + 이미지 연출 → 첫 프레임 이미지 프롬프트', promptType: 'claudeImage' } },
-    { id: `reviewImagePrompt-${u}`, type: 'reviewGate', position: { x: S02_X + X_REVIEW, y: NODE_Y + y_off },
-      data: { label: '이미지 프롬프트 리뷰', prompt: '(Claude가 생성한 이미지 프롬프트)' } },
     { id: `higgsfieldImage-${u}`, type: 'higgsfieldNode', position: { x: S02_X + X_HF, y: NODE_Y + y_off },
       data: { label: '이미지 생성', type: 'image', hasRef: true,
         model: imgDef.model ?? 'nano_banana_pro',
@@ -223,8 +192,6 @@ export function buildScene(sceneIdx, imgDef = {}, vidDef = {}) {
     { id: `claudeVideo-${u}`, type: 'claudeNode', position: { x: S03_X + X_CLAUDE, y: NODE_Y + y_off },
       data: { label: '비디오 프롬프트 생성', description: '비디오 앵커 + 연출 입력 → 비디오 생성 프롬프트',
         promptType: promptTypeFor(vidDef.videoModel) } },
-    { id: `reviewVideoPrompt-${u}`, type: 'reviewGate', position: { x: S03_X + X_REVIEW, y: NODE_Y + y_off },
-      data: { label: '비디오 프롬프트 리뷰', prompt: '(Claude가 생성한 비디오 프롬프트)', charLimit: 2500 } },
     { id: `higgsfieldVideo-${u}`, type: 'higgsfieldNode', position: { x: S03_X + X_HF, y: NODE_Y + y_off },
       data: { label: '비디오 생성', type: 'video',
         videoModel: vidDef.videoModel ?? 'kling3_0',
@@ -240,14 +207,10 @@ export function buildScene(sceneIdx, imgDef = {}, vidDef = {}) {
     { id: `e-sa-ci-${u}`, source: 'styleAnchor', sourceHandle: 'image', target: `claudeImage-${u}`, targetHandle: 'anchor', label: '이미지 앵커', ...dataEdge },
     { id: `e-sa-cv-${u}`, source: 'styleAnchor', sourceHandle: 'video', target: `claudeVideo-${u}`, targetHandle: 'anchor', label: '비디오 앵커', ...dataEdge },
     { id: `e-id-ci-${u}`, source: `imageDirection-${u}`, target: `claudeImage-${u}`, targetHandle: 'command' },
-    { id: `e-ci-rip-${u}`, source: `claudeImage-${u}`, target: `reviewImagePrompt-${u}`, targetHandle: 'left' },
-    { id: `e-rip-hi-${u}`, source: `reviewImagePrompt-${u}`, target: `higgsfieldImage-${u}`, targetHandle: 'prompt', label: '승인', ...approveLabel },
-    { id: `e-rip-ci-${u}`, source: `reviewImagePrompt-${u}`, target: `claudeImage-${u}`, label: '재생성', style: { stroke: '#E34054', strokeWidth: 1.5 }, animated: true, ...rejectLabel },
+    { id: `e-ci-hi-${u}`, source: `claudeImage-${u}`, target: `higgsfieldImage-${u}`, targetHandle: 'prompt', ...promptEdge },
     { id: `e-hi-hv-${u}`, source: `higgsfieldImage-${u}`, target: `higgsfieldVideo-${u}`, targetHandle: 'image', label: '첫 프레임', ...dataEdge },
     { id: `e-vd-cv-${u}`, source: `vidDirection-${u}`, target: `claudeVideo-${u}`, targetHandle: 'command' },
-    { id: `e-cv-rvp-${u}`, source: `claudeVideo-${u}`, target: `reviewVideoPrompt-${u}`, targetHandle: 'left' },
-    { id: `e-rvp-hv-${u}`, source: `reviewVideoPrompt-${u}`, target: `higgsfieldVideo-${u}`, targetHandle: 'prompt', label: '승인', ...approveLabel },
-    { id: `e-rvp-cv-${u}`, source: `reviewVideoPrompt-${u}`, target: `claudeVideo-${u}`, label: '재생성', style: { stroke: '#E34054', strokeWidth: 1.5 }, animated: true, ...rejectLabel },
+    { id: `e-cv-hv-${u}`, source: `claudeVideo-${u}`, target: `higgsfieldVideo-${u}`, targetHandle: 'prompt', ...promptEdge },
   ]
 
   return { nodes, edges }

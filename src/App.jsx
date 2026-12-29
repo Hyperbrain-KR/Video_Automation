@@ -24,7 +24,6 @@ import { useVersionCheck } from './hooks/useVersionCheck'
 import '@xyflow/react/dist/style.css'
 import './App.css'
 
-import ReviewGateNode from './nodes/ReviewGateNode'
 import StyleAnchorInputNode from './nodes/StyleAnchorInputNode'
 import TextInputNode from './nodes/TextInputNode'
 import VideoDirectionNode from './nodes/VideoDirectionNode'
@@ -53,7 +52,6 @@ const DEFAULT_PROJ_DEFAULTS = {
 }
 
 const nodeTypes = {
-  reviewGate: ReviewGateNode,
   styleAnchorInput: StyleAnchorInputNode,
   textInput: TextInputNode,
   videoDirectionInput: VideoDirectionNode,

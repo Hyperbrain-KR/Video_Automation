@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState, useCallback, useEffect } from 'react'
 import { useReactFlow } from '@xyflow/react'
 import { ownResultUrl } from '../lib/nodeResult'
+import { S02_X, S03_X, SECTION_W } from '../lib/initialCanvas'
 import { STYLES } from './sceneNav/styles'
 import { loadCreditsByProject, saveCreditsByProject } from './sceneNav/storage'
 import ProjectSelector from './sceneNav/ProjectSelector'
@@ -76,8 +77,6 @@ export default function SceneNavBar({
     const vidNode        = liveNodes.find(n => n.id === (uid ? `higgsfieldVideo-${uid}`    : 'higgsfieldVideo'))
     const claudeImgNode  = liveNodes.find(n => n.id === (uid ? `claudeImage-${uid}`        : 'claudeImage'))
     const claudeVidNode  = liveNodes.find(n => n.id === (uid ? `claudeVideo-${uid}`        : 'claudeVideo'))
-    const reviewImgPmt   = liveNodes.find(n => n.id === (uid ? `reviewImagePrompt-${uid}` : 'reviewImagePrompt'))
-    const reviewVidPmt   = liveNodes.find(n => n.id === (uid ? `reviewVideoPrompt-${uid}` : 'reviewVideoPrompt'))
 
     // 진행 중인 노드 우선: loading/generating/slow 상태이면 그 노드로 화면 고정
     const IN_PROGRESS = ['loading', 'generating', 'slow']
@@ -104,8 +103,9 @@ export default function SceneNavBar({
     const candidates = [
       resultBounds(imgNode,     530, 280),  // 이미지 결과: 이미지+버튼 ≈ 530px
       resultBounds(vidNode,     560, 280),  // 비디오 결과: 비디오+버튼 ≈ 560px
-      reviewImgPmt?.data?.generatedAt ? { ts: reviewImgPmt.data.generatedAt, nodeId: reviewImgPmt.id, pos: reviewImgPmt.position, w: 340, h: 380, yOff: -10 } : null,
-      reviewVidPmt?.data?.generatedAt ? { ts: reviewVidPmt.data.generatedAt, nodeId: reviewVidPmt.id, pos: reviewVidPmt.position, w: 340, h: 380, yOff: -10 } : null,
+      // 프롬프트(Claude 노드): 새로 만들거나 고친 시각이 가장 최근이면 그 노드로
+      claudeImgNode?.data?.generatedAt ? { ts: claudeImgNode.data.generatedAt, nodeId: claudeImgNode.id, pos: claudeImgNode.position, w: 400, h: 420, yOff: -10 } : null,
+      claudeVidNode?.data?.generatedAt ? { ts: claudeVidNode.data.generatedAt, nodeId: claudeVidNode.id, pos: claudeVidNode.position, w: 400, h: 420, yOff: -10 } : null,
     ].filter(Boolean)
 
     const latest = candidates.length ? candidates.reduce((a, b) => a.ts >= b.ts ? a : b) : null
@@ -120,7 +120,7 @@ export default function SceneNavBar({
       )
     } else {
       fitBounds(
-        { x: scene.bgX, y: scene.bgY ?? -30, width: 3120, height: 800 },
+        { x: scene.bgX, y: scene.bgY ?? -30, width: S03_X + SECTION_W - S02_X, height: 800 },
         { duration: 420, padding: 0.05 },
       )
     }

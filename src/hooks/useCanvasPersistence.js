@@ -4,7 +4,7 @@
 import { useState, useCallback, useEffect, useRef } from 'react'
 import { getActiveProjectId } from './useProjects'
 import { nodes0, edges0, resetInProgressNodes } from '../lib/initialCanvas'
-import { normalizeNodes, normalizeEdges, stripLargeData } from '../lib/canvasMigrations'
+import { normalizeCanvas, stripLargeData } from '../lib/canvasMigrations'
 import { ownJobIdOf } from '../lib/nodeResult'
 import { ProjectConflictError } from '../lib/projectVersion'
 
@@ -78,9 +78,9 @@ export function useCanvasPersistence({
           if (getActiveProjectId() !== capturedId) return
           if (data) {
             isMountedRef.current = false  // 로드 후 auto-save skip
-            const loadedNodes = normalizeNodes(data.nodes ?? nodes0)
+            const { nodes: loadedNodes, edges: loadedEdges } = normalizeCanvas(data.nodes ?? nodes0, data.edges ?? edges0)
             setNodes(resetInProgressNodes(loadedNodes))
-            setEdges(normalizeEdges(data.edges ?? edges0, loadedNodes))
+            setEdges(loadedEdges)
             setCharacters(data.characters ?? [])
             if (data.defaults) setProjectDefaults(data.defaults)
             resumeInProgressPolling(loadedNodes)
@@ -160,9 +160,9 @@ export function useCanvasPersistence({
       const data = await loadProject(id)
       if (!data || getActiveProjectId() !== id) return false
       isMountedRef.current = false  // 불러온 내용을 다시 저장하지 않음
-      const loadedNodes = normalizeNodes(data.nodes ?? nodes0)
+      const { nodes: loadedNodes, edges: loadedEdges } = normalizeCanvas(data.nodes ?? nodes0, data.edges ?? edges0)
       setNodes(resetInProgressNodes(loadedNodes))
-      setEdges(normalizeEdges(data.edges ?? edges0, loadedNodes))
+      setEdges(loadedEdges)
       setCharacters(data.characters ?? [])
       if (data.defaults) setProjectDefaults(data.defaults)
       resumeInProgressPolling(loadedNodes)
@@ -236,11 +236,11 @@ export function useCanvasPersistence({
       isMountedRef.current = false
       const data = await switchProject(id)
       if (data) {
-        const loadedNodes = normalizeNodes(data.nodes ?? nodes0)
+        const { nodes: loadedNodes, edges: loadedEdges } = normalizeCanvas(data.nodes ?? nodes0, data.edges ?? edges0)
         const dirtyLoaded = loadedNodes.filter(n => n.data?.resultUrl)
         console.log(`[switchProject] 로드된 projectId: ${id}, resultUrl 있는 노드:`, dirtyLoaded.map(n => `${n.id}(${n.data?.resultUrl?.slice(0,40)})`))
         setNodes(resetInProgressNodes(loadedNodes))
-        setEdges(normalizeEdges(data.edges ?? edges0, loadedNodes))
+        setEdges(loadedEdges)
         setCharacters(data.characters ?? [])
         const d = data.defaults ?? defaultProjectDefaults
         setProjectDefaults(d)
@@ -274,9 +274,9 @@ export function useCanvasPersistence({
           const data = await switchProject(nextId)
           if (data) {
             isMountedRef.current = false
-            const loadedNodes = normalizeNodes(data.nodes ?? nodes0)
+            const { nodes: loadedNodes, edges: loadedEdges } = normalizeCanvas(data.nodes ?? nodes0, data.edges ?? edges0)
             setNodes(resetInProgressNodes(loadedNodes))
-            setEdges(normalizeEdges(data.edges ?? edges0, loadedNodes))
+            setEdges(loadedEdges)
             setCharacters(data.characters ?? [])
             setProjectDefaults(data.defaults ?? defaultProjectDefaults)
             setCanvasKey(nextId)
